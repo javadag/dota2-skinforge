@@ -106,7 +106,7 @@ export function checkPackageEntries(manifest: AssetPackageManifest, groups: Read
 
 export async function verifyPublishedPackage(entry: AssetPackageEntry, fetchImpl = fetch): Promise<void> {
   const url = `${APP_CONFIG.cdnUrl}/${ASSET_PACKAGE_BASE_PATH}/${entry.file}`
-  const response = await fetchImpl(url, { signal: AbortSignal.timeout(60000) })
+  const response = await fetchImpl(url, { signal: AbortSignal.timeout(180000) })
   if (!response.ok || !response.body) throw new Error(`${entry.file}: HTTP ${response.status}`)
   const reader = response.body.getReader()
   const hash = crypto.createHash('sha256')

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generatedAt": "2026-11-23T20:38:58.497Z",
+  "generatedAt": "2026-11-29T20:52:19.864Z",
   "baseUrl": "cosmetic-assets/packages",
   "packages": {
     "axe": {
@@ -172,13 +172,13 @@
       ]
     },
     "monkey_king": {
-      "file": "monkey_king-d29bcba64654638dd26a4afe9af548c6d1a5bb4bed1744eaf645af980204c915.tar.br",
-      "version": "d29bcba64654",
-      "sha256": "d29bcba64654638dd26a4afe9af548c6d1a5bb4bed1744eaf645af980204c915",
-      "sourceSha256": "32e3cb9fc1c2e1e35f2319f3c11a1df2131670cd38cc49b169c0b1826ef4811e",
-      "size": 9495494,
-      "fileCount": 17,
-      "uncompressedSize": 21069906,
+      "file": "monkey_king-604efa0b825c084bed012956a516380c464157bcbd9dfacd671d99d19ccffb11.tar.br",
+      "version": "604efa0b825c",
+      "sha256": "604efa0b825c084bed012956a516380c464157bcbd9dfacd671d99d19ccffb11",
+      "sourceSha256": "e7dbf652f30e85cf4f991092afd31d23f519f9609b6911611b7a9570700fb1d4",
+      "size": 9495657,
+      "fileCount": 18,
+      "uncompressedSize": 21079428,
       "dependencies": [
         "_global"
       ]
@@ -505,6 +505,6 @@
       ]
     }
   },
-  "appVersion": "1.6.4",
-  "overlaySha256": "116b8f090b080cb0a2026747ebbba068639d825d9b62020ca96958ca627a2b0b"
+  "appVersion": "1.6.5",
+  "overlaySha256": "99dd84905e77099691a59ab8e453b29d4322261bbaa22da17e35bba0464dca9f"
 }
