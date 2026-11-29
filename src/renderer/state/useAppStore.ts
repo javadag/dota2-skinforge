@@ -96,7 +96,8 @@ export const useAppStore = create<AppStoreState>((set, get, store) => ({
             launchOptions: {
               ...DEFAULT_LAUNCH_OPTIONS,
               ...(savedSettings.launchOptions || {})
-            }
+            },
+            proxyUrl: typeof savedSettings.proxyUrl === 'string' ? savedSettings.proxyUrl : ''
           }
         }))
 

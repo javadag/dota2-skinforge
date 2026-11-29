@@ -4,6 +4,7 @@
 
 import { BrowserWindow, dialog, ipcMain } from 'electron'
 import { IPC_CHANNELS, type AppSettingsPayload } from '../../shared/types/ipc'
+import { applyProxyFromSettings } from '../services/app/networkProxyService'
 import { readStoredSettings, writeStoredSettings } from '../services/app/settingsService'
 import { clearIconCache, getIconCacheStats } from '../services/assets/iconPackService'
 import { isValidDotaGameDir } from '../services/dota/dotaService'
@@ -28,6 +29,7 @@ export function registerSettingsIpc(getMainWindow: () => BrowserWindow | null) {
   ipcMain.handle(IPC_CHANNELS.settingsWrite, async (_event, settings: AppSettingsPayload) => {
     try {
       writeStoredSettings(settings)
+      await applyProxyFromSettings()
       return { ok: true as const }
     } catch (e: unknown) {
       return { ok: false as const, error: e instanceof Error ? e.message : String(e) }

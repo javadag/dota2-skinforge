@@ -26,7 +26,8 @@ export const createSettingsSlice: StateCreator<AppStoreState, [], [], SettingsSl
     launchAfter: false,
     confirmRestore: true,
     autoCheckUpdates: true,
-    launchOptions: DEFAULT_LAUNCH_OPTIONS
+    launchOptions: DEFAULT_LAUNCH_OPTIONS,
+    proxyUrl: ''
   },
   cacheStats: null,
 
@@ -65,7 +66,8 @@ export const createSettingsSlice: StateCreator<AppStoreState, [], [], SettingsSl
       confirmRestore: true,
       autoCheckUpdates: true,
       lastSeenWhatsNewVersion: get().settings.lastSeenWhatsNewVersion,
-      launchOptions: DEFAULT_LAUNCH_OPTIONS
+      launchOptions: DEFAULT_LAUNCH_OPTIONS,
+      proxyUrl: ''
     }
     set({ settings: defaults })
     void get().saveSettings()

@@ -7,7 +7,7 @@
 
 import fs from 'fs'
 import path from 'path'
-import { APP_CONFIG, sanitizeModFolder } from '../../../shared/constants/appConfig'
+import { APP_CONFIG, normalizeProxyUrl, sanitizeModFolder } from '../../../shared/constants/appConfig'
 import type { AppSettingsPayload } from '../../../shared/types/ipc'
 import { getElectronApp, getSettingsFilePath } from './appPaths'
 
@@ -32,6 +32,9 @@ export function writeStoredSettings(settings: AppSettingsPayload): void {
   if (typeof next.modFolder === 'string') {
     next.modFolder = sanitizeModFolder(next.modFolder)
   }
+  if (typeof next.proxyUrl === 'string') {
+    next.proxyUrl = normalizeProxyUrl(next.proxyUrl) ?? ''
+  }
   fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.writeFileSync(file, JSON.stringify(next, null, 2), 'utf-8')
 }
@@ -39,6 +42,11 @@ export function writeStoredSettings(settings: AppSettingsPayload): void {
 /** Normalised mod folder name; strictly allowlisted so it can never traverse or match core Dota dirs. */
 export function storedModFolder(fallback = APP_CONFIG.modFolder): string {
   return sanitizeModFolder(readStoredSettings().modFolder, fallback)
+}
+
+/** Normalized custom proxy URL from settings, or empty string when using system proxy. */
+export function storedProxyUrl(): string {
+  return normalizeProxyUrl(readStoredSettings().proxyUrl) ?? ''
 }
 
 /**

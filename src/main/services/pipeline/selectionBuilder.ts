@@ -437,7 +437,7 @@ export async function buildSelectionPack(
           (a) =>
             (a.reason === 'requested' || a.reason === 'model-swap') &&
             !overlayOwnedSlots.has(`${a.hero}/${a.slot}`) &&
-            !overlay.refitSlots.has(`${a.hero}/${a.slot}`) &&
+            !overlay.refitPatchIds.has(a.targetId) &&
             a.slot !== 'persona_selector'
         )
         .map((a) => a.targetId)

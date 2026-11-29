@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { createTarBrotliFromDir } from '../src/main/services/assets/archiveUtils'
-import { downloadAndInstallPackage, isPackageReadyLocally } from '../src/main/services/assets/assetDeliveryService'
+import { downloadAndInstallPackage, formatDownloadError, isPackageReadyLocally } from '../src/main/services/assets/assetDeliveryService'
 import type { AssetPackageEntry } from '../src/shared/types/assetPackages'
 
 test('downloadAndInstallPackage streams .tar.br, checks sha256, and extracts cleanly', async (t) => {
@@ -102,4 +102,19 @@ test('downloadAndInstallPackage retries transient network errors and surfaces un
   }) as unknown as typeof fetch
 
   await assert.rejects(() => downloadAndInstallPackage('axe_fail', entry, undefined, alwaysFailFetch), /ECONNREFUSED/)
+})
+
+test('formatDownloadError appends actionable VPN/proxy hints for connection-reset and proxy errors', () => {
+  const resetMsg = formatDownloadError('_global', new Error('net::ERR_CONNECTION_RESET'), { hasProxy: false })
+  assert.match(resetMsg, /net::ERR_CONNECTION_RESET/)
+  assert.match(resetMsg, /VPN/i)
+  assert.match(resetMsg, /Settings -> Network/)
+
+  const resetWithProxyMsg = formatDownloadError('_global', new Error('net::ERR_CONNECTION_RESET'), { hasProxy: true })
+  assert.match(resetWithProxyMsg, /proxy or network/i)
+  assert.match(resetWithProxyMsg, /Settings -> Network/)
+
+  const proxyErrMsg = formatDownloadError('_global', new Error('net::ERR_PROXY_CONNECTION_FAILED'), { hasProxy: true })
+  assert.match(proxyErrMsg, /ERR_PROXY_CONNECTION_FAILED/)
+  assert.match(proxyErrMsg, /Check your Proxy URL in Settings -> Network/)
 })

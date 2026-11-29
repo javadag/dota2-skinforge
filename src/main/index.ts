@@ -9,6 +9,7 @@ import { APP_CONFIG } from '../shared/constants/appConfig'
 import { registerIpcHandlers } from './ipc'
 import { getAssetsPath, loadLocalEnvFile } from './services/app/appPaths'
 import { installMainErrorCapture } from './services/app/bugReportService'
+import { applyProxyFromSettings } from './services/app/networkProxyService'
 import { migrateLegacySettings } from './services/app/settingsService'
 import { cleanupStaleUpdates } from './services/app/updateService'
 import { ensureIconPack, registerIconProtocol, registerIconScheme } from './services/assets/iconPackService'
@@ -121,8 +122,9 @@ if (!gotTheLock) {
 
   app
     .whenReady()
-    .then(() => {
+    .then(async () => {
       migrateLegacySettings()
+      await applyProxyFromSettings()
       cleanupStaleUpdates()
       registerIconProtocol()
 

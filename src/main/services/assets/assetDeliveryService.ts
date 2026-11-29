@@ -15,6 +15,7 @@ import path from 'path'
 import { APP_CONFIG } from '../../../shared/constants/appConfig'
 import { ASSET_PACKAGE_BASE_PATH, type AssetPackageManifest, type AssetPackageEntry } from '../../../shared/types/assetPackages'
 import { getAssetCacheDir, getDataPath, getElectronApp } from '../app/appPaths'
+import { storedProxyUrl } from '../app/settingsService'
 import { extractTarBrotliSafely } from './archiveUtils'
 
 export { getAssetCacheDir }
@@ -64,6 +65,12 @@ class NonRetryableDownloadError extends Error {
   }
 }
 
+const PROXY_ERROR_PATTERN =
+  /ERR_PROXY_CONNECTION_FAILED|ERR_NO_SUPPORTED_PROXIES|ERR_TUNNEL_CONNECTION_FAILED|ERR_PROXY_AUTH_REQUESTED|ERR_SOCKS_CONNECTION_FAILED/i
+
+const NETWORK_BLOCK_ERROR_PATTERN =
+  /ERR_CONNECTION_RESET|ERR_CONNECTION_CLOSED|ERR_CONNECTION_ABORTED|ERR_CONNECTION_REFUSED|ERR_CONNECTION_TIMED_OUT|ERR_TIMED_OUT|ERR_NAME_NOT_RESOLVED|ERR_SSL_PROTOCOL_ERROR|ERR_CERT_|ERR_EMPTY_RESPONSE|ERR_INTERNET_DISCONNECTED|ERR_NETWORK_CHANGED|ECONNRESET|ETIMEDOUT|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ECONNABORTED|Download timed out|fetch failed/i
+
 function describeNetworkError(err: unknown): string {
   if (!(err instanceof Error)) return String(err)
   const cause = (err as Error & { cause?: unknown }).cause
@@ -75,6 +82,35 @@ function describeNetworkError(err: unknown): string {
     return `${err.message} (${String((cause as { code: unknown }).code)})`
   }
   return err.message
+}
+
+function getCdnHostname(): string {
+  try {
+    return new URL(APP_CONFIG.cdnUrl).hostname || 'the asset server'
+  } catch {
+    return 'the asset server'
+  }
+}
+
+/**
+ * Formats an asset download failure with the underlying error code plus an actionable
+ * hint when the connection appears blocked, reset, timed out, or misrouted by a proxy.
+ */
+export function formatDownloadError(group: string, err: unknown, options?: { hasProxy?: boolean }): string {
+  const detail = describeNetworkError(err)
+  const base = `Failed to download "${group}" assets: ${detail}`
+
+  if (PROXY_ERROR_PATTERN.test(detail)) {
+    return `${base}. Check your Proxy URL in Settings -> Network (or clear it to use your system proxy/VPN).`
+  }
+  if (NETWORK_BLOCK_ERROR_PATTERN.test(detail)) {
+    const hostLabel = getCdnHostname()
+    if (options?.hasProxy) {
+      return `${base}. Your proxy or network could not reach ${hostLabel}. Check your Proxy URL in Settings -> Network or try a VPN.`
+    }
+    return `${base}. Your network or ISP may be blocking or resetting the connection to ${hostLabel}. Try enabling a VPN or configuring a Proxy in Settings -> Network.`
+  }
+  return base
 }
 
 /**
@@ -361,7 +397,7 @@ export async function downloadAndInstallPackage(
         if (err instanceof NonRetryableDownloadError || attempt === MAX_DOWNLOAD_ATTEMPTS) {
           throw err instanceof NonRetryableDownloadError
             ? err
-            : new Error(`Failed to download "${group}" assets: ${describeNetworkError(err)}`, { cause: err })
+            : new Error(formatDownloadError(group, err, { hasProxy: Boolean(storedProxyUrl()) }), { cause: err })
         }
         const delayMs = RETRY_BASE_DELAY_MS * attempt
         onProgress?.({

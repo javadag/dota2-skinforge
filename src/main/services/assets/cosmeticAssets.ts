@@ -92,6 +92,8 @@ export interface OverlayResult {
   patches: OverlayPatch[]
   /** `${hero}/${slot}` keys fulfilled by a companion refit so vanilla ModelSwaps do not overwrite them. */
   refitSlots: Set<string>
+  /** Default item IDs explicitly owned by an active companion refit's `patchIds`. */
+  refitPatchIds: Set<string>
 }
 
 export interface ApplyOverlayOptions {
@@ -160,7 +162,8 @@ export function applyOverlay(itemIds: Iterable<number>, options: ApplyOverlayOpt
     missing: [],
     entries: [],
     patches: [],
-    refitSlots: new Set<string>()
+    refitSlots: new Set<string>(),
+    refitPatchIds: new Set<string>()
   }
 
   const allPickedIds = new Set<string>([...itemIds].map(String))
@@ -299,8 +302,11 @@ export function applyOverlay(itemIds: Iterable<number>, options: ApplyOverlayOpt
         }
 
         if (refit.slot) result.refitSlots.add(`${entry.hero}/${refit.slot}`)
-        if (activePatchIds && refit.patchIds) {
-          for (const pid of refit.patchIds) activePatchIds.add(String(pid))
+        if (refit.patchIds) {
+          for (const pid of refit.patchIds) {
+            result.refitPatchIds.add(String(pid))
+            activePatchIds?.add(String(pid))
+          }
         }
       }
     }

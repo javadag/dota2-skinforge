@@ -7803,6 +7803,10 @@
           "aliases": [
             {
               "src": "models/items/monkey_king/mk_ti9_immortal_armor/mk_ti9_immortal_arcana_armor.vmdl_c",
+              "dst": "models/heroes/monkey_king/monkey_king_armor.vmdl_c"
+            },
+            {
+              "src": "models/items/monkey_king/mk_ti9_immortal_armor/mk_ti9_immortal_arcana_armor.vmdl_c",
               "dst": "skinforge/models/monkey_king/armor/mk_ti9_immortal_armor/mk_ti9_immortal_armor_skinforge.vmdl_c"
             },
             {
@@ -7820,6 +7824,10 @@
           "slot": "head",
           "files": [],
           "aliases": [
+            {
+              "src": "models/items/monkey_king/mk_ti9_immortal_head/mk_ti9_immortal_arcana_head.vmdl_c",
+              "dst": "models/heroes/monkey_king/monkey_king_hair.vmdl_c"
+            },
             {
               "src": "models/items/monkey_king/mk_ti9_immortal_head/mk_ti9_immortal_arcana_head.vmdl_c",
               "dst": "skinforge/models/monkey_king/head/mk_ti9_immortal_head/mk_ti9_immortal_head_skinforge.vmdl_c"
@@ -7841,6 +7849,10 @@
           "aliases": [
             {
               "src": "models/items/monkey_king/mk_ti9_immortal_shoulder/mk_ti9_immortal_arcana_shoulder.vmdl_c",
+              "dst": "models/heroes/monkey_king/monkey_king_shoulders.vmdl_c"
+            },
+            {
+              "src": "models/items/monkey_king/mk_ti9_immortal_shoulder/mk_ti9_immortal_arcana_shoulder.vmdl_c",
               "dst": "skinforge/models/monkey_king/shoulder/mk_ti9_immortal_shoulder/mk_ti9_immortal_shoulder_skinforge.vmdl_c"
             },
             {
@@ -7858,6 +7870,10 @@
           "slot": "weapon",
           "files": [],
           "aliases": [
+            {
+              "src": "models/items/monkey_king/mk_ti9_immortal_weapon/mk_ti9_immortal_arcana_weapon.vmdl_c",
+              "dst": "models/heroes/monkey_king/monkey_king_base_weapon.vmdl_c"
+            },
             {
               "src": "models/items/monkey_king/mk_ti9_immortal_weapon/mk_ti9_immortal_arcana_weapon.vmdl_c",
               "dst": "skinforge/models/monkey_king/weapon/mk_ti9_immortal_weapon/mk_ti9_immortal_weapon_skinforge.vmdl_c"
@@ -7879,6 +7895,10 @@
           "aliases": [
             {
               "src": "models/items/monkey_king/accursed_king_armor/accursed_king_armor.vmdl_c",
+              "dst": "models/heroes/monkey_king/monkey_king_armor.vmdl_c"
+            },
+            {
+              "src": "models/items/monkey_king/accursed_king_armor/accursed_king_armor.vmdl_c",
               "dst": "skinforge/models/monkey_king/armor/accursed_king_armor/accursed_king_armor_skinforge.vmdl_c"
             },
             {
@@ -7892,6 +7912,10 @@
           "slot": "head",
           "files": [],
           "aliases": [
+            {
+              "src": "models/items/monkey_king/accursed_king_inverted_crown/accursed_king_arcana_inverted_crown.vmdl_c",
+              "dst": "models/heroes/monkey_king/monkey_king_hair.vmdl_c"
+            },
             {
               "src": "morphs/accursed_king_crown_arcana_skinforge_vmorf.vtex_c",
               "dst": "skinforge/models/monkey_king/head/accursed_king_inverted_crown/accursed_king_inverted_crown_skinforge/accursed_king_crown_arcana_skinforge_vmorf.vtex_c"
@@ -7933,6 +7957,10 @@
           "aliases": [
             {
               "src": "models/items/monkey_king/accursed_king_shoulder/accursed_king_arcana_shoulder.vmdl_c",
+              "dst": "models/heroes/monkey_king/monkey_king_shoulders.vmdl_c"
+            },
+            {
+              "src": "models/items/monkey_king/accursed_king_shoulder/accursed_king_arcana_shoulder.vmdl_c",
               "dst": "skinforge/models/monkey_king/shoulder/accursed_king_shoulder/accursed_king_shoulder_skinforge.vmdl_c"
             },
             {
@@ -7948,10 +7976,31 @@
       },
       "styles": {
         "1": {
-          "patch": "styles/1/items_patch.txt"
+          "patch": "styles/1/items_patch.txt",
+          "valveCopies": [
+            {
+              "src": "materials/models/heroes/monkey_king/monkey_king_arcana_style1.vmat_c",
+              "dst": "skinforge/materials/monkey_king/base/monkey_king_arcana_skinforge.vmat_c"
+            }
+          ]
         },
         "2": {
-          "patch": "styles/2/items_patch.txt"
+          "patch": "styles/2/items_patch.txt",
+          "valveCopies": [
+            {
+              "src": "materials/models/heroes/monkey_king/monkey_king_arcana_style2.vmat_c",
+              "dst": "skinforge/materials/monkey_king/base/monkey_king_arcana_skinforge.vmat_c"
+            }
+          ]
+        },
+        "3": {
+          "patch": "styles/3/items_patch.txt",
+          "valveCopies": [
+            {
+              "src": "materials/models/heroes/monkey_king/monkey_king_arcana_style3.vmat_c",
+              "dst": "skinforge/materials/monkey_king/base/monkey_king_arcana_skinforge.vmat_c"
+            }
+          ]
         }
       },
       "valveCopies": [

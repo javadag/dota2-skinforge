@@ -94,6 +94,8 @@ export interface AppSettings {
   autoCheckUpdates: boolean
   lastSeenWhatsNewVersion?: string
   launchOptions?: LaunchOptionsSettings
+  /** Optional custom proxy URL (e.g. `socks5://127.0.0.1:1080` or `http://127.0.0.1:7890`). Empty uses system proxy. */
+  proxyUrl?: string
 }
 
 export type AppSettingsPayload = Partial<AppSettings>
