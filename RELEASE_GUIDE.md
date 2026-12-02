@@ -52,3 +52,30 @@ git push origin "v$version"
 ```
 
 The tag push triggers the [GitHub release workflow](.github/workflows/release.yml). It checks the pinned cosmetic archives and bundled icons before building the Windows release. Check the workflow run in GitHub Actions for the result.
+
+## 5. Update release notes and close fixed issues
+
+Once the GitHub Actions release workflow finishes and publishes the release, update the release notes and close any issues fixed in that version.
+
+### Release notes style guide
+
+Write release notes for **Dota 2 players, not developers**:
+
+- Describe what changed or was fixed **from the player's perspective** (what they see in the app or in-game).
+- Keep each bullet short (1–2 sentences) and group related fixes cleanly under `## What's Fixed in v<version>` (or `## What's New in v<version>`).
+- Reference resolved GitHub issue numbers like `(#20)` and end with a `**Full Changelog**:` compare link.
+- **Avoid internal jargon:** do not mention file paths, `.vmat_c`/`.vpcf`/`.vmdl_c` filenames, VDF keys (`hide_styles_from_ui`, `valveCopies`), bone flags (`FLAG_USED_BY_ATTACHMENT`), or compiler/pipeline pass names.
+
+### Commands
+
+```powershell
+# Watch the release workflow until it finishes
+gh run list --limit 3
+gh run watch <run-id> --exit-status
+
+# Update the published GitHub release notes
+gh release edit "v$version" --notes "<player-friendly markdown notes>"
+
+# Close fixed issues with a short note pointing to the release
+gh issue close <issue-number> --comment "Fixed in [v$version](https://github.com/javadag/dota2-skinforge/releases/tag/v$version). Please update and re-apply your loadout."
+```

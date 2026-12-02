@@ -60,3 +60,7 @@ If you changed main, preload, renderer, or Vite config, also verify the producti
 ```powershell
 npm run build
 ```
+
+## 5. Releases
+
+Follow [RELEASE_GUIDE.md](RELEASE_GUIDE.md) for version bumps, R2 package preparation, tagging, and post-release updates. Keep GitHub release notes simple and player-friendly (no internal file paths, VDF keys, or compiler jargon).
