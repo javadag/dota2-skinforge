@@ -31707,7 +31707,7 @@
           },
           {
             "id": 8088,
-            "name": "Horns of the Daemon Prince - herald khorne head",
+            "name": "Horns of the Daemon Prince - Helm",
             "rarity": "mythical",
             "img": "econ/items/doom/herald_khorne_head/herald_khorne_head_style1"
           },
@@ -33820,18 +33820,6 @@
             "img": "econ/items/dragon_knight/griffin_knight_set_dragon/griffin_knight_set_dragon"
           },
           {
-            "id": 30735,
-            "name": "Griffin Knight - Dragon Form - Corrosive",
-            "rarity": "mythical",
-            "img": "econ/items/dragon_knight/griffin_knight_set_dragon/griffin_knight_set_dragon_style1"
-          },
-          {
-            "id": 30735,
-            "name": "Griffin Knight - Dragon Form - Frost",
-            "rarity": "mythical",
-            "img": "econ/items/dragon_knight/griffin_knight_set_dragon/griffin_knight_set_dragon_style2"
-          },
-          {
             "id": 6615,
             "name": "Kindred of the Iron Dragon",
             "rarity": "immortal",
@@ -33839,19 +33827,7 @@
           },
           {
             "id": 31375,
-            "name": "Monster Hunter Rathalos Form - Style 2",
-            "rarity": "mythical",
-            "img": "econ/items/dragon_knight/mh_dragon_knight/mh_dragon_knight_rathalos_capcom"
-          },
-          {
-            "id": 31375,
-            "name": "Monster Hunter Rathalos Form - Style 3",
-            "rarity": "mythical",
-            "img": "econ/items/dragon_knight/mh_dragon_knight/mh_dragon_knight_rathalos_capcom"
-          },
-          {
-            "id": 31375,
-            "name": "Monster Hunter Rathalos Form - Style 4",
+            "name": "Monster Hunter Rathalos Form",
             "rarity": "mythical",
             "img": "econ/items/dragon_knight/mh_dragon_knight/mh_dragon_knight_rathalos_capcom"
           },
@@ -38453,7 +38429,7 @@
           },
           {
             "id": 6400,
-            "name": "Arms of Deep Magma - default",
+            "name": "Arms of Deep Magma - Default",
             "img": "econ/items/earthshaker/deep_magma/deep_magma_arms_style1"
           },
           {
@@ -38514,12 +38490,6 @@
             "img": "econ/items/earthshaker/shaker_chess_knight_arms/shaker_chess_knight_arms"
           },
           {
-            "id": 14692,
-            "name": "Gambits of Nishai Pauldrons - Bracers Arcana Test",
-            "rarity": "mythical",
-            "img": "econ/items/earthshaker/shaker_chess_knight_arms/shaker_chess_knight_arms"
-          },
-          {
             "id": 6314,
             "name": "Gauntlets of the Red Mountain",
             "rarity": "uncommon",
@@ -38543,12 +38513,6 @@
             "img": "econ/items/earthshaker/es_cosmic/es_cosmic_arms"
           },
           {
-            "id": 34308,
-            "name": "Intergalactic Orbliterator - Arms - Bracers Arcana Test",
-            "rarity": "mythical",
-            "img": "econ/items/earthshaker/es_cosmic/es_cosmic_arms_style1"
-          },
-          {
             "id": 29341,
             "name": "Legacy Arms of Deep Magma",
             "img": "econ/items/earthshaker/bindings_from_the_dragonforge__arms/legacy_bindings_from_the_dragonforge__arms"
@@ -38568,12 +38532,6 @@
           {
             "id": 18249,
             "name": "Pallbringer - Arms",
-            "rarity": "mythical",
-            "img": "econ/items/earthshaker/baron_of_the_minotaur_arms/baron_of_the_minotaur_arms"
-          },
-          {
-            "id": 18249,
-            "name": "Pallbringer - Arms - Bracers Arcana Test",
             "rarity": "mythical",
             "img": "econ/items/earthshaker/baron_of_the_minotaur_arms/baron_of_the_minotaur_arms"
           },
@@ -38691,7 +38649,7 @@
           },
           {
             "id": 6403,
-            "name": "Horns of Deep Magma - default",
+            "name": "Horns of Deep Magma - Default",
             "rarity": "uncommon",
             "img": "econ/items/earthshaker/deep_magma/deep_magma_head"
           },
@@ -38914,7 +38872,7 @@
           },
           {
             "id": 6402,
-            "name": "Totem of Deep Magma - default",
+            "name": "Totem of Deep Magma - Default",
             "rarity": "legendary",
             "img": "econ/items/earthshaker/deep_magma/deep_magma_totem_style1"
           },
@@ -38989,7 +38947,7 @@
           },
           {
             "id": 6401,
-            "name": "Belt of Deep Magma - default",
+            "name": "Belt of Deep Magma - Default",
             "img": "econ/items/earthshaker/deep_magma/deep_magma_belt_style1"
           },
           {
@@ -47465,7 +47423,7 @@
           },
           {
             "id": 5156,
-            "name": "Heaven-Piercing Pauldrons - default",
+            "name": "Heaven-Piercing Pauldrons - Default",
             "rarity": "mythical",
             "img": "econ/items/invoker/immortal_armor/immortal_armor"
           },
@@ -57452,12 +57410,6 @@
             "img": "econ/items/lifestealer/immortal_back/lifestealer_immortal_back_golden"
           },
           {
-            "id": 9215,
-            "name": "Golden Profane Union - Lifestealer Immortal Rage",
-            "rarity": "immortal",
-            "img": "econ/items/lifestealer/immortal_back/lifestealer_immortal_back_golden"
-          },
-          {
             "id": 23452,
             "name": "Obsidian Atrocity - Back",
             "img": "econ/items/lifestealer/lavastealer_back/lavastealer_back"
@@ -57470,12 +57422,6 @@
           {
             "id": 9199,
             "name": "Profane Union",
-            "rarity": "immortal",
-            "img": "econ/items/lifestealer/immortal_back/lifestealer_immortal_back"
-          },
-          {
-            "id": 9199,
-            "name": "Profane Union - Lifestealer Immortal Rage",
             "rarity": "immortal",
             "img": "econ/items/lifestealer/immortal_back/lifestealer_immortal_back"
           },
@@ -77614,12 +77560,6 @@
             "img": "econ/items/omniknight/the_unbroken_knight_back/the_unbroken_knight_back"
           },
           {
-            "id": 9556,
-            "name": "Flight of the Undying Light - Guardian Angel",
-            "rarity": "rare",
-            "img": "econ/items/omniknight/the_unbroken_knight_back/the_unbroken_knight_back"
-          },
-          {
             "id": 13228,
             "name": "Godhammer - Back",
             "rarity": "rare",
@@ -89901,7 +89841,7 @@
           },
           {
             "id": 23095,
-            "name": "Voidstorm Asylum Tormentor - Razor Arcana Style1",
+            "name": "Voidstorm Asylum Tormentor - Stormlord Reborn",
             "rarity": "arcana",
             "img": "econ/items/razor/razor_arcana/razor_arcana_weapon_style1"
           },
@@ -91996,246 +91936,6 @@
           {
             "id": 12451,
             "name": "The Magus Cypher",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 2",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 3",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 4",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 5",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 6",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 7",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 8",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 9",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 10",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 11",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 12",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 13",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 14",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 15",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 16",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 17",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 18",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 19",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 20",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 21",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 22",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 23",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 24",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 25",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 26",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 27",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 28",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 29",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 30",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 31",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 32",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 33",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 34",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 35",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 36",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 37",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 38",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 39",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 40",
-            "rarity": "arcana",
-            "img": "econ/items/rubick/arcana/magus_cypher"
-          },
-          {
-            "id": 12451,
-            "name": "The Magus Cypher - Style 41",
             "rarity": "arcana",
             "img": "econ/items/rubick/arcana/magus_cypher"
           },
@@ -99318,20 +99018,8 @@
             "img": "econ/items/slardar/slardar_ti10_immortal_head/slardar_ti10_immortal_head"
           },
           {
-            "id": 13814,
-            "name": "Fin of the First Spear - Rumble in the Deep",
-            "rarity": "immortal",
-            "img": "econ/items/slardar/slardar_ti10_immortal_head/slardar_ti10_immortal_head"
-          },
-          {
             "id": 14974,
             "name": "Golden Fin of the First Spear",
-            "rarity": "immortal",
-            "img": "econ/items/slardar/slardar_ti10_immortal_head/slardar_ti10_immortal_head1"
-          },
-          {
-            "id": 14974,
-            "name": "Golden Fin of the First Spear - Rumble in the Deep",
             "rarity": "immortal",
             "img": "econ/items/slardar/slardar_ti10_immortal_head/slardar_ti10_immortal_head1"
           },
@@ -106189,12 +105877,6 @@
             "img": "econ/items/sven/endless_fury_sven_arms/endless_fury_sven_arms"
           },
           {
-            "id": 19158,
-            "name": "Indomitable Legacy - Arms - Endless Fury  Sven Weapon",
-            "rarity": "mythical",
-            "img": "econ/items/sven/endless_fury_sven_arms/endless_fury_sven_arms"
-          },
-          {
             "id": 14093,
             "name": "Lord of Northwarden Arms",
             "rarity": "rare",
@@ -106226,12 +105908,6 @@
           {
             "id": 8189,
             "name": "Vigil Signet",
-            "rarity": "immortal",
-            "img": "econ/items/sven/arms_of_the_rogue/arms_of_the_rogue"
-          },
-          {
-            "id": 8189,
-            "name": "Vigil Signet - Rumble in the Deep",
             "rarity": "immortal",
             "img": "econ/items/sven/arms_of_the_rogue/arms_of_the_rogue"
           },
@@ -106520,12 +106196,6 @@
             "img": "econ/items/sven/endless_fury_sven_belt/endless_fury_sven_belt"
           },
           {
-            "id": 19159,
-            "name": "Indomitable Legacy - Belt - Endless Fury  Sven Weapon",
-            "rarity": "mythical",
-            "img": "econ/items/sven/endless_fury_sven_belt/endless_fury_sven_belt"
-          },
-          {
             "id": 14092,
             "name": "Lord of Northwarden Belt",
             "rarity": "rare",
@@ -106703,12 +106373,6 @@
             "img": "econ/items/sven/endless_fury_sven_head/endless_fury_sven_head"
           },
           {
-            "id": 19162,
-            "name": "Indomitable Legacy - Head - Endless Fury  Sven Weapon",
-            "rarity": "mythical",
-            "img": "econ/items/sven/endless_fury_sven_head/endless_fury_sven_head"
-          },
-          {
             "id": 14091,
             "name": "Lord of Northwarden Head",
             "rarity": "rare",
@@ -106751,12 +106415,6 @@
           {
             "id": 13811,
             "name": "Vigil Odyssey",
-            "rarity": "immortal",
-            "img": "econ/items/sven/sven_ti10_immortal_head/sven_ti10_immortal_head"
-          },
-          {
-            "id": 13811,
-            "name": "Vigil Odyssey - Rumble in the Deep",
             "rarity": "immortal",
             "img": "econ/items/sven/sven_ti10_immortal_head/sven_ti10_immortal_head"
           },
@@ -106820,12 +106478,6 @@
           {
             "id": 19160,
             "name": "Indomitable Legacy - Shoulder",
-            "rarity": "mythical",
-            "img": "econ/items/sven/endless_fury_sven_shoulder/endless_fury_sven_shoulder"
-          },
-          {
-            "id": 19160,
-            "name": "Indomitable Legacy - Shoulder - Endless Fury  Sven Weapon",
             "rarity": "mythical",
             "img": "econ/items/sven/endless_fury_sven_shoulder/endless_fury_sven_shoulder"
           },
@@ -107092,12 +106744,6 @@
             "img": "econ/items/sven/endless_fury_sven_weapon/endless_fury_sven_weapon"
           },
           {
-            "id": 19161,
-            "name": "Indomitable Legacy - Weapon - Endless Fury  Sven Weapon",
-            "rarity": "mythical",
-            "img": "econ/items/sven/endless_fury_sven_weapon/endless_fury_sven_weapon"
-          },
-          {
             "id": 14095,
             "name": "Lord of Northwarden Weapon",
             "rarity": "rare",
@@ -107227,12 +106873,6 @@
           {
             "id": 9449,
             "name": "Vigil Triumph",
-            "rarity": "immortal",
-            "img": "econ/items/sven/sven_ti7_immortal_sword/sven_ti7_immortal_sword"
-          },
-          {
-            "id": 9449,
-            "name": "Vigil Triumph - Rumble in the Deep",
             "rarity": "immortal",
             "img": "econ/items/sven/sven_ti7_immortal_sword/sven_ti7_immortal_sword"
           },
@@ -115549,12 +115189,6 @@
             "img": "econ/items/troll_warlord/troll_ti10_immortal_shoulder/troll_ti10_immortal_shoulder"
           },
           {
-            "id": 14296,
-            "name": "Scale of Bitter Spoil - Troll Warlord TI7 Immortal",
-            "rarity": "immortal",
-            "img": "econ/items/troll_warlord/troll_ti10_immortal_shoulder/troll_ti10_immortal_shoulder"
-          },
-          {
             "id": 9676,
             "name": "Shoulders of the Icewrack Marauder",
             "rarity": "rare",
@@ -115582,12 +115216,6 @@
           {
             "id": 7818,
             "name": "Bitter Lineage",
-            "rarity": "immortal",
-            "img": "econ/items/troll_warlord/troll_warlord_ti7_immortal_weapon/troll_warlord_ti7_immortal_weapon"
-          },
-          {
-            "id": 7818,
-            "name": "Bitter Lineage - Troll Warlord TI7 Immortal",
             "rarity": "immortal",
             "img": "econ/items/troll_warlord/troll_warlord_ti7_immortal_weapon/troll_warlord_ti7_immortal_weapon"
           },
@@ -117930,7 +117558,7 @@
           },
           {
             "id": 4215,
-            "name": "Alpine Stalker's Gloves - default",
+            "name": "Alpine Stalker's Gloves - Default",
             "rarity": "immortal",
             "img": "econ/items/ursa/gloves_alpine"
           },
@@ -118051,7 +117679,7 @@
           },
           {
             "id": 4213,
-            "name": "Alpine Stalker's Scarf - default",
+            "name": "Alpine Stalker's Scarf - Default",
             "rarity": "immortal",
             "img": "econ/items/ursa/scarf_alpine"
           },
@@ -118174,7 +117802,7 @@
           },
           {
             "id": 4214,
-            "name": "Alpine Stalker's Pants - default",
+            "name": "Alpine Stalker's Pants - Default",
             "rarity": "immortal",
             "img": "econ/items/ursa/pants_alpine"
           },
@@ -118328,7 +117956,7 @@
           },
           {
             "id": 4212,
-            "name": "Lucky Alpine Stalker's Hat - default",
+            "name": "Lucky Alpine Stalker's Hat - Default",
             "rarity": "immortal",
             "img": "econ/items/ursa/hat_alpine"
           },
@@ -127933,7 +127561,7 @@
           },
           {
             "id": 6568,
-            "name": "Relic Sword - default",
+            "name": "Relic Sword - Default",
             "rarity": "mythical",
             "img": "econ/items/wraith_king/relicsword_weapon/relicsword_weapon"
           },
@@ -127970,12 +127598,6 @@
           {
             "id": 13760,
             "name": "Sword of the One True King",
-            "rarity": "legendary",
-            "img": "econ/items/wraith_king/arcana/wraith_king_arcana_weapon"
-          },
-          {
-            "id": 13760,
-            "name": "Sword of the One True King - Wraith King Arcana Sword",
             "rarity": "legendary",
             "img": "econ/items/wraith_king/arcana/wraith_king_arcana_weapon"
           },

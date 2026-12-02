@@ -14800,6 +14800,10 @@
               "dst": "materials/models/items/wraith_king/arcana/wraith_king_arcana_shoulder.vmat_c"
             },
             {
+              "src": "materials/models/items/wraith_king/arcana/wraith_king_arcana_alt_weapon.vmat_c",
+              "dst": "materials/models/items/wraith_king/arcana/wraith_king_arcana_weapon.vmat_c"
+            },
+            {
               "src": "materials/models/items/wraith_king/arcana/wraith_king_arcana_alt.vmat_c",
               "dst": "skinforge/materials/wraith_king/base/wraith_king_arcana_skinforge.vmat_c"
             }
@@ -14807,10 +14811,6 @@
         }
       },
       "valveCopies": [
-        {
-          "src": "materials/models/items/wraith_king/arcana/wraith_king_arcana_alt_weapon.vmat_c",
-          "dst": "materials/models/items/wraith_king/arcana/wraith_king_arcana_weapon.vmat_c"
-        },
         {
           "src": "models/items/wraith_king/arcana/wraith_king_arcana_head.vmdl_c",
           "dst": "models/heroes/wraith_king/wraith_king_head.vmdl_c"

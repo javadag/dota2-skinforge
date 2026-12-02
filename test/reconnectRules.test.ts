@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { retargetAttachedParticlesToParent } from '../src/main/services/pipeline/itemsGamePatcher'
 import { reconnectPairRules, wearableMergeRules, type ReconnectRule } from '../src/shared/utils/reconnectRules'
 
 test('grouping slots preserves interleaved carrier priorities and body merge order without mutating rules', () => {
@@ -86,4 +87,52 @@ test('one hero name supplies both UI companions and canonical schema merge route
   ]
   assert.equal(reconnectPairRules(rules)[0].hero, 'witch doctor')
   assert.equal(wearableMergeRules(rules)[0].hero, 'witch_doctor')
+})
+
+test('retargetAttachedParticlesToParent rewrites matching self-attached entries to parent without touching others', () => {
+  const schema = [
+    '"items_game"',
+    '{',
+    '\t"items"',
+    '\t{',
+    '\t\t"576"',
+    '\t\t{',
+    '\t\t\t"name"\t\t"Morphling\'s Arms"',
+    '\t\t}',
+    '\t}',
+    '\t"attribute_controlled_attached_particles"',
+    '\t{',
+    '\t\t"236"',
+    '\t\t{',
+    '\t\t\t"system"\t\t"particles/econ/items/morphling/morphling_ethereal/morphling_ethereal_ambient.vpcf"',
+    '\t\t\t"attach_type"\t\t"customorigin"',
+    '\t\t\t"attach_entity"\t\t"self"',
+    '\t\t\t"control_points"',
+    '\t\t\t{',
+    '\t\t\t\t"0"',
+    '\t\t\t\t{',
+    '\t\t\t\t\t"control_point_index"\t\t"0"',
+    '\t\t\t\t\t"attach_type"\t\t"point_follow"',
+    '\t\t\t\t\t"attachment"\t\t"attach_blade_r"',
+    '\t\t\t\t}',
+    '\t\t\t}',
+    '\t\t}',
+    '\t\t"661"',
+    '\t\t{',
+    '\t\t\t"system"\t\t"particles/econ/items/morphling/morphling_crown_of_tears/morphling_crown_ambient.vpcf"',
+    '\t\t\t"attach_type"\t\t"customorigin"',
+    '\t\t\t"attach_entity"\t\t"self"',
+    '\t\t}',
+    '\t}',
+    '}'
+  ].join('\n')
+
+  const result = retargetAttachedParticlesToParent(
+    schema,
+    new Set(['particles/econ/items/morphling/morphling_ethereal/morphling_ethereal_ambient.vpcf'])
+  )
+  assert.equal(result.updated, 1)
+  assert.deepEqual([...result.retargeted], ['particles/econ/items/morphling/morphling_ethereal/morphling_ethereal_ambient.vpcf'])
+  assert.match(result.text, /"236"\s*\{[^}]*"attach_entity"\s+"parent"/s)
+  assert.match(result.text, /"661"\s*\{[^}]*"attach_entity"\s+"self"/s)
 })

@@ -41,8 +41,12 @@ function styleIndexOf(entry: VdfEntry): number | undefined {
  * schema's own localization tokens (`#DOTA_Style_...`), which resolve through
  * dota_english.txt.
  */
-export function styleOptions(schema: SchemaIndex, visuals: VdfNode | undefined): StyleOption[] {
+export function styleOptions(schema: SchemaIndex, visuals: VdfNode | undefined, options?: { excludeHidden?: boolean }): StyleOption[] {
   if (!visuals || visuals.opaque) return []
+  // Valve marks engine-driven auto-styles (e.g. Rubick Arcana win-counter tiers,
+  // Lifestealer Rage, Troll stance) with `hide_styles_from_ui "1"` because they
+  // are not user-selectable styles.
+  if (options?.excludeHidden && getString(visuals, 'hide_styles_from_ui') === '1') return []
   const byIndex = new Map<number, StyleOption>()
 
   const stylesNode = getNode(visuals, 'styles')

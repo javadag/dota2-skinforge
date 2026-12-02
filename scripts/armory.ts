@@ -128,7 +128,7 @@ function rarityOf(item: SchemaItem): string | undefined {
 function styleMods(schema: SchemaIndex, text: string, item: SchemaItem): Mod[] {
   const node = materializeDeep(text, item.entry.value as VdfNode)
   const visuals = getNode(node, 'visuals')
-  const styles = styleOptions(schema, visuals)
+  const styles = styleOptions(schema, visuals, { excludeHidden: true })
 
   const base: Mod = { id: Number(item.id), name: item.name }
   const rarity = rarityOf(item)

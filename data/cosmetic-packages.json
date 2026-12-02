@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "generatedAt": "2026-11-29T20:52:19.864Z",
+  "version": 1,
+  "generatedAt": "2026-12-02T13:03:45.223Z",
   "baseUrl": "cosmetic-assets/packages",
   "packages": {
     "axe": {
@@ -292,13 +292,13 @@
       ]
     },
     "rubick": {
-      "file": "rubick-9c8661e9f185332d707e59e5cbe0dc52d94c2a5d11101f9f376297533e7172b8.tar.br",
-      "version": "9c8661e9f185",
-      "sha256": "9c8661e9f185332d707e59e5cbe0dc52d94c2a5d11101f9f376297533e7172b8",
-      "sourceSha256": "d4c2eff0a54fea7223dd1021e5ec45aabbb9dccc5955881f5edd0836e536bff2",
-      "size": 6701771,
+      "file": "rubick-feefb53285b71377d6bf0571fb20e3c4bc58abf80c59d9e666a14430c4c3975e.tar.br",
+      "version": "feefb53285b7",
+      "sha256": "feefb53285b71377d6bf0571fb20e3c4bc58abf80c59d9e666a14430c4c3975e",
+      "sourceSha256": "f34aca70fe8a5ee1baa8052492738cb69dec0ba3c728cbf4095df87c4f237de6",
+      "size": 6701671,
       "fileCount": 1365,
-      "uncompressedSize": 25543035,
+      "uncompressedSize": 25543051,
       "dependencies": [
         "_global"
       ]
@@ -504,7 +504,5 @@
         "_global"
       ]
     }
-  },
-  "appVersion": "1.6.5",
-  "overlaySha256": "99dd84905e77099691a59ab8e453b29d4322261bbaa22da17e35bba0464dca9f"
+  }
 }

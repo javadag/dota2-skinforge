@@ -5,6 +5,19 @@ using ValveResourceFormat;
 using ValveResourceFormat.Blocks;
 using ValveResourceFormat.ResourceTypes;
 
+if (args.Length == 3 && args[0] == "--retarget-particle-parent")
+{
+    try
+    {
+        RetargetParticleParent(args[1], args[2]);
+        return 0;
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine(ex.Message);
+        return 2;
+    }
+}
 var nearBind = false;
 var checkedWearable = false;
 string guestMeshGroupPrefix = "";
@@ -182,6 +195,18 @@ static void Merge(string hostPath, string guestPath, string outputPath, bool che
             (!checkedWearable || (protectedGuestBones ??= ProtectedGuestBones()).Contains(i)))
             throw new Exception($"Different world bind pose for {guestNames[i]} (position {distance}, rotation {Quaternion.Dot(aRot,bRot)}).");
     }
+    // Preserve FLAG_USED_BY_ATTACHMENT (0x20) from shared guest bones so Source 2
+    // evaluates host bone transforms for attachments copied from the guest mesh.
+    const int FlagUsedByAttachment = 0x20;
+    var sharedFlagOr = new int[hostCount];
+    if (guestSkel.TryGetValue("m_nFlag", out var guestFlagsField))
+    {
+        for (int i = 0; i < mergedIndices.Length; i++)
+        {
+            var j = mergedIndices[i];
+            if (j < hostCount) sharedFlagOr[j] |= guestFlagsField[i].ToInt32() & FlagUsedByAttachment;
+        }
+    }
     var boneUpdates = new Dictionary<string, KVObject>();
     foreach (var (key, value) in hostSkel.Children)
     {
@@ -190,7 +215,10 @@ static void Merge(string hostPath, string guestPath, string outputPath, bool che
             throw new Exception("Missing guest bone field " + key);
         if (!value.IsArray || value.Values.Count() != hostCount || guestField.Values.Count() != guestNames.Length)
             throw new Exception("Unexpected bone field " + key);
-        boneUpdates[key] = KVObject.Array(value.Values.Concat(addedBones.Select(i =>
+        var hostValues = key == "m_nFlag"
+            ? value.Values.Select((v, j) => sharedFlagOr[j] != 0 ? new KVObject(v.ToInt32() | sharedFlagOr[j]) : v)
+            : value.Values;
+        boneUpdates[key] = KVObject.Array(hostValues.Concat(addedBones.Select(i =>
             key == "m_nParent"
                 ? new KVObject(guestParents[i] < 0 ? -1 : mergedIndices[guestParents[i]])
                 : guestField[i])));
@@ -500,4 +528,93 @@ static void Merge(string hostPath, string guestPath, string outputPath, bool che
         }
         return matrices;
     }
+}
+
+static void RetargetParticleParent(string inputPath, string outputPath)
+{
+    using var resource = new Resource { FileName = inputPath };
+    resource.Read(inputPath);
+    var inputBytes = File.ReadAllBytes(inputPath);
+    var blocks = resource.Blocks.Select(b => (b.Type, Payload: inputBytes.AsSpan((int)b.Offset, (int)b.Size).ToArray())).ToList();
+    var dataBlock = resource.Blocks.Single(b => b.Type == BlockType.DATA);
+    var dataKv = new BinaryKV3(BlockType.Undefined) { Resource = resource, Size = dataBlock.Size };
+    using (var reader = new BinaryReader(new MemoryStream(inputBytes.AsSpan((int)dataBlock.Offset, (int)dataBlock.Size).ToArray())))
+        dataKv.Read(reader);
+
+    var root = dataKv.Data.Root;
+    if (!root.TryGetValue("m_controlPointConfigurations", out var configs) || !configs.IsArray)
+    {
+        File.WriteAllBytes(outputPath, inputBytes);
+        return;
+    }
+
+    var changed = false;
+    var updatedConfigs = configs.Values.Select(cfg =>
+    {
+        if (!cfg.TryGetValue("m_drivers", out var drivers) || !drivers.IsArray) return cfg;
+        var updatedDrivers = drivers.Values.Select(drv =>
+        {
+            if (!drv.TryGetValue("m_entityName", out var entityName)) return drv;
+            var name = entityName.ToString();
+            if (!name.Equals("self", StringComparison.OrdinalIgnoreCase) &&
+                !name.Equals("self_with_wearables", StringComparison.OrdinalIgnoreCase))
+                return drv;
+            changed = true;
+            return KVObject.ListCollection(drv.Children.Select(kv =>
+                kv.Key == "m_entityName" ? new KeyValuePair<string, KVObject>(kv.Key, new KVObject("parent")) : kv));
+        }).ToArray();
+        return KVObject.ListCollection(cfg.Children.Select(kv =>
+            kv.Key == "m_drivers" ? new KeyValuePair<string, KVObject>(kv.Key, KVObject.Array(updatedDrivers)) : kv));
+    }).ToArray();
+
+    if (!changed)
+    {
+        File.WriteAllBytes(outputPath, inputBytes);
+        return;
+    }
+
+    var updatedRoot = KVObject.ListCollection(root.Children.Select(kv =>
+        kv.Key == "m_controlPointConfigurations"
+            ? new KeyValuePair<string, KVObject>(kv.Key, KVObject.Array(updatedConfigs))
+            : kv));
+    var target = new BinaryKV3(updatedRoot, dataKv.Data.Header.Format, BlockType.DATA)
+    {
+        Resource = resource,
+        SerializationVersion = 5,
+        SerializationCompressionMethod = KV3BinaryCompressionMethod.Uncompressed
+    };
+    using var encoded = new MemoryStream();
+    target.Serialize(encoded);
+    int dataIndex = blocks.FindIndex(b => b.Type == BlockType.DATA);
+    blocks[dataIndex] = (BlockType.DATA, encoded.ToArray());
+
+    using var output = new MemoryStream();
+    using var writer = new BinaryWriter(output, Encoding.ASCII, leaveOpen: true);
+    writer.Write(0);
+    writer.Write(inputBytes.AsSpan(4, 4));
+    writer.Write(8);
+    writer.Write(blocks.Count);
+    for (int i = 0; i < blocks.Count; i++)
+    {
+        writer.Write(Encoding.ASCII.GetBytes(blocks[i].Type.ToString()));
+        writer.Write(0);
+        writer.Write(blocks[i].Payload.Length);
+    }
+    for (int i = 0; i < blocks.Count; i++)
+    {
+        while (output.Position % 16 != 0) writer.Write((byte)0);
+        long start = output.Position;
+        long offsetField = 20 + i * 12;
+        output.Position = offsetField;
+        writer.Write((uint)(start - offsetField));
+        output.Position = start;
+        writer.Write(blocks[i].Payload);
+    }
+    var end = output.Position;
+    output.Position = 0;
+    writer.Write((uint)end);
+    var resultBytes = output.ToArray();
+    using var check = new Resource { FileName = outputPath };
+    check.Read(new MemoryStream(resultBytes));
+    File.WriteAllBytes(outputPath, resultBytes);
 }

@@ -11,6 +11,7 @@ import type { HeroCustomizationsMap } from '../types/customization'
 export interface StyleOption {
   index: number
   name: string
+  token?: string
   description?: string
   skin?: number
   model?: string

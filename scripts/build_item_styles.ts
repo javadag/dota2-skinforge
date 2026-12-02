@@ -40,6 +40,7 @@ interface StylesEntry {
   hero: string
   slot: string
   styles: Array<StyleOption & { model?: string; img?: string }>
+  note?: string
 }
 
 /**
@@ -80,6 +81,11 @@ async function main(): Promise<void> {
   const itemsNode = getNode(doc.root, 'items')
   if (!itemsNode || itemsNode.opaque) throw new Error('items_game.txt has no "items" block')
 
+  const target = dataPath('itemStyles.json')
+  const previousItems: Record<string, StylesEntry> = fs.existsSync(target)
+    ? ((JSON.parse(fs.readFileSync(target, 'utf-8')) as { items?: Record<string, StylesEntry> }).items ?? {})
+    : {}
+
   const armoryNames = armoryNamesById()
   const out: Record<string, StylesEntry> = {}
   let skipped = 0
@@ -93,7 +99,7 @@ async function main(): Promise<void> {
     if (!visuals) continue
     materializeDeep(text, visuals)
 
-    const styles = styleOptions(schema, visuals)
+    const styles = styleOptions(schema, visuals, { excludeHidden: true })
     if (styles.length === 0) continue
 
     const item = schema.items.get(entry.key)
@@ -150,7 +156,15 @@ async function main(): Promise<void> {
         continue
       }
       if (armoryName !== item.name) renamed++
-      out[armoryName] = styled
+      // Preserve hand-curated notes and synthetic style lists (e.g. QoP Arcana Knife/Whip
+      // variants) that extend Valve's schema styles.
+      const prev = previousItems[armoryName]
+      const merged: StylesEntry = {
+        ...styled,
+        styles: prev && prev.styles.length > styled.styles.length ? prev.styles : styled.styles
+      }
+      if (prev?.note) merged.note = prev.note
+      out[armoryName] = merged
     }
   }
 
@@ -160,7 +174,6 @@ async function main(): Promise<void> {
     items: Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)))
   }
 
-  const target = dataPath('itemStyles.json')
   fs.writeFileSync(target, JSON.stringify(payload, null, 2), 'utf-8')
   console.log(`Wrote ${target}`)
   console.log(`  ${Object.keys(out).length} items indexed`)

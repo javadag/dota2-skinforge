@@ -11,6 +11,7 @@
  * ensures both client- and server-resolved ability effects render in-game.
  */
 
+import fs from 'node:fs'
 import { readEntry, type VpkIndex, type VpkPackEntry } from '../../dota/vpkService'
 import type { AppliedPatch } from '../../modifier/compile'
 import type { SchemaIndex } from '../../modifier/schema'
@@ -20,6 +21,64 @@ import { readItemsSection } from '../itemsGamePatcher'
 
 const particlePath = /^particles\/.+\.vpcf$/
 const heroStockParticlePath = /^particles\/units\/heroes\/.+\.vpcf$/
+
+/**
+ * Extract external resource paths from a Valve Resource v12 `RERL` block.
+ * Returns an empty list for non-resource or malformed buffers.
+ */
+function readRerlRefs(buf: Buffer): string[] {
+  if (buf.length < 16) return []
+  const dirOffset = buf.readUInt32LE(8) + 8
+  const count = buf.readUInt32LE(12)
+  if (dirOffset + count * 12 > buf.length) return []
+  for (let i = 0; i < count; i++) {
+    const pos = dirOffset + i * 12
+    if (buf.toString('ascii', pos, pos + 4) !== 'RERL') continue
+    const start = pos + 4 + buf.readUInt32LE(pos + 4)
+    const size = buf.readUInt32LE(pos + 8)
+    if (start + 8 > buf.length || start + size > buf.length) return []
+    const listOffset = start + buf.readUInt32LE(start)
+    const refCount = buf.readUInt32LE(start + 4)
+    const refs: string[] = []
+    for (let r = 0; r < refCount; r++) {
+      const entryPos = listOffset + r * 16
+      if (entryPos + 16 > start + size) break
+      const strOffset = entryPos + 8 + buf.readUInt32LE(entryPos + 8)
+      if (strOffset < start || strOffset >= start + size) continue
+      let end = strOffset
+      while (end < start + size && buf[end] !== 0) end++
+      if (end > strOffset) refs.push(buf.toString('utf8', strOffset, end).toLowerCase())
+    }
+    return refs
+  }
+  return []
+}
+
+/**
+ * Check whether `donor` (or any child `.vpcf` it transitively loads) references `target`.
+ * Staging such a wrapper `.vpcf_c` at `target` causes Source 2 to reject the child load
+ * as a self-reference cycle (e.g. Shadow Fiend's Arms of Desolation wrapping
+ * `nevermore_base_attack.vpcf`, or Morphling's Blade of Tears wrapping
+ * `morphling_adaptive_strike.vpcf`).
+ */
+function referencesParticle(
+  donor: string,
+  target: string,
+  entries: ReadonlyMap<string, VpkPackEntry>,
+  stock: VpkIndex,
+  visited = new Set<string>()
+): boolean {
+  if (visited.has(donor)) return false
+  visited.add(donor)
+  const staged = entries.get(`${donor}_c`)?.source
+  const buf = typeof staged === 'string' ? fs.readFileSync(staged) : (staged ?? readEntry(stock, `${donor}_c`))
+  if (!buf) return false
+  for (const ref of readRerlRefs(buf)) {
+    if (ref === target) return true
+    if (ref.endsWith('.vpcf') && referencesParticle(ref, target, entries, stock, visited)) return true
+  }
+  return false
+}
 
 export function resolveOverlayParticleConflicts(
   content: string,
@@ -82,6 +141,9 @@ export function resolveOverlayParticleConflicts(
       warnings.push(`Missing particle ${donor} for ${asset}.`)
       continue
     }
+    // Never overwrite `asset` with a wrapper particle that references `asset` in its own
+    // child graph; leave `items_game.txt` to apply the redirect without creating a cycle.
+    if (referencesParticle(donor, asset, entries, stock)) continue
     const vpkPath = `${asset}_c`
     replacements.set(vpkPath, { vpkPath, source })
     winners.set(asset, { donor, heroes: new Set(claims.map(({ hero }) => hero)) })

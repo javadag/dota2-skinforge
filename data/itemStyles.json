@@ -443,7 +443,7 @@
         {
           "index": 1,
           "token": "#DOTA_Style_default",
-          "name": "default"
+          "name": "Default"
         }
       ]
     },
@@ -459,7 +459,7 @@
         {
           "index": 1,
           "token": "#DOTA_Style_default",
-          "name": "default"
+          "name": "Default"
         }
       ]
     },
@@ -475,7 +475,7 @@
         {
           "index": 1,
           "token": "#DOTA_Style_default",
-          "name": "default"
+          "name": "Default"
         }
       ]
     },
@@ -1027,7 +1027,7 @@
         {
           "index": 1,
           "token": "#DOTA_Style_default",
-          "name": "default",
+          "name": "Default",
           "skin": 0,
           "img": "econ/items/earthshaker/deep_magma/deep_magma_arms_style1"
         },
@@ -2172,7 +2172,7 @@
         {
           "index": 1,
           "token": "#DOTA_Style_default",
-          "name": "default",
+          "name": "Default",
           "skin": 0,
           "img": "econ/items/earthshaker/deep_magma/deep_magma_belt_style1"
         },
@@ -2441,19 +2441,6 @@
           "token": "#DOTA_Item_Frozen_Star_Belt_Style2",
           "name": "Large Bindings",
           "img": "econ/items/lich/lich_belt_sltv_t3/lich_belt_sltv_t3"
-        }
-      ]
-    },
-    "Bitter Lineage": {
-      "hero": "troll_warlord",
-      "slot": "weapon",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Troll_Warlord_TI7_Immortal_0",
-          "name": "Troll Warlord TI7 Immortal",
-          "skin": 0,
-          "img": "econ/items/troll_warlord/troll_warlord_ti7_immortal_weapon/troll_warlord_ti7_immortal_weapon"
         }
       ]
     },
@@ -6433,22 +6420,6 @@
         }
       ]
     },
-    "Fin of the First Spear": {
-      "hero": "slardar",
-      "slot": "head",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Monkey_King_Arcana_Base",
-          "name": "Timeless Tale"
-        },
-        {
-          "index": 1,
-          "token": "#DOTA_Style_Monkey_King_Arcana_Water",
-          "name": "Rumble in the Deep"
-        }
-      ]
-    },
     "Fintail Reef Kyte": {
       "hero": "luna",
       "slot": "mount",
@@ -6621,25 +6592,6 @@
         {
           "index": 0,
           "name": "Style 1"
-        }
-      ]
-    },
-    "Flight of the Undying Light": {
-      "hero": "omniknight",
-      "slot": "back",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Omniknight_UndyingLight_Base",
-          "name": "Base",
-          "skin": 0,
-          "img": "econ/items/omniknight/the_unbroken_knight_back/the_unbroken_knight_back"
-        },
-        {
-          "index": 1,
-          "token": "#DOTA_Style_Omniknight_UndyingLight_Angel",
-          "name": "Guardian Angel",
-          "skin": 0
         }
       ]
     },
@@ -7089,19 +7041,6 @@
         }
       ]
     },
-    "Gambits of Nishai Pauldrons": {
-      "hero": "earthshaker",
-      "slot": "arms",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Bracers_Arcana_Test_0",
-          "name": "Bracers Arcana Test",
-          "skin": 0,
-          "img": "econ/items/earthshaker/shaker_chess_knight_arms/shaker_chess_knight_arms"
-        }
-      ]
-    },
     "Garb of the Corridan Maestro": {
       "hero": "storm_spirit",
       "slot": "armor",
@@ -7377,26 +7316,6 @@
         }
       ]
     },
-    "Golden Fin of the First Spear": {
-      "hero": "slardar",
-      "slot": "head",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Monkey_King_Arcana_Base",
-          "name": "Timeless Tale",
-          "skin": 1,
-          "img": "econ/items/slardar/slardar_ti10_immortal_head/slardar_ti10_immortal_head1"
-        },
-        {
-          "index": 1,
-          "token": "#DOTA_Style_Monkey_King_Arcana_Water",
-          "name": "Rumble in the Deep",
-          "skin": 1,
-          "img": "econ/items/slardar/slardar_ti10_immortal_head/slardar_ti10_immortal_head1"
-        }
-      ]
-    },
     "Golden Flight of Epiphany": {
       "hero": "skywrath_mage",
       "slot": "back",
@@ -7495,26 +7414,6 @@
         {
           "index": 0,
           "name": "Style 1"
-        }
-      ]
-    },
-    "Golden Profane Union": {
-      "hero": "life_stealer",
-      "slot": "back",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Lifestealer_Immortal_Base",
-          "name": "Lifestealer Immortal Base",
-          "skin": 0,
-          "img": "econ/items/lifestealer/immortal_back/lifestealer_immortal_back_golden"
-        },
-        {
-          "index": 1,
-          "token": "#DOTA_Style_Lifestealer_Immortal_Rage",
-          "name": "Lifestealer Immortal Rage",
-          "skin": 1,
-          "img": "econ/items/lifestealer/immortal_back/lifestealer_immortal_back_golden"
         }
       ]
     },
@@ -7807,33 +7706,6 @@
           "name": "Frost",
           "skin": 2,
           "img": "econ/items/dragon_knight/griffin_knight_set_back/griffin_knight_set_back_style2"
-        }
-      ]
-    },
-    "Griffin Knight - Dragon Form": {
-      "hero": "dragon_knight",
-      "slot": "shapeshift",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Dragon_Knight_Griffin_Knight_0",
-          "name": "Fire",
-          "skin": 0,
-          "img": "econ/items/dragon_knight/griffin_knight_set_dragon/griffin_knight_set_dragon"
-        },
-        {
-          "index": 1,
-          "token": "#DOTA_Style_Dragon_Knight_Griffin_Knight_1",
-          "name": "Corrosive",
-          "skin": 1,
-          "img": "econ/items/dragon_knight/griffin_knight_set_dragon/griffin_knight_set_dragon_style1"
-        },
-        {
-          "index": 2,
-          "token": "#DOTA_Style_Dragon_Knight_Griffin_Knight_2",
-          "name": "Frost",
-          "skin": 2,
-          "img": "econ/items/dragon_knight/griffin_knight_set_dragon/griffin_knight_set_dragon_style2"
         }
       ]
     },
@@ -8675,7 +8547,7 @@
         {
           "index": 1,
           "token": "#DOTA_Style_default",
-          "name": "default",
+          "name": "Default",
           "img": "econ/items/invoker/immortal_armor/immortal_armor"
         }
       ]
@@ -10023,7 +9895,7 @@
         {
           "index": 1,
           "token": "#DOTA_Style_default",
-          "name": "default",
+          "name": "Default",
           "skin": 0,
           "img": "econ/items/earthshaker/deep_magma/deep_magma_head"
         },
@@ -10081,9 +9953,16 @@
         {
           "index": 0,
           "token": "#DOTA_Style_herald_khorne_head_0",
-          "name": "herald khorne head",
+          "name": "Horns",
           "skin": 0,
           "img": "econ/items/doom/herald_khorne_head/herald_khorne_head"
+        },
+        {
+          "index": 1,
+          "token": "#DOTA_Style_herald_khorne_head_1",
+          "name": "Helm",
+          "skin": 0,
+          "img": "econ/items/doom/herald_khorne_head/herald_khorne_head_style1"
         }
       ]
     },
@@ -12506,61 +12385,6 @@
         }
       ]
     },
-    "Indomitable Legacy - Arms": {
-      "hero": "sven",
-      "slot": "arms",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Endless_Fury__Sven_Weapon_0",
-          "name": "Endless Fury  Sven Weapon"
-        }
-      ]
-    },
-    "Indomitable Legacy - Belt": {
-      "hero": "sven",
-      "slot": "belt",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Endless_Fury__Sven_Weapon_0",
-          "name": "Endless Fury  Sven Weapon"
-        }
-      ]
-    },
-    "Indomitable Legacy - Head": {
-      "hero": "sven",
-      "slot": "head",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Endless_Fury__Sven_Weapon_0",
-          "name": "Endless Fury  Sven Weapon"
-        }
-      ]
-    },
-    "Indomitable Legacy - Shoulder": {
-      "hero": "sven",
-      "slot": "shoulder",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Endless_Fury__Sven_Weapon_0",
-          "name": "Endless Fury  Sven Weapon"
-        }
-      ]
-    },
-    "Indomitable Legacy - Weapon": {
-      "hero": "sven",
-      "slot": "weapon",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Endless_Fury__Sven_Weapon_0",
-          "name": "Endless Fury  Sven Weapon"
-        }
-      ]
-    },
     "Infernal Chieftain": {
       "hero": "centaur",
       "slot": "head",
@@ -12588,19 +12412,6 @@
         {
           "index": 0,
           "name": "Style 1"
-        }
-      ]
-    },
-    "Intergalactic Orbliterator - Arms": {
-      "hero": "earthshaker",
-      "slot": "arms",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Bracers_Arcana_Test_0",
-          "name": "Bracers Arcana Test",
-          "skin": 0,
-          "img": "econ/items/earthshaker/es_cosmic/es_cosmic_arms"
         }
       ]
     },
@@ -13730,7 +13541,7 @@
         {
           "index": 1,
           "token": "#DOTA_Style_default",
-          "name": "default"
+          "name": "Default"
         }
       ]
     },
@@ -14566,27 +14377,6 @@
         {
           "index": 0,
           "name": "Style 1"
-        }
-      ]
-    },
-    "Monster Hunter Rathalos Form - Style 2": {
-      "hero": "dragon_knight",
-      "slot": "shapeshift",
-      "styles": [
-        {
-          "index": 1,
-          "name": "Style 2",
-          "skin": 3
-        },
-        {
-          "index": 2,
-          "name": "Style 3",
-          "skin": 1
-        },
-        {
-          "index": 3,
-          "name": "Style 4",
-          "skin": 2
         }
       ]
     },
@@ -18501,19 +18291,6 @@
         }
       ]
     },
-    "Pallbringer - Arms": {
-      "hero": "earthshaker",
-      "slot": "arms",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Bracers_Arcana_Test_0",
-          "name": "Bracers Arcana Test",
-          "skin": 0,
-          "img": "econ/items/earthshaker/baron_of_the_minotaur_arms/baron_of_the_minotaur_arms"
-        }
-      ]
-    },
     "Paragon's Rebuke": {
       "hero": "omniknight",
       "slot": "head",
@@ -19650,25 +19427,6 @@
         }
       ]
     },
-    "Profane Union": {
-      "hero": "life_stealer",
-      "slot": "back",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Lifestealer_Immortal_Base",
-          "name": "Lifestealer Immortal Base",
-          "skin": 0,
-          "img": "econ/items/lifestealer/immortal_back/lifestealer_immortal_back"
-        },
-        {
-          "index": 1,
-          "token": "#DOTA_Style_Lifestealer_Immortal_Rage",
-          "name": "Lifestealer Immortal Rage",
-          "skin": 1
-        }
-      ]
-    },
     "Progenitor's Bane": {
       "hero": "mars",
       "slot": "weapon",
@@ -20154,7 +19912,7 @@
         {
           "index": 1,
           "token": "#DOTA_Style_default",
-          "name": "default"
+          "name": "Default"
         }
       ]
     },
@@ -20315,19 +20073,6 @@
         {
           "index": 0,
           "name": "Style 1"
-        }
-      ]
-    },
-    "Scale of Bitter Spoil": {
-      "hero": "troll_warlord",
-      "slot": "shoulder",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Troll_Warlord_TI7_Immortal_0",
-          "name": "Troll Warlord TI7 Immortal",
-          "skin": 0,
-          "img": "econ/items/troll_warlord/troll_ti10_immortal_shoulder/troll_ti10_immortal_shoulder"
         }
       ]
     },
@@ -23300,19 +23045,6 @@
         }
       ]
     },
-    "Sword of the One True King": {
-      "hero": "skeleton_king",
-      "slot": "weapon",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Wraith_King_Arcana_Sword_0",
-          "name": "Wraith King Arcana Sword",
-          "skin": 0,
-          "img": "econ/items/wraith_king/arcana/wraith_king_arcana_weapon"
-        }
-      ]
-    },
     "Sword of the Warrior's Retribution": {
       "hero": "sven",
       "slot": "weapon",
@@ -23978,176 +23710,6 @@
         }
       ]
     },
-    "The Magus Cypher": {
-      "hero": "rubick",
-      "slot": "back",
-      "styles": [
-        {
-          "index": 0,
-          "name": "Style 1"
-        },
-        {
-          "index": 1,
-          "name": "Style 2"
-        },
-        {
-          "index": 2,
-          "name": "Style 3"
-        },
-        {
-          "index": 3,
-          "name": "Style 4"
-        },
-        {
-          "index": 4,
-          "name": "Style 5"
-        },
-        {
-          "index": 5,
-          "name": "Style 6"
-        },
-        {
-          "index": 6,
-          "name": "Style 7"
-        },
-        {
-          "index": 7,
-          "name": "Style 8"
-        },
-        {
-          "index": 8,
-          "name": "Style 9"
-        },
-        {
-          "index": 9,
-          "name": "Style 10"
-        },
-        {
-          "index": 10,
-          "name": "Style 11"
-        },
-        {
-          "index": 11,
-          "name": "Style 12"
-        },
-        {
-          "index": 12,
-          "name": "Style 13"
-        },
-        {
-          "index": 13,
-          "name": "Style 14"
-        },
-        {
-          "index": 14,
-          "name": "Style 15"
-        },
-        {
-          "index": 15,
-          "name": "Style 16"
-        },
-        {
-          "index": 16,
-          "name": "Style 17"
-        },
-        {
-          "index": 17,
-          "name": "Style 18"
-        },
-        {
-          "index": 18,
-          "name": "Style 19"
-        },
-        {
-          "index": 19,
-          "name": "Style 20"
-        },
-        {
-          "index": 20,
-          "name": "Style 21"
-        },
-        {
-          "index": 21,
-          "name": "Style 22"
-        },
-        {
-          "index": 22,
-          "name": "Style 23"
-        },
-        {
-          "index": 23,
-          "name": "Style 24"
-        },
-        {
-          "index": 24,
-          "name": "Style 25"
-        },
-        {
-          "index": 25,
-          "name": "Style 26"
-        },
-        {
-          "index": 26,
-          "name": "Style 27"
-        },
-        {
-          "index": 27,
-          "name": "Style 28"
-        },
-        {
-          "index": 28,
-          "name": "Style 29"
-        },
-        {
-          "index": 29,
-          "name": "Style 30"
-        },
-        {
-          "index": 30,
-          "name": "Style 31"
-        },
-        {
-          "index": 31,
-          "name": "Style 32"
-        },
-        {
-          "index": 32,
-          "name": "Style 33"
-        },
-        {
-          "index": 33,
-          "name": "Style 34"
-        },
-        {
-          "index": 34,
-          "name": "Style 35"
-        },
-        {
-          "index": 35,
-          "name": "Style 36"
-        },
-        {
-          "index": 36,
-          "name": "Style 37"
-        },
-        {
-          "index": 37,
-          "name": "Style 38"
-        },
-        {
-          "index": 38,
-          "name": "Style 39"
-        },
-        {
-          "index": 39,
-          "name": "Style 40"
-        },
-        {
-          "index": 40,
-          "name": "Style 41"
-        }
-      ]
-    },
     "The Order of Cyprin": {
       "hero": "naga_siren",
       "slot": "legs",
@@ -24468,7 +24030,7 @@
         {
           "index": 1,
           "token": "#DOTA_Style_default",
-          "name": "default",
+          "name": "Default",
           "skin": 0,
           "img": "econ/items/earthshaker/deep_magma/deep_magma_totem_style1"
         },
@@ -25005,57 +24567,6 @@
         }
       ]
     },
-    "Vigil Odyssey": {
-      "hero": "sven",
-      "slot": "head",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Monkey_King_Arcana_Base",
-          "name": "Timeless Tale",
-          "img": "econ/items/sven/sven_ti10_immortal_head/sven_ti10_immortal_head"
-        },
-        {
-          "index": 1,
-          "token": "#DOTA_Style_Monkey_King_Arcana_Water",
-          "name": "Rumble in the Deep",
-          "img": "econ/items/sven/sven_ti10_immortal_head/sven_ti10_immortal_head"
-        }
-      ]
-    },
-    "Vigil Signet": {
-      "hero": "sven",
-      "slot": "arms",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Monkey_King_Arcana_Base",
-          "name": "Timeless Tale"
-        },
-        {
-          "index": 1,
-          "token": "#DOTA_Style_Monkey_King_Arcana_Water",
-          "name": "Rumble in the Deep"
-        }
-      ]
-    },
-    "Vigil Triumph": {
-      "hero": "sven",
-      "slot": "weapon",
-      "styles": [
-        {
-          "index": 0,
-          "token": "#DOTA_Style_Monkey_King_Arcana_Base",
-          "name": "Timeless Tale",
-          "img": "econ/items/sven/sven_ti7_immortal_sword/sven_ti7_immortal_sword"
-        },
-        {
-          "index": 1,
-          "token": "#DOTA_Style_Monkey_King_Arcana_Water",
-          "name": "Rumble in the Deep"
-        }
-      ]
-    },
     "Vile Behemoth - Spear": {
       "hero": "mars",
       "slot": "weapon",
@@ -25330,14 +24841,14 @@
         {
           "index": 0,
           "token": "#DOTA_Style_Razor_Arcana_Style0",
-          "name": "Razor Arcana Style0",
+          "name": "Voidstorm Asylum",
           "skin": 0,
           "img": "econ/items/razor/razor_arcana/razor_arcana_weapon"
         },
         {
           "index": 1,
           "token": "#DOTA_Style_Razor_Arcana_Style1",
-          "name": "Razor Arcana Style1",
+          "name": "Stormlord Reborn",
           "skin": 2,
           "img": "econ/items/razor/razor_arcana/razor_arcana_weapon_style1"
         }

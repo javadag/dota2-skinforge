@@ -1,10 +1,10 @@
 import path from 'node:path'
-import { resolveCosmeticStyle } from '../../../shared/armory/itemStyles'
+import { getStyleOptionsByName, resolveCosmeticStyle } from '../../../shared/armory/itemStyles'
 import type { HeroAbilityIcons } from '../../../shared/types/abilityIcons'
 import { getOrLoadVpkIndex, readEntry, type VpkIndex } from '../dota/vpkService'
-import { buildPlan, buildSchema, ownerFor, personaItemFor, type SchemaItem } from '../modifier'
+import { buildPlan, buildSchema, ownerFor, personaItemFor, type SchemaIndex, type SchemaItem } from '../modifier'
 import { getNode, getString, isNode, materializeDeep, parseVdf, type VdfNode } from '../modifier/vdf'
-import { assetModifiers } from '../modifier/visuals'
+import { assetModifiers, styleOptions } from '../modifier/visuals'
 import { resolveModId } from './armoryService'
 import { loadManifest } from './cosmeticAssets'
 import { getAbilityIconManifest } from './iconPackService'
@@ -32,6 +32,22 @@ export function readAbilityIconModifiers(visuals: VdfNode | undefined) {
       }
     ]
   })
+}
+
+/**
+ * Map a UI style index to the underlying Valve schema style index.
+ * Synthetic styles (e.g. QoP Arcana's Whip styles 2 & 3) do not exist in Valve's
+ * `items_game.txt`, so fall back to the schema style sharing their `token` or `skin`.
+ */
+export function resolveSchemaStyle(schema: SchemaIndex, visuals: VdfNode | undefined, itemName: string, style: number): number {
+  const schemaStyles = styleOptions(schema, visuals)
+  if (!schemaStyles.length || schemaStyles.some((option) => option.index === style)) return style
+  const selected = getStyleOptionsByName(itemName).find((option) => option.index === style)
+  if (!selected) return style
+  const byToken = selected.token ? schemaStyles.find((option) => option.token === selected.token) : undefined
+  if (byToken) return byToken.index
+  const bySkin = selected.skin !== undefined ? schemaStyles.find((option) => option.skin === selected.skin) : undefined
+  return bySkin ? bySkin.index : style
 }
 
 export function getHeroAbilitySlots(index: VpkIndex, hero: string): Array<{ id: string; slot: number }> {
@@ -116,15 +132,21 @@ export function getHeroAbilityIcons(
   const equipped = new Map<string, { icon: string; priority: number; source: string }>()
   for (const { cosmetic, style } of plan.patches) {
     if (!cosmetic) continue
-    for (const change of modifiers(cosmetic)) {
-      if (change.style !== undefined && Number(change.style) !== style) continue
+    const node = cosmetic.entry.value
+    if (!isNode(node)) continue
+    materializeDeep(text, node)
+    const visuals = getNode(node, 'visuals')
+    const source = displayNames.get(cosmetic.id) ?? cosmetic.name
+    const schemaStyle = resolveSchemaStyle(schema, visuals, source, style)
+    for (const change of readAbilityIconModifiers(visuals).filter(({ icon }) => hasIcon.has(icon))) {
+      if (change.style !== undefined && Number(change.style) !== schemaStyle) continue
       const priority = preferredWearables.has(change.ability) && !manifest.items[cosmetic.id] ? Infinity : change.priority
       const current = equipped.get(change.ability)
       if (!current || priority > current.priority) {
         equipped.set(change.ability, {
           icon: change.icon,
           priority,
-          source: displayNames.get(cosmetic.id) ?? cosmetic.name
+          source
         })
       }
       related.add(change.icon)

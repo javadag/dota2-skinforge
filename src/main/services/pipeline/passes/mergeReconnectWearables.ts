@@ -29,7 +29,7 @@ import type { AppliedPatch } from '../../modifier/compile'
 import { defaultFor, type SchemaIndex } from '../../modifier/schema'
 import { detectEol, getNode, getString, isNode, parseVdf, removeKey, serializeValue, setEntry } from '../../modifier/vdf'
 import { assetModifiers, flattenVisuals, mergeAssetModifiers } from '../../modifier/visuals'
-import { applyItemBlocks, readItemsSection } from '../itemsGamePatcher'
+import { applyItemBlocks, readItemsSection, retargetAttachedParticlesToParent } from '../itemsGamePatcher'
 
 const runExecFile = promisify(execFile)
 
@@ -69,6 +69,20 @@ async function mergeWearableOnApply(
     return await fs.promises.readFile(outputPath)
   } finally {
     await Promise.allSettled([hostPath, guestPath, outputPath].map((file) => fs.promises.unlink(file)))
+    await fs.promises.rmdir(dir).catch(() => {})
+  }
+}
+
+async function retargetParticleOnApply(tool: string, particle: Buffer): Promise<Buffer> {
+  const dir = await fs.promises.mkdtemp(path.join(tmpdir(), 'skinforge-particle-'))
+  const inputPath = path.join(dir, 'in.vpcf_c')
+  const outputPath = path.join(dir, 'out.vpcf_c')
+  try {
+    await fs.promises.writeFile(inputPath, particle)
+    await runExecFile(tool, ['--retarget-particle-parent', inputPath, outputPath], { windowsHide: true, timeout: 10000 })
+    return await fs.promises.readFile(outputPath)
+  } finally {
+    await Promise.allSettled([inputPath, outputPath].map((file) => fs.promises.unlink(file)))
     await fs.promises.rmdir(dir).catch(() => {})
   }
 }
@@ -142,6 +156,7 @@ export async function routeWearableModelMerges(options: MergeOptions): Promise<{
   const attemptCache = new Map<string, Buffer | string>()
   const mergedPicks = new Set<string>()
   const failedPicks = new Map<string, { hero: string; slot: string; itemName: string; hostLabel: string; reason: string }>()
+  const bodyMergedParticles: Array<{ hero: string; guestId: string; system: string }> = []
   let spans: ReturnType<typeof readItemsSection>['blocks'] | undefined
   let models = 0
 
@@ -321,10 +336,19 @@ export async function routeWearableModelMerges(options: MergeOptions): Promise<{
       setEntry(hostVisuals, 'skip_model_combine', '1')
       if (guestVisuals) guestVisuals.entries = guestVisuals.entries.filter((entry) => !particles.has(entry))
       changes.set(hostDefault.id, serializeValue(host, 2, eol))
-    } else if (bodygroups.length) {
-      // A body merge has no host item to carry the hide, so keep it on the
-      // default item. The merged body supplies the replacement meshes.
-      mergeAssetModifiers(guest, bodygroups.map((entry) => entry.value).filter(isNode))
+    } else {
+      if (bodygroups.length) {
+        // A body merge has no host item to carry the hide, so keep it on the
+        // default item. The merged body supplies the replacement meshes.
+        mergeAssetModifiers(guest, bodygroups.map((entry) => entry.value).filter(isNode))
+      }
+      if (!route.preserveGuestVisuals) {
+        for (const entry of guestModifiers) {
+          if (!isNode(entry.value) || getString(entry.value, 'type') !== 'particle_create') continue
+          const system = getString(entry.value, 'modifier')
+          if (system) bodyMergedParticles.push({ hero: route.hero, guestId: pick.targetId, system: system.toLowerCase() })
+        }
+      }
     }
     removeKey(guest, 'model_player')
     if (guestVisuals) {
@@ -341,6 +365,68 @@ export async function routeWearableModelMerges(options: MergeOptions): Promise<{
     entries.set(hostPath, { vpkPath: hostPath, source: merged })
     targets.push(...changes.keys())
     models++
+  }
+
+  if (bodyMergedParticles.length > 0) {
+    const retarget = retargetAttachedParticlesToParent(content, new Set(bodyMergedParticles.map((entry) => entry.system)))
+    content = retarget.text
+    if (retarget.retargeted.size > 0) {
+      // Move retargeted `particle_create` modifiers from the model-less guest default item
+      // onto the hero's persistent `ambient_effects` default item (e.g. Morphling #507),
+      // which always binds `"attach_entity" "parent"` attachments against the hero body.
+      const eol = detectEol(content)
+      const currentSpans = readItemsSection(content).blocks
+      const changes = new Map<string, string>()
+      const movedByGuest = new Map<string, { hero: string; systems: Set<string> }>()
+      for (const entry of bodyMergedParticles) {
+        if (!retarget.retargeted.has(entry.system)) continue
+        const bucket = movedByGuest.get(entry.guestId) ?? { hero: entry.hero, systems: new Set<string>() }
+        bucket.systems.add(entry.system)
+        movedByGuest.set(entry.guestId, bucket)
+      }
+      for (const [guestId, { hero, systems }] of movedByGuest) {
+        const ambientDefault = defaultFor(schema, hero, 'ambient_effects')
+        if (!ambientDefault || ambientDefault.id === guestId) continue
+        const guestSpan = currentSpans.get(guestId)
+        const ambientSpan = currentSpans.get(ambientDefault.id)
+        if (!guestSpan || !ambientSpan) continue
+        const guestNode = parseVdf(content.slice(guestSpan.start, guestSpan.end)).root
+        const guestVis = getNode(guestNode, 'visuals')
+        if (!guestVis) continue
+        const ambientNode = parseVdf(content.slice(ambientSpan.start, ambientSpan.end)).root
+        const toMove = assetModifiers(guestVis).filter(
+          (entry) =>
+            isNode(entry.value) &&
+            getString(entry.value, 'type') === 'particle_create' &&
+            systems.has(getString(entry.value, 'modifier')?.toLowerCase() ?? '')
+        )
+        if (!toMove.length) continue
+        mergeAssetModifiers(ambientNode, toMove.map((entry) => entry.value).filter(isNode))
+        const movedSet = new Set(toMove)
+        guestVis.entries = guestVis.entries.filter((entry) => !movedSet.has(entry))
+        changes.set(guestId, serializeValue(guestNode, 2, eol))
+        changes.set(ambientDefault.id, serializeValue(ambientNode, 2, eol))
+      }
+      if (changes.size > 0) {
+        content = applyItemBlocks(content, changes, { sanitize: false }).text
+        targets.push(...changes.keys())
+      }
+      if (tool) {
+        for (const system of retarget.retargeted) {
+          const vpkPath = `${system}_c`
+          const particleBytes = readModel(vpkPath)
+          if (!particleBytes) continue
+          try {
+            const patched = await retargetParticleOnApply(tool, particleBytes)
+            if (!patched.equals(particleBytes)) {
+              entries.set(vpkPath, { vpkPath, source: patched })
+            }
+          } catch (err) {
+            console.warn(`[WearableMerge] Failed to retarget particle ${system}:`, mergeErrorReason(err))
+          }
+        }
+      }
+    }
   }
 
   for (const failure of failedPicks.values()) {

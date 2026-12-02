@@ -14,6 +14,8 @@ release/
 # Mod Generation Staging & Runtime Backups
 .staging_pack/
 .staging_pack_out/
+.staging_pack_out-*/
+.staging_packs_out*/
 .staging_icons/
 .staging_schema-*/
 .state/

@@ -324,7 +324,7 @@ test('style-variant rows collapse to their base card without losing anything', (
       }
     }
   }
-  assert.ok(hidden > 700, `only ${hidden} rows classified as style variants`)
+  assert.ok(hidden > 600, `only ${hidden} rows classified as style variants`)
   assert.ok(keptDash > 2000, `only ${keptDash} set-piece/alias rows kept â€” the predicate is misfiring`)
   assert.equal(styleVariantBaseName('Blightfall - Back'), null)
 })

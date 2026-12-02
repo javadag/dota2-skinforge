@@ -97,3 +97,81 @@ test('stages hero-specific stock ability particles for selected wearables withou
   assert.equal(entries.has(`${skippedStock}_c`), false)
   assert.equal(entries.has(`${criteriaStock}_c`), false)
 })
+
+function buildRerlResource(refs: string[]): Buffer {
+  // Minimal Valve Resource v12 header (16B) + 1 block entry (12B) + RERL block.
+  const rerlHeaderSize = 8
+  const entryTableSize = refs.length * 16
+  const stringBuffers = refs.map((ref) => Buffer.from(`${ref}\0`, 'utf8'))
+  const stringsSize = stringBuffers.reduce((sum, b) => sum + b.length, 0)
+  const rerlSize = rerlHeaderSize + entryTableSize + stringsSize
+  const totalSize = 16 + 12 + rerlSize
+  const buf = Buffer.alloc(totalSize)
+  buf.writeUInt32LE(totalSize, 0)
+  buf.writeUInt16LE(12, 4)
+  buf.writeUInt16LE(1, 6)
+  buf.writeUInt32LE(8, 8) // block directory at offset 16 (8 + 8)
+  buf.writeUInt32LE(1, 12) // 1 block
+  buf.write('RERL', 16, 'ascii')
+  buf.writeUInt32LE(8, 20) // block payload at offset 28 (20 + 8)
+  buf.writeUInt32LE(rerlSize, 24)
+
+  const rerlStart = 28
+  buf.writeUInt32LE(rerlHeaderSize, rerlStart) // relative offset to ref entries
+  buf.writeUInt32LE(refs.length, rerlStart + 4)
+  let strCursor = rerlStart + rerlHeaderSize + entryTableSize
+  for (let i = 0; i < refs.length; i++) {
+    const entryPos = rerlStart + rerlHeaderSize + i * 16
+    buf.writeUInt32LE(strCursor - (entryPos + 8), entryPos + 8)
+    stringBuffers[i].copy(buf, strCursor)
+    strCursor += stringBuffers[i].length
+  }
+  return buf
+}
+
+test('skips staging wrapper particles that directly or transitively reference the stock particle they replace', () => {
+  const sfAttack = 'particles/units/heroes/hero_nevermore/nevermore_base_attack.vpcf'
+  const sfDeso = 'particles/econ/items/shadow_fiend/sf_desolation/sf_base_attack_desolation.vpcf'
+  const sfBlur = 'particles/units/heroes/hero_nevermore/nvm_atk_blur.vpcf'
+  const sfBlurDonor = 'particles/econ/items/shadow_fiend/sf_desolation/nvm_atk_blur_dso.vpcf'
+  const sfTransitive = 'particles/units/heroes/hero_nevermore/nevermore_transitive.vpcf'
+  const sfTransitiveDonor = 'particles/econ/items/shadow_fiend/sf_desolation/transitive_wrapper.vpcf'
+  const sfTransitiveChild = 'particles/econ/items/shadow_fiend/sf_desolation/transitive_child.vpcf'
+  const source = `"items_game" { "items" {
+    "488" { "name" "Shadow Fiend's Arms" "prefab" "default_item" "item_slot" "arms"
+      "used_by_heroes" { "npc_dota_hero_nevermore" "1" } "model_player" "models/heroes/shadow_fiend/shadow_fiend_arms.vmdl" }
+    "8259" { "name" "Arms of Desolation" "prefab" "wearable" "item_slot" "arms"
+      "used_by_heroes" { "npc_dota_hero_nevermore" "1" } "model_player" "models/items/shadow_fiend/arms_deso/arms_deso.vmdl"
+      "visuals" {
+        "asset_modifier1" { "type" "particle" "asset" "${sfAttack}" "modifier" "${sfDeso}" }
+        "asset_modifier2" { "type" "particle" "asset" "${sfBlur}" "modifier" "${sfBlurDonor}" }
+        "asset_modifier3" { "type" "particle" "asset" "${sfTransitive}" "modifier" "${sfTransitiveDonor}" }
+      } }
+  } }`
+  const schema = buildSchema(source)
+  const compiled = compileItemsGame(source, { nevermore: { arms: 'Arms of Desolation' } })
+  const entry = (buf: Buffer) => ({ archive: 0x7fff, offset: 0, length: 0, preload: buf })
+  const stock: VpkIndex = {
+    dir: '',
+    entries: new Map([
+      [`${sfAttack}_c`, entry(buildRerlResource([]))],
+      [`${sfDeso}_c`, entry(buildRerlResource([sfAttack]))],
+      [`${sfBlur}_c`, entry(buildRerlResource([]))],
+      [`${sfBlurDonor}_c`, entry(buildRerlResource([]))],
+      [`${sfTransitive}_c`, entry(buildRerlResource([]))],
+      [`${sfTransitiveDonor}_c`, entry(buildRerlResource([sfTransitiveChild]))],
+      [`${sfTransitiveChild}_c`, entry(buildRerlResource([sfTransitive]))]
+    ])
+  }
+  const entries = new Map<string, VpkPackEntry>()
+  const warnings: string[] = []
+
+  resolveOverlayParticleConflicts(compiled.content, schema, compiled.report.applied, new Set(), entries, stock, warnings)
+
+  assert.deepEqual(warnings, [])
+  // Direct and transitive self-referencing wrappers must NOT overwrite the stock particle.
+  assert.equal(entries.has(`${sfAttack}_c`), false)
+  assert.equal(entries.has(`${sfTransitive}_c`), false)
+  // Non-cyclic donor still stages normally.
+  assert.equal(entries.has(`${sfBlur}_c`), true)
+})

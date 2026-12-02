@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getHeroAbilitySlots, readAbilityIconModifiers } from '../src/main/services/assets/abilityIconResolver'
+import { getHeroAbilitySlots, readAbilityIconModifiers, resolveSchemaStyle } from '../src/main/services/assets/abilityIconResolver'
 import { buildSchema } from '../src/main/services/modifier'
 import { getNode, isNode, materializeDeep, parseVdf } from '../src/main/services/modifier/vdf'
 import { applyAbilityIconOverrides } from '../src/main/services/pipeline/passes/applyUserAbilityIcons'
@@ -90,4 +90,18 @@ test('minimum_priority ability_icon modifiers have lower priority than normal we
   const [arcanaMod] = readAbilityIconModifiers(arcanaVisuals)
   const [immortalMod] = readAbilityIconModifiers(immortalVisuals)
   assert.ok(immortalMod.priority > arcanaMod.priority)
+})
+
+test('synthetic UI styles map back to their underlying Valve schema style for ability icons', () => {
+  const schema = buildSchema(`"items_game" { "items" {} }`)
+  const qopArcanaVisuals = parseVdf(`"visuals" {
+    "styles" {
+      "0" { "name" "#DOTA_Style_Queen_of_Pain_Arcana_Style0" "skin" "0" }
+      "1" { "name" "#DOTA_Style_Queen_of_Pain_Arcana_Style1" "skin" "1" }
+    }
+  }`).root
+  assert.equal(resolveSchemaStyle(schema, qopArcanaVisuals, 'Eminence of Ristul', 0), 0)
+  assert.equal(resolveSchemaStyle(schema, qopArcanaVisuals, 'Eminence of Ristul', 1), 1)
+  assert.equal(resolveSchemaStyle(schema, qopArcanaVisuals, 'Eminence of Ristul', 2), 0)
+  assert.equal(resolveSchemaStyle(schema, qopArcanaVisuals, 'Eminence of Ristul', 3), 1)
 })
