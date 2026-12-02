@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "generatedAt": "2026-12-02T13:03:45.223Z",
   "baseUrl": "cosmetic-assets/packages",
   "packages": {
@@ -504,5 +504,7 @@
         "_global"
       ]
     }
-  }
+  },
+  "appVersion": "1.6.51",
+  "overlaySha256": "d79fa8a552e0bf6ae5dc37ff54dcab3163ab53710b6c635c5198b0557c276b62"
 }
