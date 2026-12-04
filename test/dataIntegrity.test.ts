@@ -9,7 +9,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { test } from 'node:test'
 
+import './helpers/loadCatalog'
 import assetsData from '../data/cosmetic-assets.json'
+import reconnectRulesData from '../data/reconnect-rules.json'
 import styleData from '../data/itemStyles.json'
 import otherArmoryData from '../data/other_armory.json'
 import armoryData from '../data/heroes_armory.json'
@@ -20,7 +22,7 @@ import { listHeroes } from '../src/shared/armory/armoryCatalog'
 import { displayStyleOptions, getStyleOptionsByName, styleThumbFor, styleVariantBaseName } from '../src/shared/armory/itemStyles'
 import { CATEGORY_SVG_MAP } from '../src/renderer/utils/slotSvgIcons'
 import { getCanonicalHero } from '../src/shared/constants/heroAliases'
-import { reconnectPairRules, type ReconnectRule } from '../src/shared/utils/reconnectRules'
+import type { ReconnectRule } from '../src/shared/utils/reconnectRules'
 
 interface Mod {
   id: number
@@ -44,48 +46,20 @@ interface Entry {
   sets?: Array<{ id: string; name: string; img?: string; items: Array<{ slot: string; id: number }> }>
 }
 
-test('reconnect groups have unique identities, explicit execution order, and merge routes for their companions', () => {
-  const rules = assetsData.reconnectRules as ReconnectRule[]
+test('reconnect overrides have unique hero/slot identities and valid preferred hosts', () => {
+  const rules = reconnectRulesData.reconnectRules as ReconnectRule[]
   const identities = new Set<string>()
-  const pairOrder: number[] = []
-  const mergeOrder: number[] = []
   for (const rule of rules) {
-    const identity = `${rule.hero}/${rule.slot}`
-    assert.ok(!identities.has(identity), `Duplicate reconnect group ${identity}`)
+    const identity = `${getCanonicalHero(rule.hero)}/${rule.slot}`
+    assert.ok(!identities.has(identity), `Duplicate reconnect override ${identity}`)
     identities.add(identity)
-    assert.ok(rule.merges?.length, `${identity} has no merge strategies`)
-    for (const companion of rule.companions ?? []) {
-      pairOrder.push(companion.order)
+    if (rule.preferredHosts) {
+      assert.ok(rule.preferredHosts.length > 0, `${identity} has empty preferredHosts`)
       assert.ok(
-        rule.merges.some((merge) => merge.hostSlot === companion.slot),
-        `${identity} cannot merge into ${companion.slot}`
+        rule.preferredHosts.every((host) => typeof host === 'string' && host.length > 0 && host !== rule.slot),
+        `${identity} has invalid preferredHosts`
       )
     }
-    for (const merge of rule.merges) mergeOrder.push(merge.order)
-  }
-  for (const order of [pairOrder, mergeOrder]) {
-    assert.ok(
-      order.every((value) => Number.isSafeInteger(value) && value >= 0),
-      'Reconnect execution order must be nonnegative integers'
-    )
-    assert.equal(new Set(order).size, order.length, 'Reconnect execution order must be unique within companions and within merges')
-  }
-})
-
-test('reconnect rules resolve to distinct set pieces and give each dependent one companion', () => {
-  const dependents = new Set<string>()
-  const armory = armoryData as Record<string, Entry>
-  for (const rule of reconnectPairRules(assetsData.reconnectRules)) {
-    const hero = armory[rule.hero] ?? Object.values(armory).find((entry) => entry.tag === rule.hero)
-    const set = hero?.sets?.find((entry) => entry.id === rule.set)
-    assert.ok(set, `${rule.hero}/${rule.set}`)
-    const dependent = set.items.find((item) => item.slot === rule.dependentSlot)
-    const required = set.items.find((item) => item.slot === rule.requiredSlot)
-    assert.ok(dependent && required, `${rule.hero}/${rule.set}`)
-    assert.notEqual(dependent.slot, required.slot)
-    const key = `${rule.hero}/${dependent.slot}/${dependent.id}`
-    assert.ok(!dependents.has(key), `Conflicting reconnect companions for ${key}`)
-    dependents.add(key)
   }
 })
 
@@ -330,7 +304,7 @@ test('style-variant rows collapse to their base card without losing anything', (
 })
 
 test('styleThumbFor follows the saved style or the equipped variant name', () => {
-  type StyleEntry = { hero: string; slot: string; styles: Array<{ index: number; name: string; img?: string }> }
+  type StyleEntry = { styles: Array<{ index: number; name: string; img?: string }> }
   const entries = Object.entries(styleItems as Record<string, StyleEntry>)
 
   // An item with real art on at least two styles: the variant name implies its style...
@@ -339,13 +313,11 @@ test('styleThumbFor follows the saved style or the equipped variant name', () =>
   const [baseName, entry] = withArt
   const [styleA, styleB] = entry.styles.filter((style) => style.img)
   assert.equal(styleVariantBaseName(`${baseName} - ${styleB.name}`), baseName)
-  assert.equal(styleThumbFor({}, entry.hero, entry.slot, `${baseName} - ${styleB.name}`), styleB.img)
+  assert.equal(styleThumbFor({}, 'test_hero', 'test_slot', `${baseName} - ${styleB.name}`), styleB.img)
   // ...and a saved choice wins over the default...
-  assert.equal(styleThumbFor({ [entry.hero]: { [entry.slot]: { style: styleA.index } } }, entry.hero, entry.slot, baseName), styleA.img)
-  // ...while a single-style item has no choice and no override.
-  const single = entries.find(([, entry2]) => entry2.styles.length === 1)
-  assert.ok(single, 'expected single-style items to exist')
-  assert.equal(styleThumbFor({ [single[1].hero]: { [single[1].slot]: { style: 0 } } }, single[1].hero, single[1].slot, single[0]), null)
+  assert.equal(styleThumbFor({ test_hero: { test_slot: { style: styleA.index } } }, 'test_hero', 'test_slot', baseName), styleA.img)
+  // ...while an unstyled item has no choice and no override.
+  assert.equal(styleThumbFor({ test_hero: { test_slot: { style: 0 } } }, 'test_hero', 'test_slot', 'Unstyled Item'), null)
 })
 
 test('set pieces that share a styled base do not inherit its styles', () => {

@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "generatedAt": "2026-12-02T13:03:45.223Z",
+  "version": 1,
+  "generatedAt": "2026-12-03T21:03:56.206Z",
   "baseUrl": "cosmetic-assets/packages",
   "packages": {
     "axe": {
@@ -52,13 +52,13 @@
       ]
     },
     "dragon_knight": {
-      "file": "dragon_knight-ba515d5126a2b3661514cff56bc88fab23b7d2a2a9ba2196d787d7ec60766972.tar.br",
-      "version": "ba515d5126a2",
-      "sha256": "ba515d5126a2b3661514cff56bc88fab23b7d2a2a9ba2196d787d7ec60766972",
-      "sourceSha256": "55e177a8ce593640744ba4c13e4198656ac90db9a127c5cbfab085b3d7ccbcdf",
-      "size": 5474150,
+      "file": "dragon_knight-a9806319905b1f2fa53aba4ccb2646eb7a5a18e905d0c540c90f31e31b5f25e4.tar.br",
+      "version": "a9806319905b",
+      "sha256": "a9806319905b1f2fa53aba4ccb2646eb7a5a18e905d0c540c90f31e31b5f25e4",
+      "sourceSha256": "33af74975918fd0a07a2af35aa3e6bfb4889555dc97547ac9922696314fca87e",
+      "size": 5473605,
       "fileCount": 8,
-      "uncompressedSize": 12045522,
+      "uncompressedSize": 12045528,
       "dependencies": [
         "_global"
       ]
@@ -160,13 +160,13 @@
       ]
     },
     "mirana": {
-      "file": "mirana-62ad7d53ce51c6f03aae0a358dd6232b0e0f326f99165a313d30c0ea710d26a0.tar.br",
-      "version": "62ad7d53ce51",
-      "sha256": "62ad7d53ce51c6f03aae0a358dd6232b0e0f326f99165a313d30c0ea710d26a0",
-      "sourceSha256": "2b14910f776485c340762c02f644eb85ed8301070ac28bf5a4560411650a26dd",
-      "size": 2608085,
+      "file": "mirana-9eacd435477843f2997b8a4f1103ed1afd018f769b07331e86bb783a2db55e6a.tar.br",
+      "version": "9eacd4354778",
+      "sha256": "9eacd435477843f2997b8a4f1103ed1afd018f769b07331e86bb783a2db55e6a",
+      "sourceSha256": "a9e99c9f14db7afe22188334f7252a8651dcaf6b983bfde73fd3003245df2bdb",
+      "size": 2607900,
       "fileCount": 8,
-      "uncompressedSize": 8891415,
+      "uncompressedSize": 8891408,
       "dependencies": [
         "_global"
       ]
@@ -232,13 +232,13 @@
       ]
     },
     "phantom_assassin_persona": {
-      "file": "phantom_assassin_persona-08914297f8e2c04322da04b395e734ea4aa17893d1966df10b3aa85eef24eb82.tar.br",
-      "version": "08914297f8e2",
-      "sha256": "08914297f8e2c04322da04b395e734ea4aa17893d1966df10b3aa85eef24eb82",
-      "sourceSha256": "7e8cee6c2a3e542ef26f12bf8dba05515ddae0d558dabe2aa79c1e7aace4818a",
-      "size": 2584937,
+      "file": "phantom_assassin_persona-80a08925e296ca91ed704c03da8225ca062ae34b152c6dfdb291e8952b37a1de.tar.br",
+      "version": "80a08925e296",
+      "sha256": "80a08925e296ca91ed704c03da8225ca062ae34b152c6dfdb291e8952b37a1de",
+      "sourceSha256": "f71fa9cc1e25706b8dd9e66741f171c08e82abc59227d1ec4ddce986d2613b0d",
+      "size": 2585124,
       "fileCount": 12,
-      "uncompressedSize": 7729760,
+      "uncompressedSize": 7733443,
       "dependencies": [
         "_global"
       ]
@@ -268,13 +268,13 @@
       ]
     },
     "queenofpain": {
-      "file": "queenofpain-e2db2ac82c41e5250874dd9bf077cc88ca77eff83162c81547efdff891b04c8f.tar.br",
-      "version": "e2db2ac82c41",
-      "sha256": "e2db2ac82c41e5250874dd9bf077cc88ca77eff83162c81547efdff891b04c8f",
-      "sourceSha256": "09027d038d18ceeebbe4b89ca4701095fbf5002907dbbd1d7e71d8d717d161e8",
-      "size": 13113793,
+      "file": "queenofpain-dafd7f75ac80caedc84ce0cf2f4c2ed3ccfca2eb1174cf8119444139661bf9b6.tar.br",
+      "version": "dafd7f75ac80",
+      "sha256": "dafd7f75ac80caedc84ce0cf2f4c2ed3ccfca2eb1174cf8119444139661bf9b6",
+      "sourceSha256": "3e35be707510d59f32d92c75d27078e1321cfedd0e8110222fa1a211dcfe2f79",
+      "size": 13114774,
       "fileCount": 32,
-      "uncompressedSize": 19545731,
+      "uncompressedSize": 19545735,
       "dependencies": [
         "_global"
       ]
@@ -292,11 +292,11 @@
       ]
     },
     "rubick": {
-      "file": "rubick-feefb53285b71377d6bf0571fb20e3c4bc58abf80c59d9e666a14430c4c3975e.tar.br",
-      "version": "feefb53285b7",
-      "sha256": "feefb53285b71377d6bf0571fb20e3c4bc58abf80c59d9e666a14430c4c3975e",
-      "sourceSha256": "f34aca70fe8a5ee1baa8052492738cb69dec0ba3c728cbf4095df87c4f237de6",
-      "size": 6701671,
+      "file": "rubick-2d021b2e1ef099b4abf05c08c7f33b5ea8b7c1f44f55ee5f77c6282f856fc8ce.tar.br",
+      "version": "2d021b2e1ef0",
+      "sha256": "2d021b2e1ef099b4abf05c08c7f33b5ea8b7c1f44f55ee5f77c6282f856fc8ce",
+      "sourceSha256": "fc639ebae4bb0b6fe552f209ea82b7ab60bc73dc6ed203d506f05243d1d1fe98",
+      "size": 6701499,
       "fileCount": 1365,
       "uncompressedSize": 25543051,
       "dependencies": [
@@ -388,13 +388,13 @@
       ]
     },
     "windrunner": {
-      "file": "windrunner-a11e570dd05c2a3038720bf730a602569d4bd52f5b97051409731093e6786515.tar.br",
-      "version": "a11e570dd05c",
-      "sha256": "a11e570dd05c2a3038720bf730a602569d4bd52f5b97051409731093e6786515",
-      "sourceSha256": "38fed0724f67902a3d46660aebcb241f06af9459a75deb41f170c1a4ce1fa875",
-      "size": 6080995,
+      "file": "windrunner-ddbfdded331364d390d1c30582b7668e124dda1e5cd604417071f42d1e74d0e9.tar.br",
+      "version": "ddbfdded3313",
+      "sha256": "ddbfdded331364d390d1c30582b7668e124dda1e5cd604417071f42d1e74d0e9",
+      "sourceSha256": "3fdf4919938b2b06efb1381f7167f27da813d83755b7dfc1d114856b0f4398e8",
+      "size": 6080967,
       "fileCount": 33,
-      "uncompressedSize": 20331718,
+      "uncompressedSize": 20331704,
       "dependencies": [
         "_global"
       ]
@@ -445,13 +445,13 @@
       "uncompressedSize": 23753
     },
     "antimage": {
-      "file": "antimage-6714a07e1c6f5a7d71c1434a5c8a796440edaeeae9556bb343010d9ece915236.tar.br",
-      "version": "6714a07e1c6f",
-      "sha256": "6714a07e1c6f5a7d71c1434a5c8a796440edaeeae9556bb343010d9ece915236",
-      "sourceSha256": "3633ff7afa6b76d9107fe11cd9e20645875c719e739c54a681c5c260051c3ac1",
-      "size": 3464087,
+      "file": "antimage-5fe9cfc6a4958398c1f41730af0311909a4210f00b1fb8b20b2bfb897e5cf289.tar.br",
+      "version": "5fe9cfc6a495",
+      "sha256": "5fe9cfc6a4958398c1f41730af0311909a4210f00b1fb8b20b2bfb897e5cf289",
+      "sourceSha256": "b7d4a4007f67c4c74eea11c51bf5baba9bf36c618454ec704ec3bde329a0963d",
+      "size": 3463862,
       "fileCount": 10,
-      "uncompressedSize": 11985832,
+      "uncompressedSize": 11985829,
       "dependencies": [
         "_global"
       ]
@@ -464,18 +464,6 @@
       "size": 1429871,
       "fileCount": 6,
       "uncompressedSize": 2191018,
-      "dependencies": [
-        "_global"
-      ]
-    },
-    "death_prophet": {
-      "file": "death_prophet-d5df4b48a8956b99c7489ba543d29b6bda0e8ac42b644fb0c7bfbf7edc9d4970.tar.br",
-      "version": "d5df4b48a895",
-      "sha256": "d5df4b48a8956b99c7489ba543d29b6bda0e8ac42b644fb0c7bfbf7edc9d4970",
-      "sourceSha256": "028d045d227d341fd38d86f6b8ee0b804c6eaf89a13dd1a7e25a59f2caa3daa1",
-      "size": 795,
-      "fileCount": 1,
-      "uncompressedSize": 2148,
       "dependencies": [
         "_global"
       ]
@@ -503,8 +491,78 @@
       "dependencies": [
         "_global"
       ]
+    },
+    "lich_persona": {
+      "file": "lich_persona-0a3832fa96cd12eaf31adcbc585ed60f23e94f3bcd31548c26d0818fcfb4dfa9.tar.br",
+      "version": "0a3832fa96cd",
+      "sha256": "0a3832fa96cd12eaf31adcbc585ed60f23e94f3bcd31548c26d0818fcfb4dfa9",
+      "sourceSha256": "5a76d2c386dc984bc7d3d43ce1ec8360a6ffefbed40c831edebc7f733db638e6",
+      "size": 1725,
+      "fileCount": 1,
+      "uncompressedSize": 12813,
+      "dependencies": [
+        "_global"
+      ]
+    },
+    "life_stealer_persona": {
+      "file": "life_stealer_persona-5353b6328e5217378d26efe2c884dda997881a2a3ba81fd6dcff0dc3c84bce52.tar.br",
+      "version": "5353b6328e52",
+      "sha256": "5353b6328e5217378d26efe2c884dda997881a2a3ba81fd6dcff0dc3c84bce52",
+      "sourceSha256": "075236917e44a66e3b68db8e669bed8523eeacacb2539295966ff73c8b1aa843",
+      "size": 2108283,
+      "fileCount": 2,
+      "uncompressedSize": 2642452,
+      "dependencies": [
+        "_global"
+      ]
+    },
+    "pugna_persona": {
+      "file": "pugna_persona-0d3696996e7b099e124db05aaea50e2851108b342565f8b4b55aa80d599ef0e5.tar.br",
+      "version": "0d3696996e7b",
+      "sha256": "0d3696996e7b099e124db05aaea50e2851108b342565f8b4b55aa80d599ef0e5",
+      "sourceSha256": "5762706116f639fb3482afc1e3d7f088b2ab3b4058e6969706e73cc3e031f248",
+      "size": 1973,
+      "fileCount": 1,
+      "uncompressedSize": 16331,
+      "dependencies": [
+        "_global"
+      ]
+    },
+    "sven_persona": {
+      "file": "sven_persona-8b83a82e72920c3f3de1504438c390abefe03514d0d0b0c26e60c9b0fc6b9502.tar.br",
+      "version": "8b83a82e7292",
+      "sha256": "8b83a82e72920c3f3de1504438c390abefe03514d0d0b0c26e60c9b0fc6b9502",
+      "sourceSha256": "339522935073db735dc523df9c19b2237370fb425b327488caa3ed8e46db2e47",
+      "size": 2073,
+      "fileCount": 1,
+      "uncompressedSize": 18480,
+      "dependencies": [
+        "_global"
+      ]
+    },
+    "tidehunter_persona": {
+      "file": "tidehunter_persona-5c5f670d99a3843c2a98bf18f2875b5528b1174f232115df30c93a7c628d6a66.tar.br",
+      "version": "5c5f670d99a3",
+      "sha256": "5c5f670d99a3843c2a98bf18f2875b5528b1174f232115df30c93a7c628d6a66",
+      "sourceSha256": "b3b2ad192882e2ac89e29233913134ebc3c209b32174fe01eab2c4d3834a0f1e",
+      "size": 2064,
+      "fileCount": 1,
+      "uncompressedSize": 15811,
+      "dependencies": [
+        "_global"
+      ]
+    },
+    "pangolier_musket": {
+      "file": "pangolier_musket-8b4141cd661ce54c4ac2112f6ea67d75752459f1fff9a19a62ed56590680f498.tar.br",
+      "version": "8b4141cd661c",
+      "sha256": "8b4141cd661ce54c4ac2112f6ea67d75752459f1fff9a19a62ed56590680f498",
+      "sourceSha256": "56bb9a551063e738309162594c10c43cfc5edc68e708bf3f51106f9520912544",
+      "size": 2624450,
+      "fileCount": 1,
+      "uncompressedSize": 13140701,
+      "dependencies": [
+        "_global"
+      ]
     }
-  },
-  "appVersion": "1.6.51",
-  "overlaySha256": "d79fa8a552e0bf6ae5dc37ff54dcab3163ab53710b6c635c5198b0557c276b62"
+  }
 }

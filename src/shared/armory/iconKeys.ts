@@ -14,6 +14,8 @@ const ICON_KEYS = new Set(['img', 'empty_img'])
 // These schema paths have no matching texture in Valve's VPK. Use the base
 // texture where available, or let the renderer display its item or slot art.
 const ICON_FALLBACKS: Record<string, string | null> = {
+  'econ/items/courier/dragon_courier_2024_gold/dragon_courier_2024_gold':
+    'econ/items/courier/dragon_courier_2024_variation_a/dragon_courier_2024_variation_a',
   'econ/items/keeper_of_the_light/cradle_of_lights_mount/cradle_of_lights_mount_style1':
     'econ/items/keeper_of_the_light/cradle_of_lights_mount/cradle_of_lights_mount',
   'econ/items/medusa/emerald_ocean_tail_lvl_02/emerald_ocean_tail_lvl_021':
@@ -27,6 +29,7 @@ const ICON_FALLBACKS: Record<string, string | null> = {
   'econ/items/pudge_cute/pudgette_arms/pudgette_arms': null,
   'econ/items/rattletrap/clockwerk_ti10_immortal_weapon/clockwerk_ti10_immortal_weapon1':
     'econ/items/rattletrap/clockwerk_ti10_immortal_weapon/clockwerk_ti10_immortal_weapon',
+  'econ/items/wards/dark_carnival_ward/dark_carnival_ward': null,
   'econ/items/witchdoctor/teller_of_the_auspice_weapon/teller_of_the_auspice_weapon_style1':
     'econ/items/witchdoctor/teller_of_the_auspice_weapon/teller_of_the_auspice_weapon',
   'econ/leagues/subscriptions_i_league_season_2': null
