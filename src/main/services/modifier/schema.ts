@@ -92,6 +92,8 @@ const BASE_ITEM_SLOTS: Record<string, { owner: string; slot: string }> = {
   announcer: { owner: 'announcers', slot: 'announcer' },
   'announcer:mega_kills': { owner: 'announcers', slot: 'megakills' },
   roshan: { owner: 'roshan', slot: 'effect' },
+  ancient: { owner: 'ancient', slot: 'effect' },
+  tormentor: { owner: 'tormentor', slot: 'effect' },
   versus_screen: { owner: 'versus_screen', slot: 'effect' },
   kill_effect: { owner: 'kill_streak', slot: 'effect' },
   streak_effect: { owner: 'kill_streak', slot: 'effect' }

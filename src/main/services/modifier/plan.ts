@@ -49,6 +49,13 @@ export type CustomizationsMap = Record<string, Record<string, { style?: number }
 
 const DEFAULT_STYLE = 0
 
+/**
+ * Global `player_loadout` categories where Valve ships no `baseitem` block in `items_game.txt`.
+ * When no default item exists, the selected cosmetic is promoted to `baseitem = 1` in place
+ * so the client auto-equips it when the player owns nothing in that loadout slot.
+ */
+const SELF_BASEITEM_OWNERS = new Set(['ancient', 'tormentor'])
+
 function styleOf(customizations: CustomizationsMap, hero: string, slot: string, rawName?: string): number {
   const style = customizations?.[hero]?.[slot]?.style ?? customizations?.[hero.toLowerCase()]?.[slot]?.style
   return resolveCosmeticStyle(rawName, style)
@@ -131,7 +138,9 @@ export function buildPlan(
     const selections = equipped[heroTag]
     if (!selections || typeof selections !== 'object') continue
 
-    const hero = ownerFor(schema, heroTag)
+    const resolvedOwner = ownerFor(schema, heroTag)
+    const selfBaseItem = !resolvedOwner && SELF_BASEITEM_OWNERS.has(heroTag.toLowerCase())
+    const hero = resolvedOwner ?? (selfBaseItem ? heroTag.toLowerCase() : undefined)
     if (!hero) {
       warnings.push(`${heroTag}: no default items found in items_game.txt for this hero.`)
       continue
@@ -178,6 +187,9 @@ export function buildPlan(
       if (!target && !declaredSlot && item.resolvedSlot) {
         target = defaultFor(schema, hero, item.resolvedSlot)
         targetSlot = item.resolvedSlot
+      }
+      if (!target && selfBaseItem) {
+        target = item
       }
       if (!target) {
         skipped.push({ hero, slot, itemName: name, reason: `no ${hero} default item for slot "${targetSlot}"` })
@@ -301,7 +313,7 @@ export function buildPlan(
     }
 
     for (const [slot, claim] of claims) {
-      const target = defaultFor(schema, hero, slot)
+      const target = defaultFor(schema, hero, slot) ?? (selfBaseItem ? claim.item : undefined)
       if (!target) continue
       patches.push({
         hero,

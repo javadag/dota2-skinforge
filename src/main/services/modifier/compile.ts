@@ -19,6 +19,7 @@ import {
   isNode,
   materializeDeep,
   parseVdf,
+  removeKey,
   setEntry,
   spliceNode,
   type VdfDocument,
@@ -27,7 +28,7 @@ import {
 import { buildSchema, defaultFor, defaultSlots, isOpaqueBlock, isPersonaSlot, type SchemaIndex, type SchemaItem } from './schema'
 import { buildPlan, type CustomizationsMap, type PatchReason as PlanPatchReason, type SkippedSelection } from './plan'
 import { applyHide, applyVisuals, assetModifiers, flattenVisuals, mergeAssetModifiers, modelForStyle, NULL_MODEL } from './visuals'
-import { baseModelForHero } from './heroBaseModels'
+import { baseModelForEntityAsset } from './heroBaseModels'
 
 export type PatchReason = PlanPatchReason | 'hero-model-anchor' | 'model-swap'
 
@@ -170,7 +171,7 @@ export function compileItemsGame(
   // deduplicated, so whichever slot the player leaves empty carries the body swap, and
   // slots they have occupied simply ignore it.
   const anchorModifiers = new Map<string, { target: SchemaItem; modifiers: VdfNode[]; hero: string }>()
-  const swapModifiers = new Map<string, Array<{ node: VdfNode; reason: PatchReason }>>()
+  const swapModifiers = new Map<string, Array<{ node: VdfNode; reason: PatchReason; baseModel: string }>>()
   const overlayIds = new Set([...(options.overlayIds ?? [])].map(String))
   for (const patch of plan.patches) {
     if (!patch.cosmetic) continue
@@ -187,14 +188,16 @@ export function compileItemsGame(
     // and only the chosen one may be mirrored onto the anchors.
     const flattened = visuals.opaque ? undefined : flattenVisuals(schema, visuals, patch.style)
     if (!flattened) continue
-    const target = `npc_dota_hero_${patch.hero}`
-    const swaps = assetModifiers(flattened)
-      .map((entry) => entry.value)
-      .filter(
-        (value): value is VdfNode => isNode(value) && getString(value, 'type') === 'entity_model' && getString(value, 'asset') === target
-      )
-    if (swaps.length === 0) continue
-    const entries = swaps.map((node) => ({ node, reason: patch.reason }))
+    const entries: Array<{ node: VdfNode; reason: PatchReason; baseModel: string }> = []
+    for (const entry of assetModifiers(flattened)) {
+      if (!isNode(entry.value) || getString(entry.value, 'type') !== 'entity_model') continue
+      const asset = getString(entry.value, 'asset')
+      if (!asset) continue
+      const baseModel = baseModelForEntityAsset(patch.hero, asset)
+      if (!baseModel) continue
+      entries.push({ node: entry.value, reason: patch.reason, baseModel })
+    }
+    if (entries.length === 0) continue
     const list = swapModifiers.get(patch.hero)
     if (list) list.push(...entries)
     else swapModifiers.set(patch.hero, entries)
@@ -226,15 +229,23 @@ export function compileItemsGame(
   // seamlessly without vanilla hero face/body clipping, and prevents missing parts/ERROR models on reconnect.
   const entityModelOverrides: EntityModelOverride[] = []
   for (const [hero, entries] of swapModifiers) {
-    const personaEntry = entries.find((e) => e.reason === 'persona-activation')
-    const chosen = personaEntry ?? entries[entries.length - 1]
-    const overrideModel = chosen ? getString(chosen.node, 'modifier') : undefined
-    if (overrideModel) {
-      entityModelOverrides.push({
-        hero,
-        baseModel: baseModelForHero(hero),
-        overrideModel
-      })
+    const byBaseModel = new Map<string, Array<{ node: VdfNode; reason: PatchReason; baseModel: string }>>()
+    for (const entry of entries) {
+      const list = byBaseModel.get(entry.baseModel)
+      if (list) list.push(entry)
+      else byBaseModel.set(entry.baseModel, [entry])
+    }
+    for (const [baseModel, group] of byBaseModel) {
+      const personaEntry = group.find((e) => e.reason === 'persona-activation')
+      const chosen = personaEntry ?? group[group.length - 1]
+      const overrideModel = chosen ? getString(chosen.node, 'modifier') : undefined
+      if (overrideModel) {
+        entityModelOverrides.push({
+          hero,
+          baseModel,
+          overrideModel
+        })
+      }
     }
   }
 
@@ -299,7 +310,28 @@ export function compileItemsGame(
           if (remapped) cosmeticModel = remapped
         }
         const heroHasOverlay = overlayHeroes.has(patch.hero)
-        if ((patch.reason === 'requested' || (patch.reason === 'persona-piece' && heroHasOverlay)) && vanillaModel && cosmeticModel) {
+        if (patch.defaultItem.id === patch.cosmetic.id) {
+          // Global loadout categories with no Valve baseitem (`ancient`, `tormentor`) work by
+          // marking the chosen item itself as `baseitem = 1` and flattening its style visuals.
+          setEntry(clone, 'baseitem', '1')
+          removeKey(clone, 'expiration_date')
+          if (selectedModel && selectedModel !== vanillaModel) {
+            setEntry(clone, 'model_player', selectedModel)
+          }
+          const visuals = getNode(cosmeticNode, 'visuals')
+          if (visuals && !visuals.opaque) {
+            const flattened = flattenVisuals(schema, visuals, patch.style)
+            if (flattened.entries.length) {
+              setEntry(clone, 'visuals', flattened)
+            }
+          }
+          expectedModel.set(targetId, selectedModel || null)
+          touched = true
+        } else if (
+          (patch.reason === 'requested' || (patch.reason === 'persona-piece' && heroHasOverlay)) &&
+          vanillaModel &&
+          cosmeticModel
+        ) {
           // Deliver the model by replacing the vanilla file (see ModelSwap). The block
           // keeps Valve's `model_player`, so the client never has to load a new path.
           if (patch.reason === 'requested' && vanillaModel.toLowerCase() !== cosmeticModel.toLowerCase()) {
@@ -360,7 +392,7 @@ export function compileItemsGame(
         slot: patch.slot,
         itemName: patch.cosmetic ? patch.cosmetic.name : '(hidden)',
         targetId,
-        reason: patch.reason === 'requested' && vanillaModel ? 'model-swap' : patch.reason,
+        reason: patch.reason === 'requested' && vanillaModel && patch.defaultItem.id !== patch.cosmetic?.id ? 'model-swap' : patch.reason,
         style: patch.style
       })
     }
