@@ -16,7 +16,6 @@
 
 import fs from 'fs'
 import path from 'path'
-import { reconnectRequirements } from '../../../shared/armory/heroSets'
 import { resolveCosmeticStyle } from '../../../shared/armory/itemStyles'
 import { countAbilityIconOverrides, type HeroAbilityIconOverrides } from '../../../shared/types/abilityIcons'
 import { getStagingPackPath } from '../app/appPaths'
@@ -24,17 +23,25 @@ import * as armoryService from '../assets/armoryService'
 import { ensurePackagesForGroups } from '../assets/assetDeliveryService'
 import { receiptFor } from '../assets/assetReceipt'
 import * as cosmeticAssets from '../assets/cosmeticAssets'
-import { HERO_PORTRAITS_PATH, remapHeroPortraits, type HeroPortraitRemap } from '../assets/heroPortraits'
+import {
+  HERO_PORTRAITS_CARD_PATH,
+  HERO_PORTRAITS_PATH,
+  remapHeroPortraitCards,
+  remapHeroPortraits,
+  type HeroPortraitRemap
+} from '../assets/heroPortraits'
 import { checkDrift, writeBaseline } from '../dota/itemsGameBaseline'
 import * as vpk from '../dota/vpkService'
 import { readEntry, readVpkEntry, type VpkIndex, type VpkPackEntry } from '../dota/vpkService'
 import * as modifier from '../modifier'
-import { getNode, getString, isNode, materializeDeep } from '../modifier/vdf'
-import { assetModifiers, flattenVisuals } from '../modifier/visuals'
+import { detectEol, getNode, getString, isNode, materializeDeep, parseVdf, serializeValue } from '../modifier/vdf'
+import { assetModifiers, flattenVisuals, mergeAssetModifiers } from '../modifier/visuals'
 import * as itemsGamePatcher from './itemsGamePatcher'
 import { applyAbilityIconOverrides } from './passes/applyUserAbilityIcons'
-import { applicableWearableMerges, routeWearableModelMerges } from './passes/mergeReconnectWearables'
+import { routeWearableModelMerges } from './passes/mergeReconnectWearables'
+import { neutralizePersonaAdultWearables } from './passes/neutralizePersonaAdultWearables'
 import { sameSetOverlaySlots, stripReplacedBodyWearableModel } from './passes/overlayCleanup'
+import { recolorPrismaticAssets } from './passes/recolorPrismaticAssets'
 import { resolveOverlayAbilityIcons } from './passes/resolveOverlayAbilityIcons'
 import { resolveOverlayParticleConflicts } from './passes/resolveOverlayParticles'
 import { routeEmptySlotWearables } from './passes/routeEmptySlotAttachments'
@@ -45,6 +52,7 @@ export interface SelectionPick {
   slot: string
   item: string
   style?: number
+  prismaticColor?: string
 }
 
 export interface BuildSelectionOptions {
@@ -105,6 +113,7 @@ function resolveUserPicks(
   const unresolved: SelectionReport['skipped'] = []
   const resolvedIds = new Set<number>()
   const itemStylesMap = new Map<number, number>()
+  const prismaticColorsMap = new Map<number, string>()
   const overlayPicks: ResolvedPick[] = []
   const resolvedPickEntries: ResolvedPick[] = []
 
@@ -127,6 +136,7 @@ function resolveUserPicks(
     const resolvedStyle = resolveCosmeticStyle(pick.item, pick.style)
     ;(customizations[pick.hero] ??= {})[pick.slot] = { style: resolvedStyle }
     itemStylesMap.set(id, resolvedStyle)
+    if (pick.prismaticColor) prismaticColorsMap.set(id, pick.prismaticColor)
 
     const overlay = cosmeticAssets.entryFor(id, manifest)
     if ((overlay && !overlay.resourcesOnly) || personaSlotsOnlyIds.has(id)) {
@@ -147,7 +157,41 @@ function resolveUserPicks(
     overlayPicks.push({ hero, slot: 'persona_selector', id: selectorId })
   }
 
-  return { equipped, customizations, unresolved, resolvedIds, itemStylesMap, overlayPicks, resolvedPickEntries }
+  return { equipped, customizations, unresolved, resolvedIds, itemStylesMap, prismaticColorsMap, overlayPicks, resolvedPickEntries }
+}
+
+function extractOverlayPortraitOverrides(patches: ReadonlyArray<{ text: string }>): {
+  byAsset: Map<string, string>
+  byItemId: Map<string, modifier.VdfNode[]>
+} {
+  const byAsset = new Map<string, string>()
+  const byItemId = new Map<string, modifier.VdfNode[]>()
+  for (const patch of patches) {
+    const blocks = itemsGamePatcher.readPatchBlocks(patch.text)
+    for (const [id, span] of blocks) {
+      const blockText = patch.text.slice(span.start, span.end)
+      if (!blockText.includes('portrait_game')) continue
+      const root = parseVdf(blockText).root
+      const visuals = getNode(root, 'visuals')
+      if (!visuals || visuals.opaque) continue
+      const mods: modifier.VdfNode[] = []
+      for (const entry of assetModifiers(visuals)) {
+        if (!isNode(entry.value) || getString(entry.value, 'type') !== 'portrait_game') continue
+        mods.push(entry.value)
+        const asset = getString(entry.value, 'asset')?.replace(/\\/g, '/').toLowerCase()
+        const modNode = getNode(entry.value, 'modifier')
+        if (asset && modNode && !modNode.opaque && !byAsset.has(asset)) {
+          byAsset.set(asset, serializeValue(modNode, 1, '\n'))
+        }
+      }
+      if (mods.length) {
+        const list = byItemId.get(id) ?? []
+        list.push(...mods)
+        byItemId.set(id, list)
+      }
+    }
+  }
+  return { byAsset, byItemId }
 }
 
 function collectOverlayPortraitRemaps(
@@ -156,7 +200,8 @@ function collectOverlayPortraitRemaps(
   overlayPicks: ResolvedPick[],
   itemStylesMap: Map<number, number>,
   manifest: cosmeticAssets.CosmeticAssetsManifest,
-  stagedEntries: ReadonlyMap<string, VpkPackEntry>
+  stagedEntries: ReadonlyMap<string, VpkPackEntry>,
+  patchPortraitOverrides: ReadonlyMap<string, string>
 ): HeroPortraitRemap[] {
   const remaps: HeroPortraitRemap[] = []
   for (const pick of overlayPicks) {
@@ -182,8 +227,21 @@ function collectOverlayPortraitRemaps(
           isNode(val) && getString(val, 'type') === 'entity_model' && getString(val, 'asset') === targetEntity
       )
     const overrideModel = swapMod ? getString(swapMod, 'modifier') : undefined
-    if (overrideModel) {
-      remaps.push({ baseModel, overrideModel })
+    const baseOverrideBlock = patchPortraitOverrides.get(baseModel.replace(/\\/g, '/').toLowerCase())
+    if (overrideModel || baseOverrideBlock) {
+      remaps.push({ hero: pick.hero, baseModel, overrideModel: overrideModel ?? '', overrideBlock: baseOverrideBlock })
+      // Some persona overlays also overwrite an alternate hero root model (e.g. PA/CM Arcana)
+      // and alias it to the base hero model. Remap that alternate key in portraits.txt too so
+      // HUD portrait cameras match the persona even if the Arcana model path is referenced.
+      for (const alias of entry.aliases ?? []) {
+        if (alias.dst.replace(/\\/g, '/').toLowerCase() !== compiledBaseModel) continue
+        if (!/\.vmdl_c$/i.test(alias.src)) continue
+        const altCompiled = alias.src.replace(/\\/g, '/').toLowerCase()
+        if (!stagedEntries.has(altCompiled)) continue
+        const altBaseModel = alias.src.replace(/\\/g, '/').replace(/\.vmdl_c$/i, '.vmdl')
+        const altOverrideBlock = patchPortraitOverrides.get(altBaseModel.toLowerCase()) ?? baseOverrideBlock
+        remaps.push({ hero: pick.hero, baseModel: altBaseModel, overrideModel: overrideModel ?? '', overrideBlock: altOverrideBlock })
+      }
     }
   }
   return remaps
@@ -256,12 +314,8 @@ export async function buildSelectionPack(
   const personaSlotsOnlyIds = new Set(manifest.personaSlotsOnlyIds ?? [])
   const drift = checkDrift(baseText)
 
-  const { equipped, customizations, unresolved, resolvedIds, itemStylesMap, overlayPicks, resolvedPickEntries } = resolveUserPicks(
-    picks,
-    schema,
-    manifest,
-    personaSlotsOnlyIds
-  )
+  const { equipped, customizations, unresolved, resolvedIds, itemStylesMap, prismaticColorsMap, overlayPicks, resolvedPickEntries } =
+    resolveUserPicks(picks, schema, manifest, personaSlotsOnlyIds)
 
   if (!Object.keys(equipped).length && !hasAbilityIcons) {
     throw new Error(
@@ -285,20 +339,6 @@ export async function buildSelectionPack(
   if (drift.note) warnings.unshift(drift.note)
 
   onProgress({ step: 4, total: 5, message: 'Packaging arcana/persona assets...' })
-
-  // Prioritize wearable merges whose host slot matches a recommended reconnect carrier.
-  const modelMerges = applicableWearableMerges(manifest, compiled.report.applied)
-  const requiredCarriers = new Map<string, string>()
-  for (const [hero, slots] of Object.entries(loadouts)) {
-    const owner = modifier.ownerFor(schema, hero) ?? hero
-    for (const { dependent, required } of reconnectRequirements(hero, slots)) {
-      requiredCarriers.set(`${owner}/${dependent.slot}`, required.slot)
-    }
-  }
-  modelMerges.sort((a, b) => {
-    const preferred = (route: (typeof modelMerges)[number]) => requiredCarriers.get(`${route.hero}/${route.slot}`) === route.hostSlot
-    return Number(preferred(b)) - Number(preferred(a))
-  })
 
   const groups = new Set(
     [...resolvedIds].flatMap((id) => {
@@ -365,15 +405,35 @@ export async function buildSelectionPack(
   }
   for (const entry of overlay.entries) stageEntry(entry.vpkPath, entry.source, true)
 
+  const overlayPortraitOverrides = extractOverlayPortraitOverrides(overlay.patches)
   const portraitRemaps = [
-    ...compiled.report.entityModelOverrides.map((o) => ({ baseModel: o.baseModel, overrideModel: o.overrideModel })),
-    ...collectOverlayPortraitRemaps(baseText, schema, overlayPicks, itemStylesMap, manifest, stagedEntries)
+    ...compiled.report.entityModelOverrides.map((o) => ({
+      hero: o.hero,
+      baseModel: o.baseModel,
+      overrideModel: o.overrideModel,
+      overrideBlock: overlayPortraitOverrides.byAsset.get(o.baseModel.replace(/\\/g, '/').toLowerCase())
+    })),
+    ...collectOverlayPortraitRemaps(
+      baseText,
+      schema,
+      overlayPicks,
+      itemStylesMap,
+      manifest,
+      stagedEntries,
+      overlayPortraitOverrides.byAsset
+    )
   ]
   if (portraitRemaps.length) {
     const stockPortraits = readEntry(dotaVpkIndex, HERO_PORTRAITS_PATH)
-    if (stockPortraits) {
-      const remappedPortraits = remapHeroPortraits(stockPortraits.toString('utf8'), portraitRemaps)
+    const stockPortraitsText = stockPortraits?.toString('utf8') ?? ''
+    if (stockPortraitsText) {
+      const remappedPortraits = remapHeroPortraits(stockPortraitsText, portraitRemaps)
       if (remappedPortraits) stageEntry(HERO_PORTRAITS_PATH, remappedPortraits, true)
+    }
+    const stockPortraitCards = readEntry(dotaVpkIndex, HERO_PORTRAITS_CARD_PATH)
+    if (stockPortraitCards) {
+      const remappedCards = remapHeroPortraitCards(stockPortraitCards.toString('utf8'), stockPortraitsText, portraitRemaps)
+      if (remappedCards) stageEntry(HERO_PORTRAITS_CARD_PATH, remappedCards, true)
     }
   }
   if (overlay.missing.length) {
@@ -400,6 +460,34 @@ export async function buildSelectionPack(
     if (!overlayOwnedSlots.has(slotKey) && !overlay.refitSlots.has(slotKey)) copyModelSwap(swap, true)
   }
 
+  const equippedTerrorbladeParticles = new Set<string>()
+  for (const pick of resolvedPickEntries) {
+    if (pick.hero !== 'terrorblade') continue
+    const item = schema.items.get(String(pick.id))
+    const itemNode = item?.entry.value
+    if (!itemNode || typeof itemNode === 'string') continue
+    materializeDeep(baseText, itemNode)
+    const visuals = getNode(itemNode, 'visuals')
+    if (!visuals || visuals.opaque) continue
+    const flattened = flattenVisuals(schema, visuals, itemStylesMap.get(pick.id) ?? 0)
+    for (const mod of assetModifiers(flattened)) {
+      if (!isNode(mod.value)) continue
+      const modifierPath = getString(mod.value, 'modifier')
+      if (modifierPath && modifierPath.toLowerCase().endsWith('.vpcf')) {
+        equippedTerrorbladeParticles.add(modifierPath)
+      }
+    }
+  }
+
+  await recolorPrismaticAssets({
+    resolvedIds,
+    prismaticColors: prismaticColorsMap,
+    stagedEntries,
+    stock: dotaVpkIndex,
+    equippedParticleRoots: equippedTerrorbladeParticles,
+    warnings
+  })
+
   warnMissingAssetReceipts(dotaGameDir, dotaVpkIndex, baseText, schema, resolvedIds, stagedEntries, warnings)
 
   // Post-compile passes run in a strict order:
@@ -409,7 +497,8 @@ export async function buildSelectionPack(
   // 4. Empty-slot `additional_wearable` routing
   // 5. Overlay particle conflict resolution
   // 6. Overlay ability-icon conflict resolution
-  // 7. User custom ability-icon overrides (always last so manual choices win)
+  // 7. Neutralize non-persona adult wearables for heroes with an active Persona
+  // 8. User custom ability-icon overrides (always last so manual choices win)
   let schemaContent = compiled.content
   const overlayTargetIds = new Set(
     compiled.report.applied.filter(({ hero, slot }) => overlayOwnedSlots.has(`${hero}/${slot}`)).map(({ targetId }) => targetId)
@@ -461,6 +550,24 @@ export async function buildSelectionPack(
       overlayTargetIds.add(id)
       patchedTargetIds.add(id)
     }
+
+    // Preserve `portrait_game` modifiers from skipped overlay blocks (e.g. PA Persona's
+    // `items_patch.txt` item 137 when the user also picks a custom Persona helmet).
+    const skippedPortraitChanges = new Map<string, string>()
+    const currentBlocks = itemsGamePatcher.readItemsSection(schemaContent).blocks
+    const eol = detectEol(schemaContent)
+    for (const id of userPickedTargetIds) {
+      const mods = overlayPortraitOverrides.byItemId.get(id)
+      if (!mods?.length) continue
+      const span = currentBlocks.get(id)
+      if (!span) continue
+      const root = parseVdf(schemaContent.slice(span.start, span.end)).root
+      mergeAssetModifiers(root, mods)
+      skippedPortraitChanges.set(id, serializeValue(root, 2, eol))
+    }
+    if (skippedPortraitChanges.size) {
+      schemaContent = itemsGamePatcher.applyItemBlocks(schemaContent, skippedPortraitChanges, { sanitize: false }).text
+    }
   }
 
   const strippedWearables = stripReplacedBodyWearableModel(schemaContent, compiled.report.applied, overlayPicks, manifest, stagedEntries)
@@ -473,7 +580,8 @@ export async function buildSelectionPack(
   const mergedWearables = await routeWearableModelMerges({
     content: schemaContent,
     baseText,
-    routes: modelMerges,
+    rules: manifest.reconnectRules ?? [],
+    manifest,
     schema,
     applied: compiled.report.applied,
     personaHeroes: personaOverlayHeroes,
@@ -513,6 +621,25 @@ export async function buildSelectionPack(
     }
   }
   schemaContent = resolveOverlayAbilityIcons(schemaContent, schema, compiled.report.applied, overlayTargetIds, preferredIcons)
+
+  const activePersonaHeroes = new Set<string>(personaOverlayHeroes)
+  for (const patch of compiled.report.applied) {
+    if (modifier.isPersonaSlot(patch.slot)) activePersonaHeroes.add(patch.hero)
+  }
+  const neutralized = neutralizePersonaAdultWearables(schemaContent, schema, activePersonaHeroes)
+  schemaContent = neutralized.content
+  for (const id of neutralized.targets) patchedTargetIds.add(id)
+  for (const override of neutralized.modelOverrides) {
+    const destKey = override.destPath.toLowerCase()
+    if (stagedEntries.has(destKey)) continue
+    const stagedSource = stagedEntries.get(override.sourcePath.toLowerCase())
+    if (stagedSource) {
+      stageEntry(override.destPath, stagedSource.source, false)
+    } else {
+      const stockBytes = vpk.readEntry(dotaVpkIndex, override.sourcePath)
+      if (stockBytes) stageEntry(override.destPath, stockBytes, false)
+    }
+  }
 
   const iconEdits = applyAbilityIconOverrides(schemaContent, schema, dotaVpkIndex, abilityIcons, warnings)
   schemaContent = iconEdits.content

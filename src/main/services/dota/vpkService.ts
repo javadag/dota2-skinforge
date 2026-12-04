@@ -262,14 +262,26 @@ export function packVpk(src: string | VpkPackEntry[], outDirVpkPath: string): Vp
 
   const chunkFd = fs.openSync(outChunkVpkPath, 'w')
   try {
+    // Deduplicate identical file payloads inside pak01_000.vpk so multiple VPK paths
+    // (e.g. neutralized adult wearables sharing a persona slot model) share one chunk slice.
+    const written = new Map<string, { offset: number; size: number; crc: number }>()
     let currentOffset = 0
     for (const entry of fileEntries) {
       const buf = Buffer.isBuffer(entry.source) ? entry.source : fs.readFileSync(entry.source)
-      entry.size = buf.length
-      entry.crc = crc32(buf)
-      entry.offset = currentOffset
-      fs.writeSync(chunkFd, buf, 0, buf.length, currentOffset)
-      currentOffset += buf.length
+      const hash = crypto.createHash('sha256').update(buf).digest('hex')
+      const existing = written.get(hash)
+      if (existing) {
+        entry.size = existing.size
+        entry.crc = existing.crc
+        entry.offset = existing.offset
+      } else {
+        entry.size = buf.length
+        entry.crc = crc32(buf)
+        entry.offset = currentOffset
+        fs.writeSync(chunkFd, buf, 0, buf.length, currentOffset)
+        currentOffset += buf.length
+        written.set(hash, { offset: entry.offset, size: entry.size, crc: entry.crc })
+      }
     }
   } finally {
     fs.closeSync(chunkFd)

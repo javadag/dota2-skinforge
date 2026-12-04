@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import './helpers/loadCatalog'
 import { getRawHeroEntry } from '../src/shared/armory/armoryCatalog'
 import { applyOverlay, loadManifestFresh, type CosmeticAssetsManifest } from '../src/main/services/assets/cosmeticAssets'
 import type { AppliedPatch } from '../src/main/services/modifier/compile'
@@ -192,4 +193,15 @@ test('applyOverlay only populates refitPatchIds when a companion refit declares 
   const withPatchIds = applyOverlay([9050, 99999], { manifest })
   assert.equal(withPatchIds.refitSlots.has('monkey_king/armor'), true)
   assert.equal(withPatchIds.refitPatchIds.has('608'), true)
+})
+
+test('Terrorblade Arcana particle-only refits omit slot so head model swaps override horns_arcana', () => {
+  const manifest = loadManifestFresh()
+  const tb = manifest.items['5957']
+  assert.ok(tb, 'expected Fractal Horns of Inner Abysm (5957) in cosmetic-assets.json')
+  for (const [id, refit] of Object.entries(tb.refits ?? {})) {
+    assert.equal(refit.slot, undefined, `Terrorblade refit ${id} should not claim a model slot`)
+  }
+  const applied = applyOverlay([5957, 14340], { manifest })
+  assert.equal(applied.refitSlots.has('terrorblade/head'), false)
 })

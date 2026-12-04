@@ -5,7 +5,7 @@
  *    directly without shipping an `items_patch.txt` (preventing duplicate geometry on reconnect).
  */
 
-import { getRawHeroEntry } from '../../../../shared/armory/armoryCatalog'
+import { findEntry } from '../../assets/armoryService'
 import type { CosmeticAssetsManifest } from '../../assets/cosmeticAssets'
 import type { VpkPackEntry } from '../../dota/vpkService'
 import type { AppliedPatch } from '../../modifier/compile'
@@ -28,7 +28,7 @@ export function sameSetOverlaySlots(
   for (const overlayPick of overlayPicks) {
     const entry = manifest.items[String(overlayPick.id)]
     if (!entry?.patch) continue
-    const sets = (getRawHeroEntry(overlayPick.hero)?.sets ?? []).filter((s) => s.items.some((it) => it.id === overlayPick.id))
+    const sets = (findEntry(overlayPick.hero)?.sets ?? []).filter((s) => s.items.some((it) => it.id === overlayPick.id))
     if (!sets.length) continue
     // When an Arcana/Persona base item is reused in later sets (e.g. Wraith King's Crown of the One True King
     // in King Kringle, or Drow's Dread Retribution in Sepulchral Stalker), only treat the overlay's own

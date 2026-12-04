@@ -61,12 +61,11 @@ When a hero's default slot has **no `model_player`** (for example, Legion Comman
 ### How SkinForge keeps them visible
 Two mechanisms in `src/main/services/pipeline/passes/` solve this:
 
-1. **Model Merging (`mergeReconnectWearables.ts`)** — configured in `data/cosmetic-assets.json` under `reconnectRules`:
-   - Merges the empty-slot mesh into a model the client already loads (another wearable slot or the hero's root body), preserving host animations/skeleton and remapping guest bones.
-   - **Apply-time merging** invokes `tools/wearable-merger` (`wearable-merger.exe`) when model hashes match a whitelisted `applyTime` rule.
-   - **Saved recipe catalogs** live in `assets/reconnect/<group>/` (`.json.br` or 256-shard `WMR1` `.wmr` files) and ship directly with the app (`resources/reconnect/`). They are **not** uploaded to R2 — just place new recipes in `assets/reconnect/<group>/` and set `merges[].file` to the basename.
-   - **Advisory companions:** `reconnectRules[].companions` show a picker hint suggesting a same-set carrier slot for reconnect safety. Selecting or removing a companion never auto-modifies other slots; if no carrier or body route applies, Apply still succeeds with a warning.
-   - Keep `order` values unique across `companions` and across `merges` (append after the current maximum when adding new rules).
+1. **Automatic Model Merging (`mergeReconnectWearables.ts`)** — with optional overrides in `data/reconnect-rules.json`:
+   - Automatically detects every equipped cosmetic whose hero default slot has no stock `model_player`, and merges its mesh on the fly at Apply time using `tools/wearable-merger` (`wearable-merger.exe`).
+   - Tries host candidates in order: optional `preferredHosts` from `data/reconnect-rules.json` -> other equipped wearable slots on the same hero -> remaining stock wearable slots -> the hero's root body model (`baseModelForHero`).
+   - Automatically escalates bind-pose tolerance (`strict` -> `--check-weighted-bind` -> `--check-near-bind`) and folds guest `additional_wearable` meshes when merging into the hero body.
+   - Optional `recommendedSlot` entries in `data/reconnect-rules.json` show a non-blocking UI hint ("For best experience, use with a ... item") without ever forcing slot selection.
 
 2. **Empty-Slot Attachment Routing (`routeEmptySlotAttachments.ts`)** — configured in `data/cosmetic-assets.json` under `emptySlotRoutes`:
    - Routes an empty-slot wearable through another slot's existing `additional_wearable` path (e.g. Axe's misc slot routed through his belt's `additional_wearable`). When `particle_create` is present, swaps the misc model onto the host's primary `model_player` so cloth-skinned particles attach properly.

@@ -3,16 +3,21 @@
  *
  * Why this exists:
  * When a hero's default item slot has no `model_player` (e.g. Legion Commander legs,
- * Ancient Apparition head/arms), the Dota server never spawns a wearable entity for it.
- * Assigning a model in `items_game.txt` renders on first spawn, then vanishes or turns
- * into an ERROR placeholder on match reconnect.
+ * Ancient Apparition head/arms, Jakiro heads/tail), the Dota server never spawns a
+ * wearable entity for it. Assigning a model in `items_game.txt` renders on first spawn,
+ * then vanishes or turns into an ERROR placeholder on match reconnect.
  *
  * How this solves it:
- * For supported rules in `data/cosmetic-assets.json` (`reconnectRules`), we merge the
- * empty-slot cosmetic's mesh into a model the client already loads (either another
- * equipped wearable or the hero's root body) on the fly at Apply time using the bundled
- * `wearable-merger.exe`. If a merge fails or the tool is unavailable, we leave the item
- * unmerged and record a warning so the user is notified.
+ * Automatically detects every equipped cosmetic whose hero default slot has no stock
+ * `model_player` and merges its mesh into a model the client already loads on the fly
+ * at Apply time using the bundled `wearable-merger.exe`:
+ *   1. Any explicit `preferredHosts` from `data/reconnect-rules.json` (rare overrides),
+ *   2. Other equipped wearable slots on the same hero,
+ *   3. Remaining stock wearable slots on the same hero,
+ *   4. The hero's root body model (`baseModelForHero`) as the universal fallback.
+ *
+ * If every candidate host fails or the tool is unavailable, we leave the item unmerged
+ * and record a warning so the user is notified.
  */
 
 import { execFile } from 'node:child_process'
@@ -21,19 +26,22 @@ import fs from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
-import { wearableMergeRules, type WearableModelMerge } from '../../../../shared/utils/reconnectRules'
+import { findReconnectRule, type ReconnectRule } from '../../../../shared/utils/reconnectRules'
 import { getAppRoot } from '../../app/appPaths'
 import type { CosmeticAssetsManifest } from '../../assets/cosmeticAssets'
 import { readEntry, type VpkIndex, type VpkPackEntry } from '../../dota/vpkService'
 import type { AppliedPatch } from '../../modifier/compile'
-import { defaultFor, type SchemaIndex } from '../../modifier/schema'
-import { detectEol, getNode, getString, isNode, parseVdf, removeKey, serializeValue, setEntry } from '../../modifier/vdf'
+import { baseModelForHero } from '../../modifier/heroBaseModels'
+import { defaultFor, defaultSlots, type SchemaIndex } from '../../modifier/schema'
+import { detectEol, getNode, getString, isNode, parseVdf, removeKey, serializeValue, setEntry, type VdfNode } from '../../modifier/vdf'
 import { assetModifiers, flattenVisuals, mergeAssetModifiers } from '../../modifier/visuals'
 import { applyItemBlocks, readItemsSection, retargetAttachedParticlesToParent } from '../itemsGamePatcher'
 
 const runExecFile = promisify(execFile)
 
 type Block = { type: string; bytes: Buffer }
+type BindCheckMode = false | true | 'near'
+type HostCandidate = { kind: 'slot'; hostSlot: string } | { kind: 'body'; hostModel: string }
 
 const sha256Hex = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
 
@@ -52,7 +60,7 @@ async function mergeWearableOnApply(
   tool: string,
   host: Buffer,
   guest: Buffer,
-  checkWeightedBind: boolean | 'near' = false,
+  checkWeightedBind: BindCheckMode = false,
   guestMeshGroup?: string
 ): Promise<Buffer> {
   const dir = await fs.promises.mkdtemp(path.join(tmpdir(), 'skinforge-wearable-'))
@@ -96,12 +104,14 @@ async function runMerge(
   tool: string,
   hostBytes: Buffer,
   guestBytes: Buffer,
-  extraBytes: Buffer | null | undefined,
-  checkWeightedBind: boolean | 'near',
+  extraMeshes: Buffer[],
+  checkWeightedBind: BindCheckMode,
   guestMeshGroup?: string
 ): Promise<Buffer> {
   let model = await mergeWearableOnApply(tool, hostBytes, guestBytes, checkWeightedBind, guestMeshGroup)
-  if (extraBytes) model = await mergeWearableOnApply(tool, model, extraBytes, checkWeightedBind)
+  for (const extraBytes of extraMeshes) {
+    model = await mergeWearableOnApply(tool, model, extraBytes, checkWeightedBind)
+  }
   if (!resourceBlocks(model).length) throw new Error('Empty generated model')
   return model
 }
@@ -123,22 +133,79 @@ function resourceBlocks(data: Buffer): Block[] {
   })
 }
 
-export function applicableWearableMerges(manifest: CosmeticAssetsManifest, applied: AppliedPatch[]) {
-  return wearableMergeRules(manifest.reconnectRules ?? []).filter((route) =>
-    applied.some(
-      (pick) =>
-        pick.hero === route.hero &&
-        pick.slot === route.slot &&
-        pick.reason === 'requested' &&
-        (route.guestStyle === undefined || pick.style === route.guestStyle)
-    )
+/** Build ordered host candidates for an empty-slot guest: explicit overrides -> equipped slots -> stock slots -> hero body. */
+export function buildHostCandidates(
+  hero: string,
+  guestSlot: string,
+  schema: SchemaIndex,
+  applied: AppliedPatch[],
+  override?: ReconnectRule
+): HostCandidate[] {
+  const candidates: HostCandidate[] = []
+  const seen = new Set<string>()
+  const heroBody = baseModelForHero(hero)
+
+  const addSlot = (slot: string) => {
+    if (slot === guestSlot || seen.has(`slot:${slot}`)) return
+    const def = defaultFor(schema, hero, slot)
+    if (!def?.model?.endsWith('.vmdl')) return
+    seen.add(`slot:${slot}`)
+    candidates.push({ kind: 'slot', hostSlot: slot })
+  }
+  const addBody = () => {
+    if (seen.has('body')) return
+    seen.add('body')
+    candidates.push({ kind: 'body', hostModel: heroBody })
+  }
+
+  for (const preferred of override?.preferredHosts ?? []) {
+    if (preferred === 'body') addBody()
+    else addSlot(preferred)
+  }
+
+  // Prefer slots the user actively customized on this hero (same-set pieces share skeleton/theme).
+  for (const patch of applied) {
+    if (patch.hero === hero && (patch.reason === 'requested' || patch.reason === 'model-swap')) {
+      addSlot(patch.slot)
+    }
+  }
+
+  // Fall back to any remaining stock wearable slots on the hero in deterministic order.
+  for (const slot of defaultSlots(schema, hero).sort()) {
+    addSlot(slot)
+  }
+
+  // Universal fallback: merge directly into the hero's root body model.
+  addBody()
+  return candidates
+}
+
+/** Check whether `emptySlotRoutes` in the manifest will handle this guest via an existing `additional_wearable`. */
+function isHandledByEmptySlotRoute(
+  hero: string,
+  slot: string,
+  manifest: CosmeticAssetsManifest | undefined,
+  schema: SchemaIndex,
+  content: string,
+  spans: ReturnType<typeof readItemsSection>['blocks']
+): boolean {
+  const route = manifest?.emptySlotRoutes?.[`${hero}/${slot}`]
+  if (!route) return false
+  const hostDefault = defaultFor(schema, hero, route.hostSlot)
+  const hostSpan = hostDefault && spans.get(hostDefault.id)
+  if (!hostSpan) return false
+  const hostNode = parseVdf(content.slice(hostSpan.start, hostSpan.end)).root
+  return assetModifiers(getNode(hostNode, 'visuals')).some(
+    (entry) =>
+      isNode(entry.value) && getString(entry.value, 'type') === 'additional_wearable' && getString(entry.value, 'asset') === route.model
   )
 }
 
 interface MergeOptions {
   content: string
   baseText: string
-  routes: WearableModelMerge[]
+  rules: readonly ReconnectRule[]
+  manifest?: CosmeticAssetsManifest
   schema: SchemaIndex
   applied: AppliedPatch[]
   personaHeroes: ReadonlySet<string>
@@ -148,14 +215,11 @@ interface MergeOptions {
 }
 
 export async function routeWearableModelMerges(options: MergeOptions): Promise<{ content: string; targets: string[]; models: number }> {
-  const { baseText, routes, schema, applied, personaHeroes, entries, stock, warnings } = options
+  const { baseText, rules, manifest, schema, applied, personaHeroes, entries, stock, warnings } = options
   let { content } = options
   const targets: string[] = []
   const tool = getWearableMerger()
-  const generatedBodies = new Map<string, Buffer>()
   const attemptCache = new Map<string, Buffer | string>()
-  const mergedPicks = new Set<string>()
-  const failedPicks = new Map<string, { hero: string; slot: string; itemName: string; hostLabel: string; reason: string }>()
   const bodyMergedParticles: Array<{ hero: string; guestId: string; system: string }> = []
   let spans: ReturnType<typeof readItemsSection>['blocks'] | undefined
   let models = 0
@@ -165,28 +229,30 @@ export async function routeWearableModelMerges(options: MergeOptions): Promise<{
     return typeof source === 'string' ? fs.readFileSync(source) : (source ?? readEntry(stock, file))
   }
 
-  for (const route of routes) {
-    if (personaHeroes.has(route.hero)) continue
-    const pick = applied.find((p) => p.hero === route.hero && p.slot === route.slot && p.reason === 'requested')
-    if (!pick || (route.guestStyle !== undefined && pick.style !== route.guestStyle)) continue
-    const hostDefault = route.hostSlot ? defaultFor(schema, route.hero, route.hostSlot) : undefined
-    const hostModel = route.hostModel ?? hostDefault?.model
-    const guestDefault = defaultFor(schema, route.hero, route.slot)
-    if (!hostModel || guestDefault?.model || pick.targetId === hostDefault?.id) continue
+  // Collect every requested pick whose hero default slot has no stock `model_player`.
+  const emptySlotPicks = applied.filter((pick) => {
+    if (pick.reason !== 'requested') return false
+    if (personaHeroes.has(pick.hero)) return false
+    const guestDefault = defaultFor(schema, pick.hero, pick.slot)
+    return Boolean(guestDefault && !guestDefault.model)
+  })
+
+  for (const pick of emptySlotPicks) {
     const selected = schema.byName.get(pick.itemName)
     if (!selected) continue
     spans ??= readItemsSection(content).blocks
-    const hostSpan = hostDefault && spans.get(hostDefault.id)
-    const guestSpan = spans.get(pick.targetId)
-    if ((!route.hostModel && !hostSpan) || !guestSpan) continue
+    if (isHandledByEmptySlotRoute(pick.hero, pick.slot, manifest, schema, content, spans)) continue
 
-    const host = hostSpan ? parseVdf(content.slice(hostSpan.start, hostSpan.end)).root : undefined
+    const guestSpan = spans.get(pick.targetId)
+    if (!guestSpan) continue
     const guest = parseVdf(content.slice(guestSpan.start, guestSpan.end)).root
     const guestModel = getString(guest, 'model_player')
-    if ((host && getString(host, 'model_player') !== hostModel) || !guestModel?.endsWith('.vmdl')) continue
+    if (!guestModel?.endsWith('.vmdl')) continue
 
-    const hostPath = `${hostModel.toLowerCase()}_c`
     const guestPath = `${guestModel.toLowerCase()}_c`
+    const guestBytes = readModel(guestPath)
+    if (!guestBytes) continue
+
     const guestVisuals = getNode(guest, 'visuals')
     const guestModifiers = assetModifiers(guestVisuals)
     const selectedItem = parseVdf(baseText.slice(selected.entry.valueStart, selected.entry.valueEnd)).root
@@ -194,177 +260,185 @@ export async function routeWearableModelMerges(options: MergeOptions): Promise<{
     const stockVisuals = selectedVisuals && flattenVisuals(schema, selectedVisuals, pick.style)
     const stockModifiers = assetModifiers(stockVisuals)
 
-    // Verify skin compatibility: merged geometry bakes materials, so unexpected skin modifiers must opt out.
-    const isSkin = (entry: (typeof stockModifiers)[number]) => isNode(entry.value) && getString(entry.value, 'type') === 'model_skin'
-    const stockSkins = stockModifiers.filter(isSkin)
+    // Entity-model swaps replace the whole hero/unit and are not merged as wearables.
+    if ([...stockModifiers, ...guestModifiers].some((entry) => isNode(entry.value) && getString(entry.value, 'type') === 'entity_model')) {
+      continue
+    }
+
+    const isSkin = (entry: (typeof guestModifiers)[number]) => isNode(entry.value) && getString(entry.value, 'type') === 'model_skin'
     const guestSkins = new Set(guestModifiers.filter(isSkin))
-    const stockSkin = getString(stockVisuals, 'skin')
     const guestSkin = getString(guestVisuals, 'skin')
-    if (route.bakedGuestSkin !== undefined) {
-      if (stockSkins.length !== guestSkins.size || stockSkins.length > 1) continue
-      if (stockSkins.length === 0 && ((stockSkin ?? '0') !== route.bakedGuestSkin || (guestSkin ?? '0') !== route.bakedGuestSkin)) continue
-      if (
-        [...stockSkins, ...guestSkins].some(
-          ({ value }) =>
-            !isNode(value) ||
-            getString(value, 'skin') !== route.bakedGuestSkin ||
-            value.entries.some((entry) => entry.key !== 'type' && entry.key !== 'skin')
-        )
-      )
-        continue
-    } else if (stockSkins.length || guestSkins.size) continue
+    const hasNonZeroSkin =
+      (guestSkin !== undefined && guestSkin !== '0') ||
+      [...guestSkins].some(({ value }) => isNode(value) && (getString(value, 'skin') ?? '0') !== '0')
 
-    const additional = route.applyTime?.additionalWearable
-    const isAdditional = (entry: (typeof guestModifiers)[number]) =>
-      isNode(entry.value) && getString(entry.value, 'type') === 'additional_wearable'
-    const matchesAdditional = (entry: (typeof guestModifiers)[number]) =>
-      isNode(entry.value) && getString(entry.value, 'asset') === additional?.model && entry.value.entries.length === 2
-    const guestAdditions = guestModifiers.filter(isAdditional)
-    if (
-      additional &&
-      [stockModifiers.filter(isAdditional), guestAdditions].some((modifiers) => modifiers.length !== 1 || !matchesAdditional(modifiers[0]))
-    )
-      continue
-
-    const modelModifiers = new Set<string>()
-    if (!host) {
-      // bodygroup_visibility is safe for a body route: it is copied back onto
-      // the default item below, while the merged body supplies the meshes it hides.
-      if (!additional) modelModifiers.add('additional_wearable')
-      modelModifiers.add('entity_model')
-    }
-    if (
-      [...stockModifiers, ...guestModifiers].some(
-        (entry) => isNode(entry.value) && modelModifiers.has(getString(entry.value, 'type') ?? '')
-      )
-    )
-      continue
-
-    const hostBytes = readModel(hostPath)
-    const guestBytes = readModel(guestPath)
-    if (!hostBytes || !guestBytes) continue
-    const extraBytes = additional && readEntry(stock, `${additional.model}_c`)
-    if (additional && (!extraBytes || sha256Hex(extraBytes) !== additional.sha256)) continue
-
-    let merged: Buffer | undefined
-    const pickKey = `${pick.hero}/${pick.slot}`
-    const hostLabel = route.hostSlot ?? 'hero body'
-    const recordFailure = (reason: string) => {
-      if (!mergedPicks.has(pickKey)) {
-        failedPicks.set(pickKey, { hero: pick.hero, slot: pick.slot, itemName: pick.itemName, hostLabel, reason })
-      }
-    }
-
-    if (route.hostModel && route.applyTime) {
-      if (
-        (generatedBodies.get(hostPath) !== hostBytes && sha256Hex(hostBytes) !== route.applyTime.stockBodySha256) ||
-        !route.applyTime.wearableSha256s.includes(sha256Hex(guestBytes))
-      ) {
-        continue
-      }
-    }
+    const override = findReconnectRule(rules, pick.hero, pick.slot)
+    const candidates = buildHostCandidates(pick.hero, pick.slot, schema, applied, override)
+    if (!candidates.length) continue
 
     if (!tool) {
-      recordFailure('wearable-merger.exe not found')
+      warnings?.push(
+        `${pick.hero}/${pick.slot}: "${pick.itemName}" could not be merged for reconnect (wearable-merger.exe not found). It may disappear on reconnect.`
+      )
       continue
     }
 
-    const explicitBindCheck = route.applyTime?.checkWeightedBind
-    const arcanaStyle = applied.find((p) => p.hero === route.hero && p.slot === 'hero_base' && p.reason === 'requested')?.style ?? 0
-    const arcanaMeshGroup = `arcana_@${arcanaStyle + 1}`
-    const cacheKey = `${sha256Hex(hostBytes)}:${sha256Hex(guestBytes)}:${additional?.sha256 ?? ''}:${String(explicitBindCheck ?? 'auto')}:${arcanaMeshGroup}`
-    const cached = attemptCache.get(cacheKey)
-    if (typeof cached === 'string') {
-      recordFailure(cached)
-      continue
-    }
-    if (cached) {
-      merged = cached
-    } else {
-      try {
-        let bindCheck: boolean | 'near' = explicitBindCheck ?? false
-        let guestMeshGroup: string | undefined
-        let model: Buffer
-        for (;;) {
-          try {
-            model = await runMerge(tool, hostBytes, guestBytes, extraBytes, bindCheck, guestMeshGroup)
-            break
-          } catch (err) {
-            const reason = mergeErrorReason(err)
-            // Retry with --check-weighted-bind when no explicit bind mode is configured,
-            // so unused skeleton bones (e.g. portrait, totem_1) do not fail the bind check.
-            if (explicitBindCheck === undefined && bindCheck === false && reason.includes('Different world bind pose')) {
-              bindCheck = true
-              continue
-            }
-            // Retry with the active Arcana mesh group when a guest wearable uses
-            // `arcana_@*` style groups (e.g. Earthshaker Planetfall - Head).
-            if (!guestMeshGroup && reason.includes('Guest mesh groups are not supported')) {
-              guestMeshGroup = arcanaMeshGroup
-              continue
-            }
-            throw err
-          }
+    const heroBasePick = applied.find((p) => p.hero === pick.hero && p.slot === 'hero_base' && p.reason === 'requested')
+    const arcanaMeshGroup = heroBasePick ? `arcana_@${heroBasePick.style + 1}` : undefined
+
+    let mergedSuccess = false
+    let lastFailure: { hostLabel: string; reason: string } | undefined
+
+    for (const candidate of candidates) {
+      const hostDefault = candidate.kind === 'slot' ? defaultFor(schema, pick.hero, candidate.hostSlot) : undefined
+      if (hostDefault && pick.targetId === hostDefault.id) continue
+      const hostModel = candidate.kind === 'body' ? candidate.hostModel : hostDefault?.model
+      if (!hostModel) continue
+
+      const hostSpan = hostDefault && spans.get(hostDefault.id)
+      if (candidate.kind === 'slot' && !hostSpan) continue
+      const host = hostSpan ? parseVdf(content.slice(hostSpan.start, hostSpan.end)).root : undefined
+      if (host && getString(host, 'model_player') !== hostModel) continue
+
+      const hostPath = `${hostModel.toLowerCase()}_c`
+      const hostBytes = readModel(hostPath)
+      if (!hostBytes) continue
+
+      // Body merges must also fold any guest `additional_wearable` meshes into the body so they survive reconnect.
+      const isAdditional = (entry: (typeof guestModifiers)[number]) =>
+        isNode(entry.value) && getString(entry.value, 'type') === 'additional_wearable'
+      const guestAdditions = candidate.kind === 'body' ? guestModifiers.filter(isAdditional) : []
+      const extraMeshes: Buffer[] = []
+      let missingAdditional = false
+      for (const addition of guestAdditions) {
+        const asset = isNode(addition.value) ? getString(addition.value, 'asset') : undefined
+        const bytes = asset?.endsWith('.vmdl') ? readModel(`${asset.toLowerCase()}_c`) : undefined
+        if (!bytes) {
+          missingAdditional = true
+          break
         }
-        merged = model
-        attemptCache.set(cacheKey, model)
-        if (route.hostModel) generatedBodies.set(hostPath, model)
-      } catch (err) {
-        const reason = mergeErrorReason(err)
-        console.warn(`[WearableMerge] On-the-fly merge failed for ${route.hero}/${route.slot} -> ${hostLabel}:`, reason)
-        attemptCache.set(cacheKey, reason)
-        recordFailure(reason)
+        extraMeshes.push(bytes)
+      }
+      if (missingAdditional) continue
+
+      const hostLabel = candidate.kind === 'slot' ? candidate.hostSlot : 'hero body'
+      const extraKey = extraMeshes.map(sha256Hex).join(',')
+      const cacheKey = `${sha256Hex(hostBytes)}:${sha256Hex(guestBytes)}:${extraKey}:${arcanaMeshGroup ?? 'default'}`
+      let merged: Buffer | undefined
+      const cached = attemptCache.get(cacheKey)
+
+      if (typeof cached === 'string') {
+        lastFailure = { hostLabel, reason: cached }
         continue
       }
-    }
-
-    mergedPicks.add(pickKey)
-    failedPicks.delete(pickKey)
-
-    const bodygroups = stockModifiers.filter((entry) => isNode(entry.value) && getString(entry.value, 'type') === 'bodygroup_visibility')
-    const eol = detectEol(content)
-    const changes = new Map<string, string>()
-    if (host && hostDefault) {
-      const particles = new Set(
-        route.preserveGuestVisuals
-          ? []
-          : guestModifiers.filter((entry) => isNode(entry.value) && getString(entry.value, 'type') === 'particle_create')
-      )
-      mergeAssetModifiers(host, [...bodygroups, ...particles].map((entry) => entry.value).filter(isNode))
-      const hostVisuals = getNode(host, 'visuals') ?? { entries: [], start: 0, end: 0 }
-      setEntry(host, 'visuals', hostVisuals)
-      setEntry(hostVisuals, 'skip_model_combine', '1')
-      if (guestVisuals) guestVisuals.entries = guestVisuals.entries.filter((entry) => !particles.has(entry))
-      changes.set(hostDefault.id, serializeValue(host, 2, eol))
-    } else {
-      if (bodygroups.length) {
-        // A body merge has no host item to carry the hide, so keep it on the
-        // default item. The merged body supplies the replacement meshes.
-        mergeAssetModifiers(guest, bodygroups.map((entry) => entry.value).filter(isNode))
+      if (cached) {
+        merged = cached
+      } else {
+        try {
+          let bindCheck: BindCheckMode = false
+          let model: Buffer
+          for (;;) {
+            try {
+              model = await runMerge(tool, hostBytes, guestBytes, extraMeshes, bindCheck, arcanaMeshGroup)
+              break
+            } catch (err) {
+              const reason = mergeErrorReason(err)
+              // Escalate bind-pose checks automatically so unused skeleton bones or tiny
+              // Valve export tolerances do not block an otherwise compatible merge.
+              if (reason.includes('Different world bind pose')) {
+                if (bindCheck === false) {
+                  bindCheck = true
+                  continue
+                }
+                if (bindCheck === true) {
+                  bindCheck = 'near'
+                  continue
+                }
+              }
+              throw err
+            }
+          }
+          merged = model
+          attemptCache.set(cacheKey, model)
+        } catch (err) {
+          const reason = mergeErrorReason(err)
+          attemptCache.set(cacheKey, reason)
+          lastFailure = { hostLabel, reason }
+          if (reason.includes('Guest model has no embedded meshes')) break
+          continue
+        }
       }
-      if (!route.preserveGuestVisuals) {
+
+      const bodygroups = stockModifiers.filter((entry) => isNode(entry.value) && getString(entry.value, 'type') === 'bodygroup_visibility')
+      const preserveVisuals = Boolean(override?.preserveGuestVisuals && candidate.kind === 'slot')
+      const eol = detectEol(content)
+      const changes = new Map<string, string>()
+
+      if (host && hostDefault) {
+        // Move `particle_create` and `activity` modifiers onto the real host wearable:
+        // empty default slots never spawn a server wearable entity, so activity modifiers
+        // (e.g. animations that position an offhand weapon bone) are ignored if left there.
+        const movedModifiers = new Set(
+          guestModifiers.filter(
+            (entry) =>
+              isNode(entry.value) &&
+              ((!preserveVisuals && getString(entry.value, 'type') === 'particle_create') || getString(entry.value, 'type') === 'activity')
+          )
+        )
+        mergeAssetModifiers(host, [...bodygroups, ...movedModifiers].map((entry) => entry.value).filter(isNode))
+        const hostVisuals: VdfNode = getNode(host, 'visuals') ?? { entries: [], start: 0, end: 0 }
+        setEntry(host, 'visuals', hostVisuals)
+        setEntry(hostVisuals, 'skip_model_combine', '1')
+        if (guestVisuals) guestVisuals.entries = guestVisuals.entries.filter((entry) => !movedModifiers.has(entry))
+        changes.set(hostDefault.id, serializeValue(host, 2, eol))
+      } else {
+        if (bodygroups.length) {
+          // A body merge has no host item to carry the hide, so keep it on the
+          // default item. The merged body supplies the replacement meshes.
+          mergeAssetModifiers(guest, bodygroups.map((entry) => entry.value).filter(isNode))
+        }
         for (const entry of guestModifiers) {
           if (!isNode(entry.value) || getString(entry.value, 'type') !== 'particle_create') continue
           const system = getString(entry.value, 'modifier')
-          if (system) bodyMergedParticles.push({ hero: route.hero, guestId: pick.targetId, system: system.toLowerCase() })
+          if (system) bodyMergedParticles.push({ hero: pick.hero, guestId: pick.targetId, system: system.toLowerCase() })
         }
       }
-    }
-    removeKey(guest, 'model_player')
-    if (guestVisuals) {
-      if (!route.preserveGuestVisuals) removeKey(guestVisuals, 'skip_model_combine')
-      if (additional) guestVisuals.entries = guestVisuals.entries.filter((entry) => entry !== guestAdditions[0])
-      if (route.bakedGuestSkin !== undefined) {
-        guestVisuals.entries = guestVisuals.entries.filter((entry) => !guestSkins.has(entry))
-        removeKey(guestVisuals, 'skin')
+
+      removeKey(guest, 'model_player')
+      if (guestVisuals) {
+        if (!preserveVisuals) removeKey(guestVisuals, 'skip_model_combine')
+        if (guestAdditions.length) {
+          const mergedAdditions = new Set(guestAdditions)
+          guestVisuals.entries = guestVisuals.entries.filter((entry) => !mergedAdditions.has(entry))
+        }
+        if (!hasNonZeroSkin) {
+          guestVisuals.entries = guestVisuals.entries.filter((entry) => !guestSkins.has(entry))
+          removeKey(guestVisuals, 'skin')
+        }
       }
+
+      changes.set(pick.targetId, serializeValue(guest, 2, eol))
+      content = applyItemBlocks(content, changes, { sanitize: false }).text
+      spans = undefined
+      entries.set(hostPath, { vpkPath: hostPath, source: merged })
+      targets.push(...changes.keys())
+      models++
+      mergedSuccess = true
+      break
     }
-    changes.set(pick.targetId, serializeValue(guest, 2, eol))
-    content = applyItemBlocks(content, changes, { sanitize: false }).text
-    spans = undefined
-    entries.set(hostPath, { vpkPath: hostPath, source: merged })
-    targets.push(...changes.keys())
-    models++
+
+    if (!mergedSuccess && lastFailure) {
+      // A guest `.vmdl_c` with zero embedded meshes (e.g. an attachment/particle-only stub)
+      // has no geometry to lose on reconnect, so skip warning.
+      if (lastFailure.reason.includes('Guest model has no embedded meshes')) continue
+      console.warn(
+        `[WearableMerge] On-the-fly merge failed for ${pick.hero}/${pick.slot} (last tried ${lastFailure.hostLabel}):`,
+        lastFailure.reason
+      )
+      warnings?.push(
+        `${pick.hero}/${pick.slot}: "${pick.itemName}" could not be merged into ${lastFailure.hostLabel} for reconnect (${lastFailure.reason}). It may disappear on reconnect.`
+      )
+    }
   }
 
   if (bodyMergedParticles.length > 0) {
@@ -427,12 +501,6 @@ export async function routeWearableModelMerges(options: MergeOptions): Promise<{
         }
       }
     }
-  }
-
-  for (const failure of failedPicks.values()) {
-    warnings?.push(
-      `${failure.hero}/${failure.slot}: "${failure.itemName}" could not be merged into ${failure.hostLabel} for reconnect (${failure.reason}). It may disappear on reconnect.`
-    )
   }
 
   return { content, targets, models }

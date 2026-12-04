@@ -135,8 +135,27 @@ export const HERO_BASE_MODELS: Record<string, string> = {
 }
 
 /**
+ * Entity-variant base model paths for heroes whose `entity_model` modifiers target
+ * numbered stage/variant entity assets (e.g. Tiny's 4 Grow stages in `npc_dota_hero_tiny.txt`).
+ */
+export const HERO_VARIANT_MODELS: Record<string, string> = {
+  npc_dota_hero_tiny_variant_0: 'models/heroes/tiny/tiny_01/tiny_01.vmdl',
+  npc_dota_hero_tiny_variant_1: 'models/heroes/tiny/tiny_02/tiny_02.vmdl',
+  npc_dota_hero_tiny_variant_2: 'models/heroes/tiny/tiny_03/tiny_03.vmdl',
+  npc_dota_hero_tiny_variant_3: 'models/heroes/tiny/tiny_04/tiny_04.vmdl'
+}
+
+/**
  * Get the base model path for a hero, defaulting to models/heroes/<hero>/<hero>.vmdl
  */
 export function baseModelForHero(hero: string): string {
   return HERO_BASE_MODELS[hero] ?? `models/heroes/${hero}/${hero}.vmdl`
+}
+
+/**
+ * Resolve an `entity_model` modifier's `asset` token to the stock hero (or variant) model path.
+ */
+export function baseModelForEntityAsset(hero: string, asset: string): string | undefined {
+  if (asset === `npc_dota_hero_${hero}`) return baseModelForHero(hero)
+  return HERO_VARIANT_MODELS[asset]
 }

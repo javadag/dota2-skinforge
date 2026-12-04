@@ -1,55 +1,30 @@
 import { getCanonicalHero } from '../constants/heroAliases'
 
-interface ApplyTimeWearableMerge {
-  stockBodySha256: string
-  wearableSha256s: string[]
-  /** Opt known model hashes into the weighted bind-pose checks used by the tested merges. */
-  checkWeightedBind?: boolean | 'near'
-  /** Merge this verified companion mesh together with the primary wearable. */
-  additionalWearable?: { model: string; sha256: string }
-}
-
-type WearableMergeStrategy = {
-  group: string
-  guestStyle?: number
-  bakedGuestSkin?: string
-} & (
-  | { hostSlot: string; hostModel?: never; applyTime?: never; preserveGuestVisuals?: boolean }
-  | {
-      hostModel: string
-      hostSlot?: never
-      preserveGuestVisuals?: never
-      applyTime?: ApplyTimeWearableMerge
-    }
-)
-
-interface ReconnectCompanions {
+/**
+ * Optional per-slot override for automatic reconnect wearable merging.
+ *
+ * Empty default slots are detected and merged automatically at Apply time (trying equipped
+ * wearable hosts first, then remaining stock wearable slots, then the hero's root body).
+ * Entries here are only needed for rare edge cases or optional advisory UI notes.
+ */
+export interface ReconnectRule {
+  /** Hero name or tag (normalized via `getCanonicalHero` for schema matching). */
   hero: string
+  /** Empty default wearable slot (e.g. `head`, `tail`). */
   slot: string
-  /** Required same-set carriers. Order preserves conflict resolution across slot groups. */
-  companions?: Array<{ set: string; slot: string; order: number }>
+  /**
+   * Ordered host targets to try before automatic host discovery.
+   * Use `'body'` for the hero's root body model, or another wearable slot name (e.g. `'belt'`).
+   */
+  preferredHosts?: string[]
+  /** Keep `particle_create` and `skip_model_combine` on the guest slot instead of moving them to a host wearable. */
+  preserveGuestVisuals?: boolean
+  /** Optional advisory slot hint shown in the UI (never forces selection). */
+  recommendedSlot?: string
 }
 
-/** Selection requirements and model-generation strategies for one hero's affected slot. */
-export interface ReconnectRule extends ReconnectCompanions {
-  /** Global execution order matters when several selected pieces merge into one body. */
-  merges?: Array<WearableMergeStrategy & { order: number }>
-}
-
-export type WearableModelMerge = WearableMergeStrategy & { hero: string; slot: string }
-
-export function reconnectPairRules(rules: readonly ReconnectCompanions[]) {
-  return rules
-    .flatMap(({ hero, slot, companions }) =>
-      (companions ?? []).map(({ set, slot: requiredSlot, order }) => ({ hero, set, dependentSlot: slot, requiredSlot, order }))
-    )
-    .sort((a, b) => a.order - b.order)
-    .map(({ order: _order, ...pair }) => pair)
-}
-
-export function wearableMergeRules(rules: readonly ReconnectRule[]): WearableModelMerge[] {
-  return rules
-    .flatMap(({ hero, slot, merges }) => (merges ?? []).map((merge) => ({ ...merge, hero: getCanonicalHero(hero), slot })))
-    .sort((a, b) => a.order - b.order)
-    .map(({ order: _order, ...merge }) => merge)
+/** Look up an optional reconnect override for a hero/slot pair. */
+export function findReconnectRule(rules: readonly ReconnectRule[], hero: string, slot: string): ReconnectRule | undefined {
+  const canonical = getCanonicalHero(hero)
+  return rules.find((rule) => getCanonicalHero(rule.hero) === canonical && rule.slot === slot)
 }

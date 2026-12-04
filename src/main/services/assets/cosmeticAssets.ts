@@ -19,15 +19,28 @@ export interface PathMapping {
   dst: string
 }
 
+export interface DirAlias {
+  /** Source directory relative to the group folder. */
+  srcDir: string
+  /** Destination directory inside the staging directory. */
+  dstDir: string
+  /** Basenames copied 1-to-1 from `srcDir/<file>` to `dstDir/<file>`. */
+  files: string[]
+}
+
 export interface CompanionRefit {
   name: string
   /** Wearable slot supplied by the refit, when it replaces the selected model. */
   slot?: string
   files: string[]
   aliases?: PathMapping[]
+  dirAliases?: DirAlias[]
   valveCopies?: PathMapping[]
   patchIds?: string[]
-  styles?: Record<string, { files?: string[]; aliases?: PathMapping[]; patch?: string; valveCopies?: PathMapping[] }>
+  styles?: Record<
+    string,
+    { files?: string[]; aliases?: PathMapping[]; dirAliases?: DirAlias[]; patch?: string; valveCopies?: PathMapping[] }
+  >
 }
 
 export interface CosmeticAssetEntry {
@@ -47,11 +60,16 @@ export interface CosmeticAssetEntry {
   files: string[]
   /** Extra destination paths populated by copying a file from `files`. */
   aliases?: PathMapping[]
+  /** Grouped directory-to-directory file aliases sharing `(srcDir, dstDir)`. */
+  dirAliases?: DirAlias[]
   /** Destination paths populated by extracting `src` from Valve's `pak01_dir.vpk`. */
   valveCopies?: PathMapping[]
   /** Companion item ID -> refitted assets activated when both the base item and companion item are picked. */
   refits?: Record<string, CompanionRefit>
-  styles?: Record<string, { files?: string[]; aliases?: PathMapping[]; patch?: string; valveCopies?: PathMapping[] }>
+  styles?: Record<
+    string,
+    { files?: string[]; aliases?: PathMapping[]; dirAliases?: DirAlias[]; patch?: string; valveCopies?: PathMapping[] }
+  >
 }
 
 export interface EmptySlotRoute {
@@ -110,12 +128,32 @@ let cache: CosmeticAssetsManifest | null = null
 
 export function loadManifest(): CosmeticAssetsManifest {
   if (cache) return cache
+  const manifestPath = getDataPath('cosmetic-assets.json')
   try {
-    cache = JSON.parse(fs.readFileSync(getDataPath('cosmetic-assets.json'), 'utf-8')) as CosmeticAssetsManifest
-  } catch {
-    cache = { items: {} }
+    const parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf-8')) as CosmeticAssetsManifest
+    if (!parsed || typeof parsed !== 'object' || !parsed.items || typeof parsed.items !== 'object') {
+      throw new Error('manifest is missing its "items" map')
+    }
+    // Reconnect rules and set exclusions live in `reconnect-rules.json` so the renderer
+    // can import them without pulling `cosmetic-assets.items` into its bundle.
+    if (!parsed.reconnectRules || !parsed.setExcludedItems) {
+      try {
+        const rules = JSON.parse(fs.readFileSync(getDataPath('reconnect-rules.json'), 'utf-8')) as {
+          reconnectRules?: ReconnectRule[]
+          setExcludedItems?: Record<string, Array<{ slot: string; id: number }>>
+        }
+        parsed.reconnectRules ??= rules.reconnectRules
+        parsed.setExcludedItems ??= rules.setExcludedItems
+      } catch {
+        // Optional when minimal fixtures omit reconnect-rules.json.
+      }
+    }
+    cache = parsed
+    return cache
+  } catch (err) {
+    const reason = err instanceof Error ? err.message : String(err)
+    throw new Error(`Try again please. Failed to load cosmetic-assets.json (${manifestPath}): ${reason}`, { cause: err })
   }
-  return cache
 }
 
 /** Re-read the manifest for a build so a dev session never uses an earlier edit. */
@@ -215,6 +253,16 @@ export function applyOverlay(itemIds: Iterable<number>, options: ApplyOverlayOpt
     result.bytes += Buffer.isBuffer(source) ? source.length : fs.statSync(source).size
   }
 
+  const copyDirAliases = (group: string, dirAliases?: DirAlias[]): void => {
+    for (const dir of dirAliases ?? []) {
+      const srcDir = dir.srcDir.replace(/\/+$/, '')
+      const dstDir = dir.dstDir.replace(/\/+$/, '')
+      for (const file of dir.files) {
+        copyAlias(group, { src: `${srcDir}/${file}`, dst: `${dstDir}/${file}` })
+      }
+    }
+  }
+
   const copyFromValve = (mapping: PathMapping): void => {
     const idx = getVpkIndex()
     if (!idx) {
@@ -256,6 +304,7 @@ export function applyOverlay(itemIds: Iterable<number>, options: ApplyOverlayOpt
 
     for (const rel of entry.files) copyGroupFile(entry.group, rel)
     for (const alias of entry.aliases ?? []) copyAlias(entry.group, alias)
+    copyDirAliases(entry.group, entry.dirAliases)
     for (const vc of entry.valveCopies ?? []) copyFromValve(vc)
 
     const pickedStyle =
@@ -265,6 +314,7 @@ export function applyOverlay(itemIds: Iterable<number>, options: ApplyOverlayOpt
     if (styleOverride) {
       for (const rel of styleOverride.files ?? []) copyGroupFile(entry.group, rel)
       for (const alias of styleOverride.aliases ?? []) copyAlias(entry.group, alias)
+      copyDirAliases(entry.group, styleOverride.dirAliases)
       for (const vc of styleOverride.valveCopies ?? []) copyFromValve(vc)
     }
 
@@ -275,6 +325,7 @@ export function applyOverlay(itemIds: Iterable<number>, options: ApplyOverlayOpt
         if (!allPickedIds.has(String(companionId))) continue
         for (const rel of refit.files) copyGroupFile(entry.group, rel)
         for (const alias of refit.aliases ?? []) copyAlias(entry.group, alias)
+        copyDirAliases(entry.group, refit.dirAliases)
         for (const vc of refit.valveCopies ?? []) copyFromValve(vc)
 
         const refitPickedStyle =
@@ -286,6 +337,7 @@ export function applyOverlay(itemIds: Iterable<number>, options: ApplyOverlayOpt
         if (refitStyleOverride) {
           for (const rel of refitStyleOverride.files ?? []) copyGroupFile(entry.group, rel)
           for (const alias of refitStyleOverride.aliases ?? []) copyAlias(entry.group, alias)
+          copyDirAliases(entry.group, refitStyleOverride.dirAliases)
           for (const vc of refitStyleOverride.valveCopies ?? []) copyFromValve(vc)
           if (refitStyleOverride.patch) {
             const refitPatchPath = resolveFile(entry.group, refitStyleOverride.patch)

@@ -1,0 +1,18 @@
+{
+  "reconnectRules": [
+    {
+      "hero": "earthshaker",
+      "slot": "head",
+      "preferredHosts": ["belt", "body"],
+      "preserveGuestVisuals": true
+    }
+  ],
+  "setExcludedItems": {
+    "crystal_maiden_roost_of_the_winter_raven": [
+      {
+        "slot": "back",
+        "id": 7385
+      }
+    ]
+  }
+}

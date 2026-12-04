@@ -21,7 +21,9 @@ export function applyAbilityIconOverrides(
 ): { content: string; targets: string[] } {
   if (!Object.keys(overrides).length) return { content, targets: [] }
   const { blocks } = readItemsSection(content)
-  const available = new Set(getAbilityIconManifest().icons)
+  const available = new Set(
+    getAbilityIconManifest().icons.map((key) => (key.startsWith('spellicons/') ? key.slice('spellicons/'.length) : key))
+  )
   const edits: Splice[] = []
   const targets = new Set<string>()
   const eol = detectEol(content)
@@ -31,7 +33,7 @@ export function applyAbilityIconOverrides(
     const abilities = new Set(getHeroAbilitySlots(stock, hero).map(({ id }) => id))
     const valid = new Map<string, string>()
     for (const [ability, icon] of Object.entries(choices)) {
-      if (abilities.has(ability) && typeof icon === 'string' && available.has(`spellicons/${icon}`) && hasAbilityIconTexture(stock, icon)) {
+      if (abilities.has(ability) && typeof icon === 'string' && available.has(icon) && hasAbilityIconTexture(stock, icon)) {
         valid.set(ability, icon)
       } else {
         warnings.push(`${tag}/${ability}: the selected ability icon is unavailable in this Dota 2 installation.`)

@@ -132,7 +132,13 @@ export async function installMods(
     for (const [hero, slots] of Object.entries(equipped)) {
       for (const [slot, item] of Object.entries(slots || {})) {
         if (!item) continue
-        picks.push({ hero, slot, item, style: customizations?.[hero]?.[slot]?.style })
+        picks.push({
+          hero,
+          slot,
+          item,
+          style: customizations?.[hero]?.[slot]?.style,
+          prismaticColor: customizations?.[hero]?.[slot]?.prismaticColor
+        })
       }
     }
     if (!picks.length && !countAbilityIconOverrides(options.abilityIcons ?? {})) {
