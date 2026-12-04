@@ -1,10 +1,13 @@
-import { Sparkles } from 'lucide-react'
+import { Save, Sparkles, Trash2 } from 'lucide-react'
 import React from 'react'
 import { formatCatalogName, resolveArmoryEntry, type ArmorySlot } from '../../../shared/armory/armoryCatalog'
 import { isPersonaSlotId } from '../../../shared/armory/armoryTypes'
 import { getHeroSets, getSetEffectiveRarity, isSetEquipped } from '../../../shared/armory/heroSets'
 import { getRarityConfig } from '../../../shared/armory/rarityConfig'
 import { CATEGORY_META, isArmoryCategoryGroup } from '../../../shared/constants/categories'
+import type { ItemCustomization } from '../../../shared/types/customization'
+import type { HeroStance } from '../../state/slices/loadoutSlice'
+import type { HeroPreset } from '../../state/slices/presetsSlice'
 import { useAppStore } from '../../state/useAppStore'
 import { FALLBACK_THUMBNAIL_SVG, resolveCatalogThumbnail } from '../../utils/itemImages'
 import { Button } from '../ui/Button'
@@ -13,13 +16,47 @@ import { cosmeticGridClass } from './CosmeticCardPrimitives'
 import { CosmeticPicker } from './CosmeticPicker'
 import { EquipmentSlotCard } from './EquipmentSlotCard'
 
+function recordsEqual(a: Record<string, string> | undefined, b: Record<string, string> | undefined): boolean {
+  const entriesA = Object.entries(a || {}).filter(([, value]) => Boolean(value))
+  const entriesB = Object.entries(b || {}).filter(([, value]) => Boolean(value))
+  if (entriesA.length !== entriesB.length) return false
+  const mapB = Object.fromEntries(entriesB)
+  return entriesA.every(([key, value]) => mapB[key] === value)
+}
+
+function isHeroPresetActive(
+  preset: HeroPreset,
+  stance: HeroStance,
+  slots: Record<string, string>,
+  customizations: Record<string, ItemCustomization> | undefined,
+  abilityIcons: Record<string, string> | undefined
+): boolean {
+  if (preset.stance !== stance) return false
+  if (!recordsEqual(preset.slots, slots)) return false
+  if (!recordsEqual(preset.abilityIcons, abilityIcons)) return false
+
+  const activeCustEntries = Object.entries(customizations || {}).filter(([slot]) =>
+    stance === 'persona' ? isPersonaSlotId(slot) : !isPersonaSlotId(slot)
+  )
+  const presetCustEntries = Object.entries(preset.customizations || {})
+  if (activeCustEntries.length !== presetCustEntries.length) return false
+  const presetCust = preset.customizations || {}
+  return activeCustEntries.every(([slot, cust]) => presetCust[slot]?.style === cust.style)
+}
+
 export const LoadoutPanel: React.FC = () => {
   const selectedHero = useAppStore((s) => s.selectedHero)
   const heroSlots = useAppStore((s) => s.heroSlots)
   const heroActiveStance = useAppStore((s) => s.heroActiveStance)
+  const heroCustomizations = useAppStore((s) => s.heroCustomizations)
+  const heroAbilityIcons = useAppStore((s) => s.heroAbilityIcons)
+  const heroPresets = useAppStore((s) => s.heroPresets)
   const setHeroActiveStance = useAppStore((s) => s.setHeroActiveStance)
   const resetAllHeroSlots = useAppStore((s) => s.resetAllHeroSlots)
   const openPresetModal = useAppStore((s) => s.openPresetModal)
+  const applyHeroPreset = useAppStore((s) => s.applyHeroPreset)
+  const deleteHeroPreset = useAppStore((s) => s.deleteHeroPreset)
+  const openConfirm = useAppStore((s) => s.openConfirm)
 
   if (!selectedHero) {
     return (
@@ -84,6 +121,9 @@ export const LoadoutPanel: React.FC = () => {
   const inlineSlot: ArmorySlot | null = !isHero && visibleSlots.length === 1 ? visibleSlots[0] : null
 
   const modifiedCount = visibleSlots.filter((slot) => currentSlots[slot.slot]).length
+  const currentHeroPresets = isHero ? heroPresets[selectedHero.tag] || [] : []
+  const currentCustomizations = heroCustomizations[selectedHero.tag]
+  const currentAbilityIcons = heroAbilityIcons[selectedHero.tag]
 
   return (
     <div className="flex-1 min-w-0 h-full overflow-y-auto p-4" id="heroSlotPanel">
@@ -175,10 +215,77 @@ export const LoadoutPanel: React.FC = () => {
                   : 'Default Equipment Loadout'}
             </span>
           </div>
-          <Button id="btnSaveAsPreset" variant="ghost" size="sm" onClick={openPresetModal}>
-            <span>💾 Save as Preset</span>
-          </Button>
+          {isHero && (
+            <Button id="btnSaveAsPreset" variant="ghost" size="sm" onClick={() => openPresetModal(selectedHero.tag)}>
+              <Save className="w-3.5 h-3.5" />
+              <span>Save as Hero Preset</span>
+            </Button>
+          )}
         </div>
+
+        {/* Saved Hero Presets */}
+        {isHero && currentHeroPresets.length > 0 && (
+          <div id="heroPresetsList" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {currentHeroPresets.map((preset) => {
+              const slotCount = Object.keys(preset.slots).length
+              const iconCount = Object.keys(preset.abilityIcons || {}).length
+              const isActive = isHeroPresetActive(preset, currentStance, currentSlots, currentCustomizations, currentAbilityIcons)
+              const subtitleParts = [
+                preset.stance === 'persona' ? 'Persona preset' : 'Hero preset',
+                slotCount > 0 ? `${slotCount} ${slotCount === 1 ? 'slot' : 'slots'}` : 'Default'
+              ]
+              if (iconCount > 0) subtitleParts.push(`${iconCount} ${iconCount === 1 ? 'icon' : 'icons'}`)
+
+              return (
+                <div
+                  key={preset.id}
+                  className={`group flex items-center justify-between gap-2 rounded-xl border transition-all ${
+                    isActive
+                      ? 'bg-purple-500/15 border-purple-500/50 shadow-[0_0_12px_rgba(139,92,246,0.18)]'
+                      : 'bg-white/5 border-white/10 hover:border-white/25 hover:bg-white/8'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    className="flex-1 min-w-0 p-3 text-left cursor-pointer"
+                    onClick={() => applyHeroPreset(selectedHero.tag, preset)}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-sm font-bold text-white truncate">{preset.name}</span>
+                      {isActive && (
+                        <span className="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/30">
+                          Active
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-slate-400 truncate mt-0.5">{subtitleParts.join(' · ')}</div>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Delete hero preset ${preset.name}`}
+                    className="mr-2 p-1.5 rounded-lg text-slate-400 opacity-70 hover:opacity-100 hover:text-rose-400 hover:bg-rose-500/15 transition-colors cursor-pointer shrink-0"
+                    onClick={() => {
+                      void (async () => {
+                        if (
+                          await openConfirm({
+                            title: 'Delete Hero Preset',
+                            message: `Delete hero preset "${preset.name}"?`,
+                            confirmText: 'Delete',
+                            danger: true
+                          })
+                        ) {
+                          deleteHeroPreset(selectedHero.tag, preset.id)
+                        }
+                      })()
+                    }}
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )
+            })}
+          </div>
+        )}
       </div>
     </div>
   )

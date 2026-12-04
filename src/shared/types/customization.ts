@@ -1,5 +1,7 @@
 export interface ItemCustomization {
   style?: number
+  /** Custom `#RRGGBB` Prismatic Gem color for supported Arcanas (e.g. Terrorblade). */
+  prismaticColor?: string
 }
 
 export type HeroCustomizationsMap = Record<string, Record<string, ItemCustomization>>

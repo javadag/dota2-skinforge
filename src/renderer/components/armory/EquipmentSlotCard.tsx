@@ -1,6 +1,6 @@
 import { X } from 'lucide-react'
-import type { ArmorySlot, CatalogEntry } from '../../../shared/armory/armoryCatalog'
-import { getSetEffectiveRarity, reconnectPairForSlot, reconnectRequirements, type HeroSet } from '../../../shared/armory/heroSets'
+import { resolveArmoryEntry, type ArmorySlot, type CatalogEntry } from '../../../shared/armory/armoryCatalog'
+import { getSetEffectiveRarity, recommendedSlotFor, type HeroSet } from '../../../shared/armory/heroSets'
 import { styleThumbFor } from '../../../shared/armory/itemStyles'
 import { getRarityConfig } from '../../../shared/armory/rarityConfig'
 import { useAppStore } from '../../state/useAppStore'
@@ -8,6 +8,7 @@ import { generateItemSvg } from '../../utils/cardSvgGenerator'
 import { getItemImage } from '../../utils/itemImages'
 import { getSlotImage, resolveEmptySlotImage } from '../../utils/slotSvgIcons'
 import { CosmeticThumbnail, cosmeticCardClass } from './CosmeticCardPrimitives'
+import { PrismaticColorSelect } from './PrismaticColorSelect'
 import { StyleSelect } from './StyleSelect'
 
 interface EquipmentSlotCardProps {
@@ -34,18 +35,13 @@ export function EquipmentSlotCard({ hero, slot, equippedName, equippedSet, portr
   const styleImg = !completeSet && item ? styleThumbFor(customizations, hero.tag, slot.slot, equippedName) : null
   const rarity = getRarityConfig(item)
   const name = item?.name ?? 'Official Base Model'
-  const pair = equippedSlots && reconnectPairForSlot(hero.tag, equippedSlots, slot.slot)
-  const required = pair?.required.slot === slot.slot
-  const dependents = equippedSlots
-    ? reconnectRequirements(hero.tag, equippedSlots)
-        .filter(({ required }) => required.slot === slot.slot)
-        .map(({ dependent }) => dependent.name)
-    : []
-  const reconnectNote =
-    pair &&
-    (required
-      ? `${pair.required.name} keeps ${dependents.join(', ')} visible after reconnect.`
-      : `${pair.dependent.name} recommends ${pair.required.name} for reconnect safety.`)
+  const recommendedSlot = item && !completeSet ? recommendedSlotFor(hero.tag, slot.slot) : undefined
+  const recommendedTitle =
+    recommendedSlot && !equippedSlots?.[recommendedSlot]
+      ? (resolveArmoryEntry(hero.tag, hero)?.slots.find((s) => s.slot === recommendedSlot)?.title ?? recommendedSlot)
+      : undefined
+  const recommendedArticle = recommendedTitle && /^[aeiou]/i.test(recommendedTitle) ? 'an' : 'a'
+  const recommendedNote = recommendedTitle ? `For best experience, use with ${recommendedArticle} ${recommendedTitle} item.` : undefined
   const thumbnail = item
     ? getItemImage(styleImg ? { ...item, img: styleImg } : item, slotId, hero.tag, hero)
     : completeSet
@@ -82,9 +78,9 @@ export function EquipmentSlotCard({ hero, slot, equippedName, equippedSet, portr
         <div className="mt-0.5 truncate text-[11px] text-slate-400" style={{ color: item ? rarity.color : undefined }}>
           {equippedSet ? `${rarity.name} · ${equippedSet.items.length} pieces` : rarity.name}
         </div>
-        {pair && reconnectNote && (
-          <p className="mt-1 text-[11px] leading-tight text-amber-200" title={reconnectNote}>
-            {required ? `Keeps ${dependents.join(', ')} visible` : `Recommends ${pair.required.name}`}
+        {recommendedNote && (
+          <p className="mt-1 text-[11px] leading-tight text-amber-200" title={recommendedNote}>
+            {recommendedNote}
           </p>
         )}
       </button>
@@ -100,6 +96,7 @@ export function EquipmentSlotCard({ hero, slot, equippedName, equippedSet, portr
         </button>
       )}
       {item && !completeSet && equippedName && <StyleSelect hero={hero} slotId={slot.slot} itemName={equippedName} item={item} />}
+      {item && !completeSet && equippedName && <PrismaticColorSelect hero={hero} slotId={slot.slot} itemName={equippedName} />}
     </article>
   )
 }
