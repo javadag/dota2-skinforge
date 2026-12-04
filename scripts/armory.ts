@@ -533,10 +533,10 @@ async function main(): Promise<void> {
   const target = argValue('--out') ?? armoryPath
   const otherPath = dataPath(OTHER_ARMORY_FILE)
   const { raw: otherRaw, value: previousOther } = readJsonFile<OtherArmory>(otherPath, 'Other armory file')
-  const { next: nextOther, added: addedOther } = syncOtherArmory(previousOther, schema)
+  const { next: nextOther, added: addedOther, deduped: dedupedOther } = syncOtherArmory(previousOther, schema)
 
   console.log(
-    `\nother:   ${otherArmoryEntryCount(previousOther)} (was) -> ${otherArmoryEntryCount(nextOther)} (now) (+${addedOther.length} discovered)`
+    `\nother:   ${otherArmoryEntryCount(previousOther)} (was) -> ${otherArmoryEntryCount(nextOther)} (now) (+${addedOther.length} discovered, -${dedupedOther} duplicate style rows collapsed)`
   )
   for (const entry of addedOther) {
     console.log(`  + [${entry.category}/${entry.slot}] #${entry.mod.id} ${entry.mod.name}`)
@@ -557,7 +557,7 @@ async function main(): Promise<void> {
 
   fs.writeFileSync(target, stringifyLikeFile(raw, ordered, ARMORY_FILE, { allowRewrite: true }), 'utf-8')
   console.log(`\nWrote ${target}`)
-  if (!argValue('--out') && addedOther.length > 0) {
+  if (!argValue('--out') && (addedOther.length > 0 || dedupedOther > 0)) {
     fs.writeFileSync(otherPath, stringifyLikeFile(otherRaw, nextOther, OTHER_ARMORY_FILE, { allowRewrite: true }), 'utf-8')
     console.log(`Wrote ${otherPath}`)
   }

@@ -1,13 +1,15 @@
 import { X } from 'lucide-react'
+import { useState } from 'react'
 import { resolveArmoryEntry, type ArmorySlot, type CatalogEntry } from '../../../shared/armory/armoryCatalog'
 import { getSetEffectiveRarity, recommendedSlotFor, type HeroSet } from '../../../shared/armory/heroSets'
-import { styleThumbFor } from '../../../shared/armory/itemStyles'
+import { getStyleOptionsByName, inferStyleIndex, styleThumbFor } from '../../../shared/armory/itemStyles'
 import { getRarityConfig } from '../../../shared/armory/rarityConfig'
+import { CosmeticPreviewModal, type CosmeticPreviewEntry } from '../../modals/CosmeticPreviewModal'
 import { useAppStore } from '../../state/useAppStore'
 import { generateItemSvg } from '../../utils/cardSvgGenerator'
 import { getItemImage } from '../../utils/itemImages'
 import { getSlotImage, resolveEmptySlotImage } from '../../utils/slotSvgIcons'
-import { CosmeticThumbnail, cosmeticCardClass } from './CosmeticCardPrimitives'
+import { CosmeticThumbnail, PreviewZoomButton, cosmeticCardClass } from './CosmeticCardPrimitives'
 import { PrismaticColorSelect } from './PrismaticColorSelect'
 import { StyleSelect } from './StyleSelect'
 
@@ -23,8 +25,10 @@ export function EquipmentSlotCard({ hero, slot, equippedName, equippedSet, portr
   const openSlotModal = useAppStore((s) => s.openSlotModal)
   const resetHeroSlot = useAppStore((s) => s.resetHeroSlot)
   const resetAllHeroSlots = useAppStore((s) => s.resetAllHeroSlots)
+  const setSlotCustomization = useAppStore((s) => s.setSlotCustomization)
   const customizations = useAppStore((s) => s.heroCustomizations)
   const equippedSlots = useAppStore((s) => s.heroSlots[hero.tag])
+  const [previewOpen, setPreviewOpen] = useState(false)
   const completeSet = slot.slot === 'complete_set'
   const slotId = completeSet ? 'set' : slot.slot
   const item = equippedSet
@@ -48,9 +52,37 @@ export function EquipmentSlotCard({ hero, slot, equippedName, equippedSet, portr
       ? portrait
       : resolveEmptySlotImage(slot.empty_img, slotId)
 
+  const savedStyle = !completeSet ? customizations[hero.tag]?.[slot.slot]?.style : undefined
+  const activeStyleIndex = typeof savedStyle === 'number' ? savedStyle : inferStyleIndex(equippedName, getStyleOptionsByName(equippedName))
+
+  const previewEntry: CosmeticPreviewEntry | null = equippedSet
+    ? {
+        kind: 'set',
+        hero,
+        slotTitle: slot.title,
+        set: equippedSet,
+        selected: true
+      }
+    : item
+      ? {
+          kind: 'item',
+          hero,
+          slotId: slot.slot,
+          slotTitle: slot.title,
+          item,
+          selected: true,
+          activeStyleIndex,
+          onEquip: (styleIndex?: number) => {
+            if (styleIndex !== undefined) {
+              setSlotCustomization(hero.tag, slot.slot, { style: styleIndex })
+            }
+          }
+        }
+      : null
+
   return (
     <article
-      className={`${cosmeticCardClass} h-full relative p-2 ${item ? 'border-purple-500/45' : 'border-white/10'}`}
+      className={`${cosmeticCardClass} group h-full relative p-2 ${item ? 'border-purple-500/45' : 'border-white/10'}`}
       data-slot-id={slot.slot}
     >
       <button
@@ -95,8 +127,12 @@ export function EquipmentSlotCard({ hero, slot, equippedName, equippedSet, portr
           <X size={14} />
         </button>
       )}
+      {previewEntry && <PreviewZoomButton label={`Inspect ${name}`} className="right-3.5 top-11.5" onClick={() => setPreviewOpen(true)} />}
       {item && !completeSet && equippedName && <StyleSelect hero={hero} slotId={slot.slot} itemName={equippedName} item={item} />}
       {item && !completeSet && equippedName && <PrismaticColorSelect hero={hero} slotId={slot.slot} itemName={equippedName} />}
+      {previewEntry && previewOpen && (
+        <CosmeticPreviewModal entries={[previewEntry]} currentIndex={0} onNavigate={() => {}} onClose={() => setPreviewOpen(false)} />
+      )}
     </article>
   )
 }

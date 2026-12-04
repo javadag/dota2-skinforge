@@ -129,67 +129,13 @@
             "id": 10746
           },
           {
-            "name": "Bearzky Style 1",
-            "rarity": "common",
-            "img": "econ/items/courier/bearzky/bearzky",
-            "id": 10746
-          },
-          {
             "name": "Beaver Knight",
             "rarity": "mythical",
             "img": "econ/items/courier/beaverknight/beaverknight",
             "id": 10524
           },
           {
-            "name": "Beaver Knight Style 1",
-            "rarity": "common",
-            "img": "econ/items/courier/beaverknight/beaverknight",
-            "id": 10524
-          },
-          {
-            "name": "Beaver Knight Style 2",
-            "rarity": "common",
-            "img": "econ/items/courier/beaverknight/beaverknight",
-            "id": 10524
-          },
-          {
             "name": "Beetlebark and Plod",
-            "rarity": "immortal",
-            "img": "econ/items/courier/courier_ti9/courier_ti9_lvl1/courier_ti9_lvl1",
-            "id": 12962
-          },
-          {
-            "name": "Beetlebark and Plod Style 1",
-            "rarity": "immortal",
-            "img": "econ/items/courier/courier_ti9/courier_ti9_lvl1/courier_ti9_lvl1",
-            "id": 12962
-          },
-          {
-            "name": "Beetlebark and Plod Style 2",
-            "rarity": "immortal",
-            "img": "econ/items/courier/courier_ti9/courier_ti9_lvl1/courier_ti9_lvl1",
-            "id": 12962
-          },
-          {
-            "name": "Beetlebark and Plod Style 3",
-            "rarity": "immortal",
-            "img": "econ/items/courier/courier_ti9/courier_ti9_lvl1/courier_ti9_lvl1",
-            "id": 12962
-          },
-          {
-            "name": "Beetlebark and Plod Style 4",
-            "rarity": "immortal",
-            "img": "econ/items/courier/courier_ti9/courier_ti9_lvl1/courier_ti9_lvl1",
-            "id": 12962
-          },
-          {
-            "name": "Beetlebark and Plod Style 5",
-            "rarity": "immortal",
-            "img": "econ/items/courier/courier_ti9/courier_ti9_lvl1/courier_ti9_lvl1",
-            "id": 12962
-          },
-          {
-            "name": "Beetlebark and Plod Style 6",
             "rarity": "immortal",
             "img": "econ/items/courier/courier_ti9/courier_ti9_lvl1/courier_ti9_lvl1",
             "id": 12962
@@ -262,42 +208,6 @@
           },
           {
             "name": "Brightskye",
-            "rarity": "immortal",
-            "img": "econ/items/courier/courier_ti10/courier_ti10_lvl1/courier_ti10_lvl1",
-            "id": 13775
-          },
-          {
-            "name": "Brightskye Style 1",
-            "rarity": "immortal",
-            "img": "econ/items/courier/courier_ti10/courier_ti10_lvl1/courier_ti10_lvl1",
-            "id": 13775
-          },
-          {
-            "name": "Brightskye Style 2",
-            "rarity": "immortal",
-            "img": "econ/items/courier/courier_ti10/courier_ti10_lvl1/courier_ti10_lvl1",
-            "id": 13775
-          },
-          {
-            "name": "Brightskye Style 3",
-            "rarity": "immortal",
-            "img": "econ/items/courier/courier_ti10/courier_ti10_lvl1/courier_ti10_lvl1",
-            "id": 13775
-          },
-          {
-            "name": "Brightskye Style 4",
-            "rarity": "immortal",
-            "img": "econ/items/courier/courier_ti10/courier_ti10_lvl1/courier_ti10_lvl1",
-            "id": 13775
-          },
-          {
-            "name": "Brightskye Style 5",
-            "rarity": "immortal",
-            "img": "econ/items/courier/courier_ti10/courier_ti10_lvl1/courier_ti10_lvl1",
-            "id": 13775
-          },
-          {
-            "name": "Brightskye Style 6",
             "rarity": "immortal",
             "img": "econ/items/courier/courier_ti10/courier_ti10_lvl1/courier_ti10_lvl1",
             "id": 13775
@@ -470,68 +380,14 @@
             "id": 23519
           },
           {
-            "name": "Eager Drocsnozzle Style 1",
-            "rarity": "common",
-            "img": "econ/items/courier/loco_the_crocodile_courier/loco_the_crocodile_courier",
-            "id": 23519
-          },
-          {
             "name": "Eimer Hillburrow",
             "rarity": "immortal",
             "img": "econ/items/courier/mole_messenger/mole_messenger",
             "id": 12191
           },
           {
-            "name": "Eimer Hillburrow Style 1",
-            "rarity": "rare",
-            "img": "econ/items/courier/mole_messenger/mole_messenger",
-            "id": 12191
-          },
-          {
-            "name": "Eimer Hillburrow Style 2",
-            "rarity": "rare",
-            "img": "econ/items/courier/mole_messenger/mole_messenger",
-            "id": 12191
-          },
-          {
-            "name": "Eimer Hillburrow Style 3",
-            "rarity": "rare",
-            "img": "econ/items/courier/mole_messenger/mole_messenger",
-            "id": 12191
-          },
-          {
-            "name": "Eimer Hillburrow Style 4",
-            "rarity": "rare",
-            "img": "econ/items/courier/mole_messenger/mole_messenger",
-            "id": 12191
-          },
-          {
-            "name": "Eimer Hillburrow Style 5",
-            "rarity": "rare",
-            "img": "econ/items/courier/mole_messenger/mole_messenger",
-            "id": 12191
-          },
-          {
-            "name": "Eimer Hillburrow Style 6",
-            "rarity": "rare",
-            "img": "econ/items/courier/mole_messenger/mole_messenger",
-            "id": 12191
-          },
-          {
             "name": "El Gato",
             "rarity": "mythical",
-            "img": "econ/items/courier/el_gato_beyond_the_summit/el_gato_beyond_the_summit_flying",
-            "id": 10194
-          },
-          {
-            "name": "El Gato Style 1",
-            "rarity": "common",
-            "img": "econ/items/courier/el_gato_beyond_the_summit/el_gato_beyond_the_summit_flying",
-            "id": 10194
-          },
-          {
-            "name": "El Gato Style 2",
-            "rarity": "common",
             "img": "econ/items/courier/el_gato_beyond_the_summit/el_gato_beyond_the_summit_flying",
             "id": 10194
           },
@@ -722,60 +578,6 @@
             "id": 11997
           },
           {
-            "name": "Hermes the Hermit Crab Style 1",
-            "rarity": "common",
-            "img": "econ/items/courier/hermit_crab/hermit_crab_style0",
-            "id": 11997
-          },
-          {
-            "name": "Hermes the Hermit Crab Style 2",
-            "rarity": "common",
-            "img": "econ/items/courier/hermit_crab/hermit_crab_style0",
-            "id": 11997
-          },
-          {
-            "name": "Hermes the Hermit Crab Style 3",
-            "rarity": "rare",
-            "img": "econ/items/courier/hermit_crab/hermit_crab_style0",
-            "id": 11997
-          },
-          {
-            "name": "Hermes the Hermit Crab Style 4",
-            "rarity": "rare",
-            "img": "econ/items/courier/hermit_crab/hermit_crab_style0",
-            "id": 11997
-          },
-          {
-            "name": "Hermes the Hermit Crab Style 5",
-            "rarity": "rare",
-            "img": "econ/items/courier/hermit_crab/hermit_crab_style0",
-            "id": 11997
-          },
-          {
-            "name": "Hermes the Hermit Crab Style 6",
-            "rarity": "rare",
-            "img": "econ/items/courier/hermit_crab/hermit_crab_style0",
-            "id": 11997
-          },
-          {
-            "name": "Hermes the Hermit Crab Style 7",
-            "rarity": "rare",
-            "img": "econ/items/courier/hermit_crab/hermit_crab_style0",
-            "id": 11997
-          },
-          {
-            "name": "Hermes the Hermit Crab Style 8",
-            "rarity": "rare",
-            "img": "econ/items/courier/hermit_crab/hermit_crab_style0",
-            "id": 11997
-          },
-          {
-            "name": "Hermes the Hermit Crab Style 9",
-            "rarity": "common",
-            "img": "econ/items/courier/hermit_crab/hermit_crab_style0",
-            "id": 11997
-          },
-          {
             "name": "Hexgill the Lane Shark",
             "rarity": "mythical",
             "img": "econ/items/courier/kanyu_shark/kanyu_shark",
@@ -808,102 +610,6 @@
           {
             "name": "Hyeonmu",
             "rarity": "legendary",
-            "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
-            "id": 10918
-          },
-          {
-            "name": "Hyeonmu Style 1",
-            "rarity": "common",
-            "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
-            "id": 10918
-          },
-          {
-            "name": "Hyeonmu Style 10",
-            "rarity": "rare",
-            "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
-            "id": 10918
-          },
-          {
-            "name": "Hyeonmu Style 11",
-            "rarity": "rare",
-            "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
-            "id": 10918
-          },
-          {
-            "name": "Hyeonmu Style 12",
-            "rarity": "rare",
-            "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
-            "id": 10918
-          },
-          {
-            "name": "Hyeonmu Style 13",
-            "rarity": "rare",
-            "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
-            "id": 10918
-          },
-          {
-            "name": "Hyeonmu Style 14",
-            "rarity": "rare",
-            "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
-            "id": 10918
-          },
-          {
-            "name": "Hyeonmu Style 15",
-            "rarity": "rare",
-            "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
-            "id": 10918
-          },
-          {
-            "name": "Hyeonmu Style 16",
-            "rarity": "rare",
-            "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
-            "id": 10918
-          },
-          {
-            "name": "Hyeonmu Style 2",
-            "rarity": "common",
-            "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
-            "id": 10918
-          },
-          {
-            "name": "Hyeonmu Style 3",
-            "rarity": "rare",
-            "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
-            "id": 10918
-          },
-          {
-            "name": "Hyeonmu Style 4",
-            "rarity": "rare",
-            "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
-            "id": 10918
-          },
-          {
-            "name": "Hyeonmu Style 5",
-            "rarity": "rare",
-            "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
-            "id": 10918
-          },
-          {
-            "name": "Hyeonmu Style 6",
-            "rarity": "rare",
-            "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
-            "id": 10918
-          },
-          {
-            "name": "Hyeonmu Style 7",
-            "rarity": "rare",
-            "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
-            "id": 10918
-          },
-          {
-            "name": "Hyeonmu Style 8",
-            "rarity": "rare",
-            "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
-            "id": 10918
-          },
-          {
-            "name": "Hyeonmu Style 9",
-            "rarity": "rare",
             "img": "econ/items/courier/nexon_turtle_01_grey/nexon_turtle_01_grey",
             "id": 10918
           },
@@ -956,24 +662,6 @@
             "id": 10703
           },
           {
-            "name": "Jin and Yin Fox Spirits Default",
-            "rarity": "common",
-            "img": "econ/items/courier/jin_yin_white_fox/jin_yin_white_fox",
-            "id": 10703
-          },
-          {
-            "name": "Jin and Yin Fox Spirits Only Black",
-            "rarity": "common",
-            "img": "econ/items/courier/jin_yin_white_fox/jin_yin_white_fox",
-            "id": 10703
-          },
-          {
-            "name": "Jin and Yin Fox Spirits Only White",
-            "rarity": "common",
-            "img": "econ/items/courier/jin_yin_white_fox/jin_yin_white_fox",
-            "id": 10703
-          },
-          {
             "name": "Jujak the Fiery Rebirth",
             "rarity": "rare",
             "img": "econ/items/courier/courier_mvp_redkita/courier_mvp_redkita",
@@ -1000,12 +688,6 @@
           {
             "name": "Krane the Enlightened",
             "rarity": "legendary",
-            "img": "econ/items/courier/xianhe_stork/xianhe_stork",
-            "id": 10938
-          },
-          {
-            "name": "Krane the Enlightened Style 1",
-            "rarity": "rare",
             "img": "econ/items/courier/xianhe_stork/xianhe_stork",
             "id": 10938
           },
@@ -1040,78 +722,6 @@
             "id": 19328
           },
           {
-            "name": "Lefty - Aegis of the Immortal",
-            "rarity": "rare",
-            "img": "econ/items/courier/hand_courier/hand_courier_radiant_lv1",
-            "id": 19328
-          },
-          {
-            "name": "Lefty - Gem of Truesight",
-            "rarity": "rare",
-            "img": "econ/items/courier/hand_courier/hand_courier_radiant_lv1",
-            "id": 19328
-          },
-          {
-            "name": "Lefty - Linkens Sphere",
-            "rarity": "rare",
-            "img": "econ/items/courier/hand_courier/hand_courier_radiant_lv1",
-            "id": 19328
-          },
-          {
-            "name": "Lefty - Octarine Core",
-            "rarity": "rare",
-            "img": "econ/items/courier/hand_courier/hand_courier_radiant_lv1",
-            "id": 19328
-          },
-          {
-            "name": "Lefty - Refresher Orb",
-            "rarity": "rare",
-            "img": "econ/items/courier/hand_courier/hand_courier_radiant_lv1",
-            "id": 19328
-          },
-          {
-            "name": "Lefty - Ultimate Orb",
-            "rarity": "rare",
-            "img": "econ/items/courier/hand_courier/hand_courier_radiant_lv1",
-            "id": 19328
-          },
-          {
-            "name": "Lefty Style 1",
-            "rarity": "rare",
-            "img": "econ/items/courier/hand_courier/hand_courier_radiant_lv1",
-            "id": 19328
-          },
-          {
-            "name": "Lefty Style 2",
-            "rarity": "rare",
-            "img": "econ/items/courier/hand_courier/hand_courier_radiant_lv1",
-            "id": 19328
-          },
-          {
-            "name": "Lefty Style 3",
-            "rarity": "rare",
-            "img": "econ/items/courier/hand_courier/hand_courier_radiant_lv1",
-            "id": 19328
-          },
-          {
-            "name": "Lefty Style 4",
-            "rarity": "rare",
-            "img": "econ/items/courier/hand_courier/hand_courier_radiant_lv1",
-            "id": 19328
-          },
-          {
-            "name": "Lefty Style 5",
-            "rarity": "rare",
-            "img": "econ/items/courier/hand_courier/hand_courier_radiant_lv1",
-            "id": 19328
-          },
-          {
-            "name": "Lefty Style 6",
-            "rarity": "rare",
-            "img": "econ/items/courier/hand_courier/hand_courier_radiant_lv1",
-            "id": 19328
-          },
-          {
             "name": "LGD's Golden Skipper",
             "rarity": "legendary",
             "img": "econ/items/courier/lgd_golden_skipper/lgd_golden_skipper",
@@ -1120,18 +730,6 @@
           {
             "name": "Lieutenant Squawkins",
             "rarity": "legendary",
-            "img": "econ/courier/skippy_parrot/skippy_parrot",
-            "id": 10450
-          },
-          {
-            "name": "Lieutenant Squawkins Style 1",
-            "rarity": "rare",
-            "img": "econ/courier/skippy_parrot/skippy_parrot",
-            "id": 10450
-          },
-          {
-            "name": "Lieutenant Squawkins Style 2",
-            "rarity": "rare",
             "img": "econ/courier/skippy_parrot/skippy_parrot",
             "id": 10450
           },
@@ -1206,12 +804,6 @@
             "rarity": "mythical",
             "img": "econ/items/courier/deathbringer/deathbringer",
             "id": 10357
-          },
-          {
-            "name": "Moil the Fetter",
-            "rarity": "immortal",
-            "img": "econ/items/courier/rayth_the_roaming_shade/rayth_the_roaming_shade",
-            "id": 28113
           },
           {
             "name": "Moil the Fettered",
@@ -1298,132 +890,6 @@
             "id": 11461
           },
           {
-            "name": "Onibi Style 1",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 10",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 11",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 12",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 13",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 14",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 15",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 16",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 17",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 18",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 19",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 2",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 20",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 21",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 3",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 4",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 5",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 6",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 7",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 8",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
-            "name": "Onibi Style 9",
-            "rarity": "rare",
-            "img": "econ/items/courier/onibi_lvl_00/onibi_lvl_00",
-            "id": 11461
-          },
-          {
             "name": "Osky the Ottragon",
             "rarity": "immortal",
             "img": "econ/courier/otter_dragon/otter_dragon",
@@ -1478,42 +944,6 @@
             "id": 19004
           },
           {
-            "name": "Pouches Style 1",
-            "rarity": "mythical",
-            "img": "econ/items/courier/hamster_courier/hamster_courier",
-            "id": 19004
-          },
-          {
-            "name": "Pouches Style 2",
-            "rarity": "mythical",
-            "img": "econ/items/courier/hamster_courier/hamster_courier",
-            "id": 19004
-          },
-          {
-            "name": "Pouches Style 3",
-            "rarity": "mythical",
-            "img": "econ/items/courier/hamster_courier/hamster_courier",
-            "id": 19004
-          },
-          {
-            "name": "Pouches Style 4",
-            "rarity": "mythical",
-            "img": "econ/items/courier/hamster_courier/hamster_courier",
-            "id": 19004
-          },
-          {
-            "name": "Pouches Style 5",
-            "rarity": "mythical",
-            "img": "econ/items/courier/hamster_courier/hamster_courier",
-            "id": 19004
-          },
-          {
-            "name": "Pouches Style 6",
-            "rarity": "mythical",
-            "img": "econ/items/courier/hamster_courier/hamster_courier",
-            "id": 19004
-          },
-          {
             "name": "Prismatic Drake",
             "rarity": "mythical",
             "img": "econ/courier/sillydragon/sillydragon",
@@ -1521,12 +951,6 @@
           },
           {
             "name": "Promo Bluepaw",
-            "rarity": "mythical",
-            "img": "econ/items/courier/snaggletooth_red_panda/snaggletooth_blue_panda",
-            "id": 10989
-          },
-          {
-            "name": "Promo Bluepaw Style 1",
             "rarity": "mythical",
             "img": "econ/items/courier/snaggletooth_red_panda/snaggletooth_blue_panda",
             "id": 10989
@@ -1540,12 +964,6 @@
           {
             "name": "Pudgling",
             "rarity": "legendary",
-            "img": "econ/courier/minipudge/minipudge",
-            "id": 10653
-          },
-          {
-            "name": "Pudgling Style 1",
-            "rarity": "rare",
             "img": "econ/courier/minipudge/minipudge",
             "id": 10653
           },
@@ -1678,48 +1096,6 @@
           {
             "name": "Smeevil",
             "rarity": "legendary",
-            "img": "econ/courier/smeevil/smeevil",
-            "id": 10174
-          },
-          {
-            "name": "Smeevil Style 1",
-            "rarity": "immortal",
-            "img": "econ/courier/smeevil/smeevil",
-            "id": 10174
-          },
-          {
-            "name": "Smeevil Style 2",
-            "rarity": "immortal",
-            "img": "econ/courier/smeevil/smeevil",
-            "id": 10174
-          },
-          {
-            "name": "Smeevil Style 3",
-            "rarity": "immortal",
-            "img": "econ/courier/smeevil/smeevil",
-            "id": 10174
-          },
-          {
-            "name": "Smeevil Style 4",
-            "rarity": "immortal",
-            "img": "econ/courier/smeevil/smeevil",
-            "id": 10174
-          },
-          {
-            "name": "Smeevil Style 5",
-            "rarity": "immortal",
-            "img": "econ/courier/smeevil/smeevil",
-            "id": 10174
-          },
-          {
-            "name": "Smeevil Style 6",
-            "rarity": "immortal",
-            "img": "econ/courier/smeevil/smeevil",
-            "id": 10174
-          },
-          {
-            "name": "Smeevil Style 7",
-            "rarity": "immortal",
             "img": "econ/courier/smeevil/smeevil",
             "id": 10174
           },
@@ -1880,18 +1256,6 @@
             "id": 10737
           },
           {
-            "name": "Virtus Werebear Style 1",
-            "rarity": "common",
-            "img": "econ/items/courier/virtus_werebear_t1/virtus_werebear_t1",
-            "id": 10737
-          },
-          {
-            "name": "Virtus Werebear Style 2",
-            "rarity": "common",
-            "img": "econ/items/courier/virtus_werebear_t1/virtus_werebear_t1",
-            "id": 10737
-          },
-          {
             "name": "Waldi the Faithful",
             "rarity": "legendary",
             "img": "econ/items/courier/waldi_the_faithful/waldi_the_faithful",
@@ -1916,24 +1280,6 @@
             "id": 11899
           },
           {
-            "name": "Wibbley Style 1",
-            "rarity": "rare",
-            "img": "econ/items/courier/wabbit/wabbit",
-            "id": 11899
-          },
-          {
-            "name": "Wibbley Style 2",
-            "rarity": "rare",
-            "img": "econ/items/courier/wabbit/wabbit",
-            "id": 11899
-          },
-          {
-            "name": "Wibbley Style 3",
-            "rarity": "rare",
-            "img": "econ/items/courier/wabbit/wabbit",
-            "id": 11899
-          },
-          {
             "name": "Woodchopper",
             "rarity": "mythical",
             "img": "econ/items/courier/weplay_beaver/weplay_beaver",
@@ -1948,18 +1294,6 @@
           {
             "name": "Wyvern Hatchling",
             "rarity": "legendary",
-            "img": "econ/courier/baby_winter_wyvern/baby_winter_wyvern",
-            "id": 11321
-          },
-          {
-            "name": "Wyvern Hatchling Style 1",
-            "rarity": "rare",
-            "img": "econ/courier/baby_winter_wyvern/baby_winter_wyvern",
-            "id": 11321
-          },
-          {
-            "name": "Wyvern Hatchling Style 2",
-            "rarity": "rare",
             "img": "econ/courier/baby_winter_wyvern/baby_winter_wyvern",
             "id": 11321
           },
@@ -2247,12 +1581,6 @@
             "id": 11340
           },
           {
-            "name": "Jungleworm Sentinel Ward",
-            "rarity": "common",
-            "img": "econ/items/wards/esl_wardchest_jungleworm/esl_wardchest_jungleworm_npc_dota_observer_wards",
-            "id": 11340
-          },
-          {
             "name": "Knight Statue",
             "rarity": "common",
             "img": "econ/items/wards/knightstatue_ward/knightstatue_ward_npc_dota_observer_wards",
@@ -2355,30 +1683,6 @@
             "id": 11998
           },
           {
-            "name": "Shifty Minnow Style 1",
-            "rarity": "common",
-            "img": "econ/items/wards/ti7_lure_ward/ti7_lure_ward_npc_dota_observer_wards",
-            "id": 11998
-          },
-          {
-            "name": "Shifty Minnow Style 2",
-            "rarity": "common",
-            "img": "econ/items/wards/ti7_lure_ward/ti7_lure_ward_npc_dota_observer_wards",
-            "id": 11998
-          },
-          {
-            "name": "Shifty Minnow Style 3",
-            "rarity": "common",
-            "img": "econ/items/wards/ti7_lure_ward/ti7_lure_ward_npc_dota_observer_wards",
-            "id": 11998
-          },
-          {
-            "name": "Shifty Minnow Style 4",
-            "rarity": "common",
-            "img": "econ/items/wards/ti7_lure_ward/ti7_lure_ward_npc_dota_observer_wards",
-            "id": 11998
-          },
-          {
             "name": "Silkwing Spotters",
             "rarity": "mythical",
             "img": "econ/items/wards/chrysalis_ward/chrysalis_ward_npc_dota_observer_wards",
@@ -2404,30 +1708,6 @@
           },
           {
             "name": "Smeevil's Penance",
-            "rarity": "immortal",
-            "img": "econ/items/wards/smeevil_ward/smeevil_ward_npc_dota_observer_wards",
-            "id": 11384
-          },
-          {
-            "name": "Smeevil's Penance Style 1",
-            "rarity": "immortal",
-            "img": "econ/items/wards/smeevil_ward/smeevil_ward_npc_dota_observer_wards",
-            "id": 11384
-          },
-          {
-            "name": "Smeevil's Penance Style 2",
-            "rarity": "immortal",
-            "img": "econ/items/wards/smeevil_ward/smeevil_ward_npc_dota_observer_wards",
-            "id": 11384
-          },
-          {
-            "name": "Smeevil's Penance Style 3",
-            "rarity": "immortal",
-            "img": "econ/items/wards/smeevil_ward/smeevil_ward_npc_dota_observer_wards",
-            "id": 11384
-          },
-          {
-            "name": "Smeevil's Penance Style 4",
             "rarity": "immortal",
             "img": "econ/items/wards/smeevil_ward/smeevil_ward_npc_dota_observer_wards",
             "id": 11384
@@ -3164,12 +2444,6 @@
             "id": 18581
           },
           {
-            "name": "Northern Winds - Music Pack",
-            "rarity": "mythical",
-            "img": "econ/music/northern_winds_music_pack",
-            "id": 11432
-          },
-          {
             "name": "Northern Winds Music Pack",
             "rarity": "mythical",
             "img": "econ/music/northern_winds_music_pack",
@@ -3182,7 +2456,7 @@
             "id": 28169
           },
           {
-            "name": "The FatRat Warrior Songs Music Pack",
+            "name": "The FatRat  Warrior Songs Music Pack",
             "rarity": "mythical",
             "img": "econ/music/fatrack_music_pack",
             "id": 12431
@@ -3228,12 +2502,6 @@
             "rarity": "mythical",
             "img": "econ/music/ti9_music_pack",
             "id": 12961
-          },
-          {
-            "name": "TheFatRat - Warrior Songs Music Pack",
-            "rarity": "mythical",
-            "img": "econ/music/fatrack_music_pack",
-            "id": 12431
           }
         ]
       }
@@ -3435,10 +2703,22 @@
         "title": "Mega Kill Announcers",
         "mods": [
           {
-            "name": "Ringmaster Mega-Kills",
+            "name": "Axe Mega-Kill",
             "rarity": "common",
-            "img": "econ/announcer/announcer_ring_master_megakill",
-            "id": 34539
+            "img": "econ/announcer/megakill_axe",
+            "id": 10062
+          },
+          {
+            "name": "Bastion Mega-Kill",
+            "rarity": "common",
+            "img": "econ/announcer/megakill_bastion",
+            "id": 10141
+          },
+          {
+            "name": "Bristleback Mega-Kill",
+            "rarity": "common",
+            "img": "econ/announcer/megakill_bristleback",
+            "id": 11280
           },
           {
             "name": "Cave Johnson Mega-Kills",
@@ -3447,28 +2727,10 @@
             "id": 24912
           },
           {
-            "name": "Mega-Kills Diretide",
-            "rarity": "mythical",
-            "img": "econ/announcer/megakill_diretide20",
-            "id": 18381
-          },
-          {
-            "name": "Voice of The International Mega-Kill",
+            "name": "Clockwerk Mega-Kill",
             "rarity": "common",
-            "img": "econ/announcer/megakill_ti10",
-            "id": 14997
-          },
-          {
-            "name": "Monkey King Mega-Kills",
-            "rarity": "common",
-            "img": "econ/announcer/announcer_monkey_king_megakill",
-            "id": 11494
-          },
-          {
-            "name": "Deus Ex Mega-Kills",
-            "rarity": "common",
-            "img": "econ/announcer/announcer_deus_ex_megakill",
-            "id": 11869
+            "img": "econ/announcer/megakill_clockwerk",
+            "id": 10458
           },
           {
             "name": "Crystal Maiden Mega-Kills",
@@ -3483,10 +2745,22 @@
             "id": 13232
           },
           {
-            "name": "Meepo Mega-Kill",
+            "name": "Defense Grid Mega-Kill",
             "rarity": "common",
-            "img": "econ/announcer/megakill_meepo",
-            "id": 12316
+            "img": "econ/announcer/megakill_dgrid",
+            "id": 10308
+          },
+          {
+            "name": "Deus Ex Mega-Kills",
+            "rarity": "common",
+            "img": "econ/announcer/announcer_deus_ex_megakill",
+            "id": 11869
+          },
+          {
+            "name": "Fallout 4 Mega-Kill",
+            "rarity": "common",
+            "img": "econ/announcer/megakill_fallout4",
+            "id": 11737
           },
           {
             "name": "Gabe Newell Mega-Kill",
@@ -3495,22 +2769,82 @@
             "id": 12425
           },
           {
-            "name": "Darkest Dungeon Mega-kills",
+            "name": "GLaDOS Mega-Kill",
             "rarity": "common",
+            "img": "econ/announcer/megakill_portal",
+            "id": 10316
+          },
+          {
+            "name": "Juggernaut Mega-Kill",
+            "rarity": "common",
+            "img": "econ/announcer/megakill_juggernaut",
+            "id": 10014
+          },
+          {
+            "name": "Kunkka and Tidehunter Mega-Kills",
+            "rarity": "common",
+            "img": "econ/announcer/announcer_kunkka_tide_megakill",
+            "id": 12008
+          },
+          {
+            "name": "Lina Mega-Kills",
+            "rarity": "common",
+            "img": "econ/announcer/megakill_lina",
+            "id": 10387
+          },
+          {
+            "name": "Meepo Mega-Kill",
+            "rarity": "common",
+            "img": "econ/announcer/megakill_meepo",
+            "id": 12316
+          },
+          {
+            "name": "Mega-Kills Diretide",
+            "rarity": "mythical",
+            "img": "econ/announcer/megakill_diretide20",
+            "id": 18381
+          },
+          {
+            "name": "Mega-Kills: Darkest Dungeon (ft. Wayne June)",
+            "rarity": "mythical",
             "img": "econ/announcer/announcer_darkest_dungeon_megakill",
             "id": 12587
           },
           {
-            "name": "Darkest Dungeon Mega Kill",
+            "name": "Monkey King Mega-Kills",
             "rarity": "common",
-            "img": "econ/announcer/announcer_darkest_dungeon_megakill",
-            "id": 12587
+            "img": "econ/announcer/announcer_monkey_king_megakill",
+            "id": 11494
           },
           {
-            "name": "Trine Mega-Kill",
+            "name": "Natures Prophet Mega-Kill",
             "rarity": "common",
-            "img": "econ/announcer/megakill_trine",
-            "id": 10351
+            "img": "econ/announcer/megakill_furion",
+            "id": 10016
+          },
+          {
+            "name": "Pirate Captain Mega-Kill",
+            "rarity": "common",
+            "img": "econ/announcer/megakill_announcer_workshop_pirate",
+            "id": 10031
+          },
+          {
+            "name": "Pyrion Flax Megakill",
+            "rarity": "common",
+            "img": "econ/announcer/megakill_pflax",
+            "id": 10178
+          },
+          {
+            "name": "Rick and Morty Mega-Kill",
+            "rarity": "common",
+            "img": "econ/announcer/megakill_rickmorty",
+            "id": 11144
+          },
+          {
+            "name": "Ringmaster Mega-Kills",
+            "rarity": "common",
+            "img": "econ/announcer/announcer_ring_master_megakill",
+            "id": 34539
           },
           {
             "name": "Storm Spirit Mega-Kill",
@@ -3525,94 +2859,22 @@
             "id": 10844
           },
           {
-            "name": "Pirate Captain Mega-Kill",
-            "rarity": "common",
-            "img": "econ/announcer/megakill_announcer_workshop_pirate",
-            "id": 10031
-          },
-          {
-            "name": "Juggernaut Mega-Kill",
-            "rarity": "common",
-            "img": "econ/announcer/megakill_juggernaut",
-            "id": 10014
-          },
-          {
-            "name": "GLaDOS Mega-Kill",
-            "rarity": "common",
-            "img": "econ/announcer/megakill_portal",
-            "id": 10316
-          },
-          {
-            "name": "Natures Prophet Mega-Kill",
-            "rarity": "common",
-            "img": "econ/announcer/megakill_furion",
-            "id": 10016
-          },
-          {
-            "name": "Defense Grid Mega-Kill",
-            "rarity": "common",
-            "img": "econ/announcer/megakill_dgrid",
-            "id": 10308
-          },
-          {
-            "name": "Clockwerk Mega-Kill",
-            "rarity": "common",
-            "img": "econ/announcer/megakill_clockwerk",
-            "id": 10458
-          },
-          {
-            "name": "Bristleback Mega-Kill",
-            "rarity": "common",
-            "img": "econ/announcer/megakill_bristleback",
-            "id": 11280
-          },
-          {
-            "name": "Axe Mega-Kill",
-            "rarity": "common",
-            "img": "econ/announcer/megakill_axe",
-            "id": 10062
-          },
-          {
             "name": "The Stanley Parable Mega-Kill",
             "rarity": "common",
             "img": "econ/announcer/megakill_stanleyparable",
             "id": 10548
           },
           {
-            "name": "Fallout 4 Mega-Kill",
+            "name": "Trine Mega-Kill",
             "rarity": "common",
-            "img": "econ/announcer/megakill_fallout4",
-            "id": 11737
+            "img": "econ/announcer/megakill_trine",
+            "id": 10351
           },
           {
-            "name": "Lina Mega-Kills",
+            "name": "Voice of The International Mega-Kill",
             "rarity": "common",
-            "img": "econ/announcer/megakill_lina",
-            "id": 10387
-          },
-          {
-            "name": "Pyrion Flax Megakill",
-            "rarity": "common",
-            "img": "econ/announcer/megakill_pflax",
-            "id": 10178
-          },
-          {
-            "name": "Bastion Mega-Kill",
-            "rarity": "common",
-            "img": "econ/announcer/megakill_bastion",
-            "id": 10141
-          },
-          {
-            "name": "Rick and Morty Mega-Kill",
-            "rarity": "common",
-            "img": "econ/announcer/megakill_rickmorty",
-            "id": 11144
-          },
-          {
-            "name": "Kunkka and Tidehunter Mega-Kills",
-            "rarity": "common",
-            "img": "econ/announcer/announcer_kunkka_tide_megakill",
-            "id": 12008
+            "img": "econ/announcer/megakill_ti10",
+            "id": 14997
           }
         ]
       }
@@ -3827,14 +3089,7 @@
             "id": 11137
           },
           {
-            "name": "DotaCinema Bright HUD",
-            "rarity": "common",
-            "img": "econ/huds/hud_dc_dayhud",
-            "id": 10876
-          },
-          {
-            "name": "DotaCinema Dark HUD",
-            "rarity": "common",
+            "name": "DotaCinema HUD",
             "img": "econ/huds/hud_dc_dayhud",
             "id": 10876
           },
@@ -3953,24 +3208,6 @@
             "id": 11406
           },
           {
-            "name": "HUD of the Burning Scale Fire",
-            "rarity": "uncommon",
-            "img": "econ/huds/fireborn_hud/hud_fireborn_hud",
-            "id": 11406
-          },
-          {
-            "name": "HUD of the Burning Scale Ice",
-            "rarity": "uncommon",
-            "img": "econ/huds/fireborn_hud/hud_fireborn_hud",
-            "id": 11406
-          },
-          {
-            "name": "HUD of the Burning Scale Poison",
-            "rarity": "uncommon",
-            "img": "econ/huds/fireborn_hud/hud_fireborn_hud",
-            "id": 11406
-          },
-          {
             "name": "i-League Season 2 HUD",
             "rarity": "common",
             "img": "econ/leagues/subscriptions_i_league_season_2",
@@ -4000,13 +3237,7 @@
             "id": 10974
           },
           {
-            "name": "Jolly Roger HUD Davy Jones Style",
-            "rarity": "uncommon",
-            "img": "econ/huds/hud_jollyroger",
-            "id": 10437
-          },
-          {
-            "name": "Jolly Roger HUD Landlubber Style",
+            "name": "Jolly Roger",
             "rarity": "uncommon",
             "img": "econ/huds/hud_jollyroger",
             "id": 10437
@@ -4241,12 +3472,6 @@
           },
           {
             "name": "Tombstone",
-            "rarity": "common",
-            "img": "econ/huds/hud_undying_hud",
-            "id": 10472
-          },
-          {
-            "name": "Tombstone HUD",
             "rarity": "common",
             "img": "econ/huds/hud_undying_hud",
             "id": 10472

@@ -107,7 +107,7 @@ export function inferStyleIndex(itemName: string | undefined, options: StyleOpti
     const byName = options.find((option) => option.name.toLowerCase() === suffix)
     if (byName) return byName.index
   }
-  const styleMatch = itemName.match(/\s-\s*Style\s*(\d+)/i)
+  const styleMatch = itemName.match(/(?:\s*-\s*|\s+)Style\s*(\d+)$/i)
   if (styleMatch) {
     const wanted = Math.max(0, Number.parseInt(styleMatch[1], 10) - 1)
     if (options.some((option) => option.index === wanted)) return wanted
@@ -131,6 +131,12 @@ export function displayStyleOptions(styles: StyleOption[]): StyleOption[] {
 export function styleVariantBaseName(itemName?: string): string | null {
   if (!itemName) return null
   if (items[itemName]) return null
+  const styleMatch = /^(.*?)(?:\s*-\s*|\s+)Style\s*\d+$/i.exec(itemName)
+  if (styleMatch) {
+    const base = styleMatch[1].trim()
+    const entry = items[base] ?? items[normalizeItemName(base)]
+    if (entry && entry.styles.length > 0) return base
+  }
   const dashIndex = itemName.lastIndexOf(' - ')
   if (dashIndex <= 0) return null
   const base = itemName.slice(0, dashIndex).trim()

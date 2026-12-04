@@ -3,6 +3,9 @@ import { X } from 'lucide-react'
 import React, { useEffect, useRef } from 'react'
 import { twMerge } from 'tailwind-merge'
 
+// Track open modals in mount/open order so pressing Escape closes only the topmost dialog.
+const openModalStack: symbol[] = []
+
 export interface ModalProps {
   id?: string
   isOpen: boolean
@@ -10,6 +13,7 @@ export interface ModalProps {
   /** Set false while an async action (e.g. download/submit) should prevent closing. */
   canClose?: boolean
   overlayRef?: React.Ref<HTMLDivElement>
+  overlayClassName?: string
   title?: React.ReactNode
   subtitle?: React.ReactNode
   maxWidth?: string
@@ -24,6 +28,7 @@ export const Modal: React.FC<ModalProps> = ({
   onClose,
   canClose = true,
   overlayRef,
+  overlayClassName,
   title,
   subtitle,
   maxWidth = 'max-w-2xl',
@@ -32,15 +37,32 @@ export const Modal: React.FC<ModalProps> = ({
   children
 }) => {
   const mouseDownOnBackdrop = useRef(false)
+  const stackTokenRef = useRef<symbol | null>(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+
+  useEffect(() => {
+    if (!isOpen) return
+    const token = Symbol('modal')
+    stackTokenRef.current = token
+    openModalStack.push(token)
+    return () => {
+      const idx = openModalStack.lastIndexOf(token)
+      if (idx !== -1) openModalStack.splice(idx, 1)
+      if (stackTokenRef.current === token) stackTokenRef.current = null
+    }
+  }, [isOpen])
 
   useEffect(() => {
     if (!isOpen || !canClose) return
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key !== 'Escape') return
+      if (openModalStack[openModalStack.length - 1] !== stackTokenRef.current) return
+      onCloseRef.current()
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, canClose, onClose])
+  }, [isOpen, canClose])
 
   if (!isOpen) return null
 
@@ -50,7 +72,12 @@ export const Modal: React.FC<ModalProps> = ({
       ref={overlayRef}
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200"
+      className={twMerge(
+        clsx(
+          'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200',
+          overlayClassName
+        )
+      )}
       onMouseDown={(e) => {
         mouseDownOnBackdrop.current = e.target === e.currentTarget
       }}

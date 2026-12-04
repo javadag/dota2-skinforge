@@ -1,9 +1,11 @@
 import { Layers, Search } from 'lucide-react'
+import { useState } from 'react'
 import { formatCatalogName, type ArmorySlot, type CatalogEntry } from '../../../shared/armory/armoryCatalog'
 import { isPersonaSlotId } from '../../../shared/armory/armoryTypes'
 import { findSetForItem, getHeroSets, getSetEffectiveRarity, isSetEquipped, recommendedSlotFor } from '../../../shared/armory/heroSets'
 import { getStyleOptionsByName, inferStyleIndex, styleThumbFor, styleVariantBaseName } from '../../../shared/armory/itemStyles'
 import { getItemRarityKey, getRarityConfig, RARITY_CONFIG, type ItemDescriptor } from '../../../shared/armory/rarityConfig'
+import { CosmeticPreviewModal, type CosmeticPreviewEntry } from '../../modals/CosmeticPreviewModal'
 import { useAppStore } from '../../state/useAppStore'
 import { generateItemSvg } from '../../utils/cardSvgGenerator'
 import { getItemImage, resolveCatalogThumbnail } from '../../utils/itemImages'
@@ -39,6 +41,7 @@ export const CosmeticPicker = ({ hero, slot, slots, inline, onEquipped }: Cosmet
   const resetHeroSlot = useAppStore((s) => s.resetHeroSlot)
   const resetAllHeroSlots = useAppStore((s) => s.resetAllHeroSlots)
   const addLog = useAppStore((s) => s.addLog)
+  const [previewIndex, setPreviewIndex] = useState<number | null>(null)
 
   const isCompleteSet = slot.slot === 'complete_set'
   const isHero = !hero.group
@@ -77,6 +80,58 @@ export const CosmeticPicker = ({ hero, slot, slots, inline, onEquipped }: Cosmet
   const showDefault = activeFilter === 'all' && (!query || defaultName.toLowerCase().includes(query) || 'default'.includes(query))
   const defaultIcon = '../assets/categories/default.svg'
   const baseThumb = resolveCatalogThumbnail(hero)
+
+  const equipItemWithStyle = (itemName: string, explicitStyle?: number) => {
+    const impliedStyle =
+      explicitStyle !== undefined
+        ? explicitStyle
+        : equippedName && styleVariantBaseName(equippedName) === itemName
+          ? inferStyleIndex(equippedName, getStyleOptionsByName(itemName))
+          : 0
+    setHeroSlot(hero.tag, slot.slot, itemName)
+    if (explicitStyle !== undefined || impliedStyle) {
+      setSlotCustomization(hero.tag, slot.slot, { style: impliedStyle })
+    }
+    onEquipped?.()
+    addLog(`Equipped ${itemName} on ${formatCatalogName(hero.tag)} [${slot.title}].`, 'success')
+  }
+
+  const previewEntries: CosmeticPreviewEntry[] = isCompleteSet
+    ? filteredSets.map(({ set }) => ({
+        kind: 'set' as const,
+        hero,
+        slotTitle: slot.title,
+        set,
+        selected: isSetEquipped(set, currentSlots),
+        onEquip: () => {
+          equipSet(hero.tag, set)
+          onEquipped?.()
+        }
+      }))
+    : filteredItems.map((it) => {
+        const selected = equippedBaseName === it.name
+        const savedStyle = selected ? heroCustomizations[hero.tag]?.[slot.slot]?.style : undefined
+        const activeStyleIndex =
+          typeof savedStyle === 'number' ? savedStyle : selected ? inferStyleIndex(equippedName, getStyleOptionsByName(it.name)) : 0
+        const itemSet = isHero ? findSetForItem(hero.tag, it.name) : undefined
+        return {
+          kind: 'item' as const,
+          hero,
+          slotId: slot.slot,
+          slotTitle: slot.title,
+          item: it,
+          selected,
+          activeStyleIndex,
+          itemSet,
+          onEquip: (styleIndex?: number) => equipItemWithStyle(it.name, styleIndex),
+          onEquipSet: itemSet
+            ? (targetSet) => {
+                equipSet(hero.tag, targetSet)
+                onEquipped?.()
+              }
+            : undefined
+        }
+      })
 
   return (
     <div className={`flex min-h-0 min-w-0 flex-col gap-3 ${inline ? '' : 'p-3'}`}>
@@ -135,7 +190,7 @@ export const CosmeticPicker = ({ hero, slot, slots, inline, onEquipped }: Cosmet
           />
         )}
 
-        {filteredSets.map(({ set, item }) => {
+        {filteredSets.map(({ set, item }, index) => {
           const rarity = getRarityConfig(item)
           return (
             <CosmeticOption
@@ -155,6 +210,7 @@ export const CosmeticPicker = ({ hero, slot, slots, inline, onEquipped }: Cosmet
                 equipSet(hero.tag, set)
                 onEquipped?.()
               }}
+              onPreview={() => setPreviewIndex(index)}
             >
               <details className="mt-2 text-[11px] text-slate-400">
                 <summary className="cursor-pointer hover:text-white">Included items</summary>
@@ -168,7 +224,7 @@ export const CosmeticPicker = ({ hero, slot, slots, inline, onEquipped }: Cosmet
           )
         })}
 
-        {filteredItems.map((it) => {
+        {filteredItems.map((it, index) => {
           const rarity = getRarityConfig(it)
           const selected = equippedBaseName === it.name
           const styleImg = selected ? styleThumbFor(heroCustomizations, hero.tag, slot.slot, equippedName) : null
@@ -188,16 +244,8 @@ export const CosmeticPicker = ({ hero, slot, slots, inline, onEquipped }: Cosmet
               color={rarity.color}
               selected={selected}
               thumbnail={<CosmeticThumbnail src={itemImg} fallback={generateItemSvg(it, slot.slot)} accent={rarity.color} />}
-              onSelect={() => {
-                const impliedStyle =
-                  equippedName && styleVariantBaseName(equippedName) === it.name
-                    ? inferStyleIndex(equippedName, getStyleOptionsByName(it.name))
-                    : 0
-                setHeroSlot(hero.tag, slot.slot, it.name)
-                if (impliedStyle) setSlotCustomization(hero.tag, slot.slot, { style: impliedStyle })
-                onEquipped?.()
-                addLog(`Equipped ${it.name} on ${formatCatalogName(hero.tag)} [${slot.title}].`, 'success')
-              }}
+              onSelect={() => equipItemWithStyle(it.name)}
+              onPreview={() => setPreviewIndex(index)}
             >
               {missingRecommendedTitle && (
                 <p className="mt-2 text-[11px] text-amber-200">
@@ -227,6 +275,13 @@ export const CosmeticPicker = ({ hero, slot, slots, inline, onEquipped }: Cosmet
           <p className="col-span-full py-8 text-center text-xs text-slate-400">No cosmetics match your filters.</p>
         )}
       </div>
+
+      <CosmeticPreviewModal
+        entries={previewEntries}
+        currentIndex={previewIndex}
+        onNavigate={setPreviewIndex}
+        onClose={() => setPreviewIndex(null)}
+      />
     </div>
   )
 }

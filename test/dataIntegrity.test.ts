@@ -257,7 +257,7 @@ test('every styled armory row resolves through the UI style lookup', () => {
       }
     }
   }
-  assert.ok(checked > 1200, `only ${checked} styled rows checked`)
+  assert.ok(checked > 1000, `only ${checked} styled rows checked`)
   assert.ok(withImg > 2000, `only ${withImg} style options carry art â€” the alternate_icons extraction broke`)
 })
 

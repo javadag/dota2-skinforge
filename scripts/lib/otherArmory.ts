@@ -123,21 +123,74 @@ function collectExistingIds(other: OtherArmory): Set<number> {
   return ids
 }
 
+function chooseCanonicalMod(group: ArmoryMod[], schemaItem: SchemaItem | undefined): ArmoryMod {
+  if (schemaItem) {
+    const exact = group.find((mod) => mod.name.toLowerCase() === schemaItem.name.toLowerCase())
+    if (exact) return exact
+    if (schemaItem.image) return toMod(schemaItem)
+  }
+  const nonStyle = group.filter((mod) => !/\bstyle\s*\d+$/i.test(mod.name))
+  const pool = nonStyle.length > 0 ? nonStyle : group
+  return [...pool].sort((a, b) => a.name.length - b.name.length || a.name.localeCompare(b.name, 'en'))[0]
+}
+
+/** Collapse duplicate-ID rows inside one slot to a single canonical row so the style dropdown owns styles. */
+function dedupeSlotMods(slot: ArmorySlot, schema: SchemaIndex): number {
+  const byId = new Map<number, ArmoryMod[]>()
+  for (const mod of slot.mods) {
+    if (typeof mod.id !== 'number') continue
+    const group = byId.get(mod.id)
+    if (group) group.push(mod)
+    else byId.set(mod.id, [mod])
+  }
+
+  let removed = 0
+  const emitted = new Set<number>()
+  const nextMods: ArmoryMod[] = []
+  for (const mod of slot.mods) {
+    if (typeof mod.id !== 'number') {
+      nextMods.push(mod)
+      continue
+    }
+    if (emitted.has(mod.id)) continue
+    emitted.add(mod.id)
+    const group = byId.get(mod.id)!
+    if (group.length === 1) {
+      nextMods.push(mod)
+    } else {
+      removed += group.length - 1
+      nextMods.push(chooseCanonicalMod(group, schema.items.get(String(mod.id))))
+    }
+  }
+
+  if (removed > 0) {
+    nextMods.sort((a, b) => a.name.localeCompare(b.name, 'en'))
+    slot.mods = nextMods
+  }
+  return removed
+}
+
 /**
- * Return a copy of `previous` with any missing non-hero items from `schema` inserted into
- * their matching `(category, slot)`. Existing rows and category metadata are preserved.
+ * Return a copy of `previous` with duplicate-ID style rows collapsed and any missing
+ * non-hero items from `schema` inserted into their matching `(category, slot)`.
  */
-export function syncOtherArmory(previous: OtherArmory, schema: SchemaIndex): { next: OtherArmory; added: DiscoveredOtherItem[] } {
+export function syncOtherArmory(
+  previous: OtherArmory,
+  schema: SchemaIndex
+): { next: OtherArmory; added: DiscoveredOtherItem[]; deduped: number } {
   const next = structuredClone(previous)
-  const existingIds = collectExistingIds(next)
-  const added: DiscoveredOtherItem[] = []
+  let deduped = 0
 
   const slotIndex = new Map<string, ArmorySlot>()
   for (const [categoryKey, category] of Object.entries(next)) {
     for (const slot of category.slots ?? []) {
+      deduped += dedupeSlotMods(slot, schema)
       slotIndex.set(`${categoryKey}/${slot.slot}`, slot)
     }
   }
+
+  const existingIds = collectExistingIds(next)
+  const added: DiscoveredOtherItem[] = []
 
   for (const item of schema.items.values()) {
     const id = Number(item.id)
@@ -159,11 +212,11 @@ export function syncOtherArmory(previous: OtherArmory, schema: SchemaIndex): { n
     slotIndex.get(key)?.mods.sort((a, b) => a.name.localeCompare(b.name, 'en'))
   }
 
-  return { next, added }
+  return { next, added, deduped }
 }
 
 /**
- * Compare `data/other_armory.json` with `items_game.txt` and report missing or unknown items.
+ * Compare `data/other_armory.json` with `items_game.txt` and report duplicate, missing, or unknown items.
  */
 export function collectOtherArmoryFindings(other: OtherArmory, schema: SchemaIndex): Finding[] {
   const findings: Finding[] = []
@@ -174,6 +227,7 @@ export function collectOtherArmoryFindings(other: OtherArmory, schema: SchemaInd
     for (const slot of category.slots ?? []) {
       const slotKey = `${categoryKey}/${slot.slot}`
       slotIndex.set(slotKey, slot)
+      const byId = new Map<number, ArmoryMod[]>()
       for (const mod of slot.mods) {
         if (typeof mod.id !== 'number') {
           findings.push({
@@ -184,6 +238,9 @@ export function collectOtherArmoryFindings(other: OtherArmory, schema: SchemaInd
           continue
         }
         existingIds.add(mod.id)
+        const group = byId.get(mod.id)
+        if (group) group.push(mod)
+        else byId.set(mod.id, [mod])
         if (!schema.items.has(String(mod.id))) {
           findings.push({
             level: 'error',
@@ -191,6 +248,19 @@ export function collectOtherArmoryFindings(other: OtherArmory, schema: SchemaInd
             message: 'item id does not exist in items_game.txt'
           })
         }
+      }
+
+      for (const [id, group] of byId) {
+        if (group.length <= 1) continue
+        const canonical = chooseCanonicalMod(group, schema.items.get(String(id)))
+        findings.push({
+          level: 'error',
+          where: `other_armory:${slotKey} #${id}`,
+          message: `lists ${group.length} rows for #${id} (should collapse to "${canonical.name}")`,
+          repair: () => {
+            dedupeSlotMods(slot, schema)
+          }
+        })
       }
     }
   }
