@@ -13,7 +13,7 @@ import { tmpdir } from 'os'
 import path from 'path'
 import { promisify } from 'util'
 import { getPrismaticConfigById, hexToRgb, normalizeHexColor } from '../../../../shared/armory/prismaticGems'
-import { getAppRoot, getAssetCacheDir } from '../../app/appPaths'
+import { getAssetCacheDir, getWearableMergerPath } from '../../app/appPaths'
 import { readVpkEntry, type VpkIndex, type VpkPackEntry } from '../../dota/vpkService'
 
 const execFileAsync = promisify(execFile)
@@ -78,15 +78,7 @@ interface RecolorJob {
 
 const sha256Hex = (bytes: Buffer): string => createHash('sha256').update(bytes).digest('hex')
 
-function getWearableMerger(): string | undefined {
-  if (process.platform !== 'win32' || process.arch !== 'x64') return undefined
-  if (process.resourcesPath) {
-    const bundled = path.join(process.resourcesPath, 'tools', 'wearable-merger.exe')
-    if (fs.existsSync(bundled)) return bundled
-  }
-  const tool = path.join(getAppRoot(), '.cache', 'wearable-merger', 'wearable-merger.exe')
-  return fs.existsSync(tool) ? tool : undefined
-}
+const getWearableMerger = (): string | undefined => getWearableMergerPath()
 
 function readStagedBytes(entry: VpkPackEntry): Buffer | null {
   if (Buffer.isBuffer(entry.source)) return entry.source

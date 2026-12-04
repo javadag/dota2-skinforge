@@ -141,6 +141,21 @@ export function getBundledIconPackManifestPath(): string {
 }
 
 /**
+ * Locate the native `wearable-merger` helper (`wearable-merger.exe` on Windows x64,
+ * `wearable-merger` on Linux x64) from packaged resources or the local build cache.
+ */
+export function getWearableMergerPath(platform: NodeJS.Platform = process.platform, arch: string = process.arch): string | undefined {
+  if (arch !== 'x64' || (platform !== 'win32' && platform !== 'linux')) return undefined
+  const binaryName = platform === 'win32' ? 'wearable-merger.exe' : 'wearable-merger'
+  if (typeof process !== 'undefined' && process.resourcesPath) {
+    const bundled = path.join(process.resourcesPath, 'tools', binaryName)
+    if (fs.existsSync(bundled)) return bundled
+  }
+  const cached = path.join(getAppRoot(), '.cache', 'wearable-merger', binaryName)
+  return fs.existsSync(cached) ? cached : undefined
+}
+
+/**
  * Loads unset variables from `<repo>/.env` in unpackaged dev/CLI runs so local overrides
  * like `SKINFORGE_ASSET_SOURCE` work without hardcoding machine-specific paths in code.
  */

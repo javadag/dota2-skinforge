@@ -4,12 +4,23 @@
 
 import { execFile, execSync, spawn } from 'child_process'
 import fs from 'fs'
+import os from 'os'
 import path from 'path'
 import { promisify } from 'util'
 import { readStoredSettings } from '../app/settingsService'
 
 const execFileAsync = promisify(execFile)
 const DEFAULT_STEAM_PATH = 'C:\\Program Files (x86)\\Steam'
+
+export function getLinuxSteamPaths(homeDir: string = os.homedir()): string[] {
+  return [
+    path.join(homeDir, '.local', 'share', 'Steam'),
+    path.join(homeDir, '.steam', 'steam'),
+    path.join(homeDir, '.steam', 'debian-installation'),
+    path.join(homeDir, '.var', 'app', 'com.valvesoftware.Steam', '.local', 'share', 'Steam'),
+    path.join(homeDir, 'snap', 'steam', 'common', '.local', 'share', 'Steam')
+  ]
+}
 
 function parseSteamRegistryOutput(output: string): string | null {
   const match = output.match(/SteamPath\s+REG_SZ\s+(.+)/i)
@@ -59,41 +70,59 @@ export function isValidDotaGameDir(dirPath?: string | null): boolean {
   return fs.existsSync(dotaDir) && fs.existsSync(gameinfo)
 }
 
-function detectDotaPathWithSteam(steamPath: string): string | null {
-  const vdfPath = path.join(steamPath, 'steamapps', 'libraryfolders.vdf')
+export function detectDotaPathWithSteamRoots(steamRoots: string[], platform: NodeJS.Platform = process.platform): string | null {
   const candidates: string[] = []
+  const seen = new Set<string>()
+  const addCandidate = (candidate: string) => {
+    const resolved = path.resolve(candidate)
+    if (seen.has(resolved)) return
+    seen.add(resolved)
+    candidates.push(resolved)
+  }
 
-  if (fs.existsSync(vdfPath)) {
-    try {
-      const content = fs.readFileSync(vdfPath, 'utf-8')
-      for (const lib of parseLibraryFolders(content)) {
-        candidates.push(path.join(lib, 'steamapps', 'common', 'dota 2 beta', 'game'))
+  for (const steamPath of steamRoots) {
+    const vdfPath = path.join(steamPath, 'steamapps', 'libraryfolders.vdf')
+    if (fs.existsSync(vdfPath)) {
+      try {
+        const content = fs.readFileSync(vdfPath, 'utf-8')
+        for (const lib of parseLibraryFolders(content)) {
+          addCandidate(path.join(lib, 'steamapps', 'common', 'dota 2 beta', 'game'))
+        }
+      } catch {
+        // Ignore VDF read error
       }
-    } catch {
-      // Ignore VDF read error
+    }
+    addCandidate(path.join(steamPath, 'steamapps', 'common', 'dota 2 beta', 'game'))
+  }
+
+  if (platform === 'win32') {
+    for (const drive of ['C', 'D', 'E', 'F', 'G']) {
+      addCandidate(`${drive}:\\SteamLibrary\\steamapps\\common\\dota 2 beta\\game`)
+      addCandidate(`${drive}:\\Program Files (x86)\\Steam\\steamapps\\common\\dota 2 beta\\game`)
+      addCandidate(`${drive}:\\Steam\\steamapps\\common\\dota 2 beta\\game`)
     }
   }
 
-  for (const drive of ['C', 'D', 'E', 'F', 'G']) {
-    candidates.push(`${drive}:\\SteamLibrary\\steamapps\\common\\dota 2 beta\\game`)
-    candidates.push(`${drive}:\\Program Files (x86)\\Steam\\steamapps\\common\\dota 2 beta\\game`)
-    candidates.push(`${drive}:\\Steam\\steamapps\\common\\dota 2 beta\\game`)
-  }
-
   for (const cand of candidates) {
-    if (isValidDotaGameDir(cand)) return path.resolve(cand)
+    if (isValidDotaGameDir(cand)) return cand
   }
   return null
 }
 
 export function detectDotaPath(): string | null {
+  if (process.platform === 'linux') {
+    return detectDotaPathWithSteamRoots(getLinuxSteamPaths(), 'linux')
+  }
   const steamPath = getSteamPathFromRegistry() || DEFAULT_STEAM_PATH
-  return detectDotaPathWithSteam(steamPath)
+  return detectDotaPathWithSteamRoots([steamPath], process.platform)
 }
 
 export async function detectDotaPathAsync(): Promise<string | null> {
+  if (process.platform === 'linux') {
+    return detectDotaPathWithSteamRoots(getLinuxSteamPaths(), 'linux')
+  }
   const steamPath = (await getSteamPathFromRegistryAsync()) || DEFAULT_STEAM_PATH
-  return detectDotaPathWithSteam(steamPath)
+  return detectDotaPathWithSteamRoots([steamPath], process.platform)
 }
 
 /**
@@ -111,7 +140,26 @@ export async function resolveDotaPathAsync(customPath?: string | null): Promise<
   return detectDotaPathAsync()
 }
 
+export function hasDotaProcessInPsOutput(psOutput: string): boolean {
+  for (const line of psOutput.split(/\r?\n/)) {
+    const name = line.trim().toLowerCase()
+    if (name === 'dota2' || name === 'dota2.exe') return true
+  }
+  return false
+}
+
 export function isDotaRunning(): boolean {
+  if (process.platform !== 'win32') {
+    try {
+      const output = execSync('ps -eo comm=', {
+        encoding: 'utf-8',
+        timeout: 3000
+      })
+      return hasDotaProcessInPsOutput(output)
+    } catch {
+      return false
+    }
+  }
   try {
     const output = execSync('tasklist /FI "IMAGENAME eq dota2.exe" /NH', {
       encoding: 'utf-8',
@@ -125,6 +173,17 @@ export function isDotaRunning(): boolean {
 }
 
 export async function isDotaRunningAsync(): Promise<boolean> {
+  if (process.platform !== 'win32') {
+    try {
+      const { stdout } = await execFileAsync('ps', ['-eo', 'comm='], {
+        encoding: 'utf-8',
+        timeout: 3000
+      })
+      return hasDotaProcessInPsOutput(stdout)
+    } catch {
+      return false
+    }
+  }
   try {
     const { stdout } = await execFileAsync('tasklist', ['/FI', 'IMAGENAME eq dota2.exe', '/NH'], {
       encoding: 'utf-8',
@@ -138,6 +197,14 @@ export async function isDotaRunningAsync(): Promise<boolean> {
 }
 
 export async function findSteamExe(): Promise<string | null> {
+  if (process.platform !== 'win32') {
+    const linuxCandidates = ['/usr/bin/steam', '/usr/games/steam', '/usr/local/bin/steam']
+    for (const candidate of linuxCandidates) {
+      if (fs.existsSync(candidate)) return candidate
+    }
+    return null
+  }
+
   const regPath = await getSteamPathFromRegistryAsync()
   const candidates = [
     regPath ? path.join(regPath, 'steam.exe') : null,

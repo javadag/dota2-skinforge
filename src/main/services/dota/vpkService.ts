@@ -231,7 +231,7 @@ export function packVpk(src: string | VpkPackEntry[], outDirVpkPath: string): Vp
       const full = path.join(item.parentPath, item.name)
       const rel = path.relative(src, full).replace(/\\/g, '/')
       const ext = path.extname(item.name).replace(/^\./, '').toLowerCase() || ' '
-      const base = path.basename(item.name, path.extname(item.name))
+      const base = path.basename(item.name, path.extname(item.name)).toLowerCase()
       const dirName = path.dirname(rel).replace(/\\/g, '/').toLowerCase()
       const dir = dirName === '.' ? ' ' : dirName
       fileEntries.push({
@@ -246,7 +246,7 @@ export function packVpk(src: string | VpkPackEntry[], outDirVpkPath: string): Vp
     for (const entry of src) {
       const cleanPath = entry.vpkPath.replace(/\\/g, '/').replace(/^\//, '')
       const ext = path.extname(cleanPath).replace(/^\./, '').toLowerCase() || ' '
-      const base = path.basename(cleanPath, path.extname(cleanPath))
+      const base = path.basename(cleanPath, path.extname(cleanPath)).toLowerCase()
       const dirName = path.dirname(cleanPath).replace(/\\/g, '/').toLowerCase()
       const dir = dirName === '.' ? ' ' : dirName
       const size = Buffer.isBuffer(entry.source) ? entry.source.length : fs.statSync(entry.source).size

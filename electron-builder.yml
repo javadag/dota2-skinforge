@@ -20,6 +20,7 @@ extraResources:
     to: assets
     filter:
       - icon.ico
+      - icon.png
       - icon-pack.tar.br
       - icon-pack.json
       - ability-icons.tar.br
@@ -28,6 +29,7 @@ extraResources:
     to: tools
     filter:
       - wearable-merger.exe
+      - wearable-merger
 
 win:
   icon: assets/icon.ico
@@ -48,3 +50,12 @@ nsis:
   createStartMenuShortcut: true
   shortcutName: Dota 2 SkinForge
   artifactName: Dota2SkinForge-Setup-v${version}.${ext}
+
+linux:
+  icon: assets/icon.png
+  category: Utility
+  target:
+    - target: AppImage
+      arch:
+        - x64
+  artifactName: Dota2SkinForge-Linux-x64.AppImage

@@ -5,6 +5,7 @@
 import { app, BrowserWindow, shell } from 'electron'
 import fs from 'fs'
 import path from 'path'
+import { pathToFileURL } from 'url'
 import { APP_CONFIG } from '../shared/constants/appConfig'
 import { registerIpcHandlers } from './ipc'
 import { getAssetsPath, loadLocalEnvFile } from './services/app/appPaths'
@@ -37,8 +38,12 @@ function getPreloadPath() {
 }
 
 function getAppIconPath(): string {
-  const icoPath = getAssetsPath('icon.ico')
-  return fs.existsSync(icoPath) ? icoPath : getAssetsPath('icon.png')
+  if (process.platform === 'win32') {
+    const icoPath = getAssetsPath('icon.ico')
+    if (fs.existsSync(icoPath)) return icoPath
+  }
+  const pngPath = getAssetsPath('icon.png')
+  return fs.existsSync(pngPath) ? pngPath : getAssetsPath('icon.ico')
 }
 
 function createWindow() {
@@ -72,13 +77,13 @@ function createWindow() {
     return { action: 'deny' }
   })
 
-  const rendererDirUrl = `file:///${path.resolve(__dirname, '../renderer').replace(/\\/g, '/').toLowerCase()}/`
+  const rendererDirUrl = `${pathToFileURL(path.resolve(__dirname, '../renderer')).href.replace(/\/?$/, '/').toLowerCase()}`
   mainWindow.webContents.on('will-navigate', (event, targetUrl) => {
     const devUrl = process.env.ELECTRON_RENDERER_URL
     try {
       const parsed = new URL(targetUrl)
       if (devUrl && parsed.origin === new URL(devUrl).origin) return
-      if (!devUrl && parsed.protocol === 'file:' && targetUrl.replace(/\\/g, '/').toLowerCase().startsWith(rendererDirUrl)) return
+      if (!devUrl && parsed.protocol === 'file:' && targetUrl.toLowerCase().startsWith(rendererDirUrl)) return
     } catch {
       // Block malformed navigation URLs
     }

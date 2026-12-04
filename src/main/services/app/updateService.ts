@@ -491,8 +491,8 @@ export interface PortableReplaceScriptOptions {
  * without running `-EncodedCommand` when spawned with `DETACHED_PROCESS` (`detached: true`).
  */
 export function buildPortableReplaceScript(sourcePath: string, targetPath: string, options?: PortableReplaceScriptOptions): string {
-  const resolvedSrc = path.resolve(sourcePath)
-  const resolvedDst = path.resolve(targetPath)
+  const resolvedSrc = path.win32.resolve(sourcePath)
+  const resolvedDst = path.win32.resolve(targetPath)
   const launchAfterReplace = options?.launchAfterReplace ?? true
   const maxAttempts = Math.max(1, Math.floor(options?.maxAttempts ?? 60))
 
@@ -501,8 +501,8 @@ export function buildPortableReplaceScript(sourcePath: string, targetPath: strin
     'chcp 65001 >nul',
     `set "SRC=${escapeBatchValue(resolvedSrc)}"`,
     `set "DST=${escapeBatchValue(resolvedDst)}"`,
-    `set "SRC_DIR=${escapeBatchValue(path.dirname(resolvedSrc))}"`,
-    `set "DST_DIR=${escapeBatchValue(path.dirname(resolvedDst))}"`,
+    `set "SRC_DIR=${escapeBatchValue(path.win32.dirname(resolvedSrc))}"`,
+    `set "DST_DIR=${escapeBatchValue(path.win32.dirname(resolvedDst))}"`,
     'set "MOVED=0"',
     `for /L %%I in (1,1,${maxAttempts}) do (`,
     '  move /Y "%SRC%" "%DST%" >nul 2>&1',

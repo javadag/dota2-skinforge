@@ -48,5 +48,5 @@ const api: SkinforgeBridge = {
   }
 }
 
-contextBridge.exposeInMainWorld('appInfo', APP_CONFIG)
+contextBridge.exposeInMainWorld('appInfo', { ...APP_CONFIG, platform: process.platform })
 contextBridge.exposeInMainWorld('skinforge', api)

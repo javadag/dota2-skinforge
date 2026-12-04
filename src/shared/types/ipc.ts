@@ -255,6 +255,6 @@ export interface SkinforgeBridge {
 declare global {
   interface Window {
     skinforge: SkinforgeBridge
-    appInfo: AppConfig
+    appInfo: AppConfig & { platform?: string }
   }
 }

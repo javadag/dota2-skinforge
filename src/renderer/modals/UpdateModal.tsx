@@ -19,6 +19,7 @@ export const UpdateModal: React.FC = () => {
 
   if (!isUpdateModalOpen || !updateInfo) return null
 
+  const isLinux = typeof window !== 'undefined' && window.appInfo?.platform === 'linux'
   const portableAsset = updateInfo.portableAsset
   const installerAsset = updateInfo.installerAsset
   const effectiveFormat: 'portable' | 'installer' =
@@ -79,7 +80,7 @@ export const UpdateModal: React.FC = () => {
         </div>
 
         {/* Package Type Selector */}
-        {updateStatus !== 'downloading' && updateStatus !== 'downloaded' && (
+        {!isLinux && updateStatus !== 'downloading' && updateStatus !== 'downloaded' && (
           <div className="flex flex-col gap-2">
             <div className="text-xs font-semibold text-slate-300">Choose Download Format</div>
             <div className="grid grid-cols-2 gap-2.5">
@@ -175,6 +176,13 @@ export const UpdateModal: React.FC = () => {
           </div>
         )}
 
+        {isLinux && (
+          <div className="p-3.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-xs text-slate-300 leading-relaxed">
+            In-app self-updates are not enabled on Linux yet. Download the latest <code className="text-purple-300">.AppImage</code> from
+            GitHub Releases and replace your current file.
+          </div>
+        )}
+
         {/* Footer Actions */}
         <div className="flex items-center justify-end gap-3 pt-2">
           {updateStatus !== 'downloading' && (
@@ -183,14 +191,21 @@ export const UpdateModal: React.FC = () => {
             </Button>
           )}
 
-          {updateStatus !== 'downloading' && updateStatus !== 'downloaded' && (
+          {isLinux && (
+            <Button id="btnOpenLinuxRelease" variant="primary" onClick={handleOpenGitHub} disabled={!updateInfo.htmlUrl}>
+              <ExternalLink className="size-4 mr-1.5" />
+              Download on GitHub Releases
+            </Button>
+          )}
+
+          {!isLinux && updateStatus !== 'downloading' && updateStatus !== 'downloaded' && (
             <Button id="btnStartUpdateDownload" variant="primary" onClick={handleStartDownload} disabled={!chosenAsset}>
               <ArrowDownToLine className="size-4 mr-1.5" />
               Download & Update
             </Button>
           )}
 
-          {updateStatus === 'downloaded' && (
+          {!isLinux && updateStatus === 'downloaded' && (
             <Button id="btnInstallUpdateNow" variant="primary" onClick={installUpdate}>
               <RefreshCw className="size-4 mr-1.5" />
               Install & Restart Now

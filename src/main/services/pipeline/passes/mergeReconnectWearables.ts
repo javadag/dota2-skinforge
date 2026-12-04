@@ -27,7 +27,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { promisify } from 'node:util'
 import { findReconnectRule, type ReconnectRule } from '../../../../shared/utils/reconnectRules'
-import { getAppRoot } from '../../app/appPaths'
+import { getWearableMergerPath } from '../../app/appPaths'
 import type { CosmeticAssetsManifest } from '../../assets/cosmeticAssets'
 import { readEntry, type VpkIndex, type VpkPackEntry } from '../../dota/vpkService'
 import type { AppliedPatch } from '../../modifier/compile'
@@ -45,16 +45,8 @@ type HostCandidate = { kind: 'slot'; hostSlot: string } | { kind: 'body'; hostMo
 
 const sha256Hex = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex')
 
-/** Locate the native Windows `wearable-merger.exe` helper (packaged or local build cache). */
-function getWearableMerger(): string | undefined {
-  if (process.platform !== 'win32' || process.arch !== 'x64') return undefined
-  if (process.resourcesPath) {
-    const bundled = path.join(process.resourcesPath, 'tools', 'wearable-merger.exe')
-    if (fs.existsSync(bundled)) return bundled
-  }
-  const tool = path.join(getAppRoot(), '.cache', 'wearable-merger', 'wearable-merger.exe')
-  return fs.existsSync(tool) ? tool : undefined
-}
+/** Locate the native `wearable-merger` helper (packaged or local build cache). */
+const getWearableMerger = (): string | undefined => getWearableMergerPath()
 
 async function mergeWearableOnApply(
   tool: string,
