@@ -6,8 +6,8 @@
  * per sub-key, so nothing depends on braces, indentation or key order.
  */
 
-import { cloneNode, getNode, getString, isNode, setEntry, type VdfEntry, type VdfNode } from './vdf'
 import { localize, type SchemaIndex } from './schema'
+import { cloneNode, getNode, getString, isNode, setEntry, type VdfEntry, type VdfNode } from './vdf'
 
 export interface StyleOption {
   index: number
@@ -146,6 +146,41 @@ export function flattenVisuals(schema: SchemaIndex, visuals: VdfNode, targetStyl
   return out
 }
 
+/**
+ * Resolve modifiers attached to an item via `static_attributes` sockets
+ * (e.g. `socket { ... } asset_modifier: 160` on TI5 Immortals like Atomic Ray Thrusters).
+ *
+ * When a cosmetic is compiled onto a hero's default item block, `static_attributes` sockets
+ * are never instantiated because default items have no equipped inventory instance — so
+ * these modifiers must be folded into `visuals` with `style` / `apply_when_equipped_*`
+ * gates stripped.
+ */
+export function staticSocketModifiers(schema: SchemaIndex, cosmetic: VdfNode): { modifiers: VdfNode[]; particleFolder?: string } {
+  const staticAttrs = getNode(cosmetic, 'static_attributes')
+  if (!staticAttrs || staticAttrs.opaque) return { modifiers: [] }
+  const modifiers: VdfNode[] = []
+  let particleFolder: string | undefined
+  for (const attr of staticAttrs.entries) {
+    if (!isNode(attr.value)) continue
+    const rawValue = getString(attr.value, 'value')
+    if (!rawValue) continue
+    for (const match of rawValue.matchAll(/asset_modifier:\s*(\d+)/gi)) {
+      const bundle = schema.assetModifierBundles.get(match[1])
+      if (!bundle) continue
+      if (!particleFolder && bundle.file) particleFolder = bundle.file
+      for (const mod of bundle.modifiers) {
+        const cloned = cloneNode(mod)
+        cloned.entries = cloned.entries.filter((child) => {
+          const key = child.key.toLowerCase()
+          return key !== 'style' && !key.startsWith('apply_when_equipped')
+        })
+        modifiers.push(cloned)
+      }
+    }
+  }
+  return { modifiers, particleFolder }
+}
+
 export function modelForStyle(cosmetic: VdfNode, style: number): string | undefined {
   const styles = getNode(getNode(cosmetic, 'visuals'), 'styles')
   return getString(getNode(styles, String(style)), 'model_player') || getString(cosmetic, 'model_player')
@@ -167,13 +202,17 @@ export function applyVisuals(schema: SchemaIndex, target: VdfNode, cosmetic: Vdf
   const model = modelForStyle(cosmetic, targetStyle)
   if (model !== undefined) setEntry(target, 'model_player', model)
 
-  const particles = getString(cosmetic, 'particle_folder')
+  const staticSocket = staticSocketModifiers(schema, cosmetic)
+  const particles = getString(cosmetic, 'particle_folder') ?? staticSocket.particleFolder
   if (particles !== undefined) setEntry(target, 'particle_folder', particles)
 
   const visuals = getNode(cosmetic, 'visuals')
   if (visuals) {
     if (visuals.opaque) throw new Error('applyVisuals requires a materialized visuals block')
     setEntry(target, 'visuals', flattenVisuals(schema, visuals, targetStyle))
+  }
+  if (staticSocket.modifiers.length) {
+    mergeAssetModifiers(target, staticSocket.modifiers)
   }
 
   const portraits = getNode(cosmetic, 'portraits')

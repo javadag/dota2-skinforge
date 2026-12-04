@@ -45,7 +45,8 @@ export {
   resolveSlot,
   type SchemaIndex,
   type SchemaItem,
-  type SlotSource
+  type SlotSource,
+  type StaticAssetModifierBundle
 } from './schema'
 export { parseVdf, serializeValue, detectEol, type VdfDocument, type VdfNode } from './vdf'
-export { NULL_MODEL, flattenVisuals, styleOptions, type StyleOption } from './visuals'
+export { NULL_MODEL, flattenVisuals, staticSocketModifiers, styleOptions, type StyleOption } from './visuals'

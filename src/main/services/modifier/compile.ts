@@ -27,7 +27,16 @@ import {
 } from './vdf'
 import { buildSchema, defaultFor, defaultSlots, isOpaqueBlock, isPersonaSlot, type SchemaIndex, type SchemaItem } from './schema'
 import { buildPlan, type CustomizationsMap, type PatchReason as PlanPatchReason, type SkippedSelection } from './plan'
-import { applyHide, applyVisuals, assetModifiers, flattenVisuals, mergeAssetModifiers, modelForStyle, NULL_MODEL } from './visuals'
+import {
+  applyHide,
+  applyVisuals,
+  assetModifiers,
+  flattenVisuals,
+  mergeAssetModifiers,
+  modelForStyle,
+  NULL_MODEL,
+  staticSocketModifiers
+} from './visuals'
 import { baseModelForEntityAsset } from './heroBaseModels'
 
 export type PatchReason = PlanPatchReason | 'hero-model-anchor' | 'model-swap'
@@ -343,7 +352,8 @@ export function compileItemsGame(
               sourceModel: cosmeticModel
             })
           }
-          const particles = getString(cosmeticNode, 'particle_folder')
+          const staticSocket = staticSocketModifiers(schema, cosmeticNode)
+          const particles = getString(cosmeticNode, 'particle_folder') ?? staticSocket.particleFolder
           if (particles !== undefined) {
             setEntry(clone, 'particle_folder', particles)
             touched = true
@@ -359,6 +369,10 @@ export function compileItemsGame(
               setEntry(clone, 'visuals', flattened)
               touched = true
             }
+          }
+          if (staticSocket.modifiers.length) {
+            mergeAssetModifiers(clone, staticSocket.modifiers)
+            touched = true
           }
           if (heroHasOverlay && !['weapon', 'offhand_weapon'].includes(patch.slot)) {
             ensureSkipModelCombine(clone)

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { getHeroAbilitySlots, readAbilityIconModifiers, resolveSchemaStyle } from '../src/main/services/assets/abilityIconResolver'
-import { buildSchema } from '../src/main/services/modifier'
+import { buildSchema, staticSocketModifiers } from '../src/main/services/modifier'
 import { getNode, isNode, materializeDeep, parseVdf } from '../src/main/services/modifier/vdf'
 import { applyAbilityIconOverrides } from '../src/main/services/pipeline/passes/applyUserAbilityIcons'
 import type { VpkEntry, VpkIndex } from '../src/main/services/dota/vpkService'
@@ -104,4 +104,42 @@ test('synthetic UI styles map back to their underlying Valve schema style for ab
   assert.equal(resolveSchemaStyle(schema, qopArcanaVisuals, 'Eminence of Ristul', 1), 1)
   assert.equal(resolveSchemaStyle(schema, qopArcanaVisuals, 'Eminence of Ristul', 2), 0)
   assert.equal(resolveSchemaStyle(schema, qopArcanaVisuals, 'Eminence of Ristul', 3), 1)
+})
+
+test('readAbilityIconModifiers includes ability_icon entries from static_attributes sockets', () => {
+  const source = `"items_game" {
+    "items" {
+      "9261" {
+        "name" "Atomic Ray Thrusters"
+        "prefab" "wearable"
+        "static_attributes" {
+          "static socket 1" {
+            "attribute_class" "socket"
+            "value" "socket { required_hero: 'npc_dota_hero_gyrocopter' gem_def_index: 3005 } asset_modifier: 160"
+          }
+        }
+        "visuals" { "skip_model_combine" "1" }
+      }
+    }
+    "asset_modifiers" {
+      "160" {
+        "name" "atomic_ray_thrusters"
+        "asset_modifier0" {
+          "type" "ability_icon"
+          "asset" "gyrocopter_rocket_barrage"
+          "modifier" "gyrocopter/atomic_ray_thrusters/atomicraythrusters_rocket_barrage"
+          "apply_when_equipped_in_ability_effects_slot" "1"
+        }
+      }
+    }
+  }`
+  const schema = buildSchema(source)
+  const node = schema.items.get('9261')!.entry.value
+  assert(isNode(node))
+  materializeDeep(source, node)
+  const mods = readAbilityIconModifiers(getNode(node, 'visuals'), staticSocketModifiers(schema, node).modifiers)
+  assert.deepEqual(
+    mods.map(({ ability: a, icon: i }) => ({ ability: a, icon: i })),
+    [{ ability: 'gyrocopter_rocket_barrage', icon: 'gyrocopter/atomic_ray_thrusters/atomicraythrusters_rocket_barrage' }]
+  )
 })

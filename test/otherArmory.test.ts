@@ -29,7 +29,8 @@ function makeSchema(items: SchemaItem[]): SchemaIndex {
     byName: new Map(items.map((item) => [item.name.toLowerCase(), item])),
     defaults: new Map(),
     localization: new Map(),
-    personaSelectors: new Map()
+    personaSelectors: new Map(),
+    assetModifierBundles: new Map()
   }
 }
 

@@ -4,7 +4,7 @@ import type { HeroAbilityIcons } from '../../../shared/types/abilityIcons'
 import { getOrLoadVpkIndex, readEntry, type VpkIndex } from '../dota/vpkService'
 import { buildPlan, buildSchema, ownerFor, personaItemFor, type SchemaIndex, type SchemaItem } from '../modifier'
 import { getNode, getString, isNode, materializeDeep, parseVdf, type VdfNode } from '../modifier/vdf'
-import { assetModifiers, styleOptions } from '../modifier/visuals'
+import { assetModifiers, staticSocketModifiers, styleOptions } from '../modifier/visuals'
 import { resolveModId } from './armoryService'
 import { loadManifest } from './cosmeticAssets'
 import { getAbilityIconManifest } from './iconPackService'
@@ -13,8 +13,9 @@ export function hasAbilityIconTexture(index: VpkIndex, icon: string): boolean {
   return ['png', 'svg'].some((ext) => index.entries.has(`panorama/images/spellicons/${icon}_${ext}.vtex_c`))
 }
 
-export function readAbilityIconModifiers(visuals: VdfNode | undefined) {
-  return assetModifiers(visuals).flatMap(({ value }) => {
+export function readAbilityIconModifiers(visuals: VdfNode | undefined, extraModifiers: readonly VdfNode[] = []) {
+  const nodes = [...assetModifiers(visuals).map(({ value }) => value), ...extraModifiers]
+  return nodes.flatMap((value) => {
     if (!isNode(value) || getString(value, 'type') !== 'ability_icon') return []
     const ability = getString(value, 'asset')?.toLowerCase()
     const icon = getString(value, 'modifier')?.toLowerCase()
@@ -118,7 +119,9 @@ export function getHeroAbilityIcons(
     const node = item.entry.value
     if (!isNode(node)) return []
     materializeDeep(text, node)
-    return readAbilityIconModifiers(getNode(node, 'visuals')).filter(({ icon }) => hasIcon.has(icon))
+    return readAbilityIconModifiers(getNode(node, 'visuals'), staticSocketModifiers(schema, node).modifiers).filter(({ icon }) =>
+      hasIcon.has(icon)
+    )
   }
 
   const plan = buildPlan(
@@ -138,7 +141,8 @@ export function getHeroAbilityIcons(
     const visuals = getNode(node, 'visuals')
     const source = displayNames.get(cosmetic.id) ?? cosmetic.name
     const schemaStyle = resolveSchemaStyle(schema, visuals, source, style)
-    for (const change of readAbilityIconModifiers(visuals).filter(({ icon }) => hasIcon.has(icon))) {
+    const staticModifiers = staticSocketModifiers(schema, node).modifiers
+    for (const change of readAbilityIconModifiers(visuals, staticModifiers).filter(({ icon }) => hasIcon.has(icon))) {
       if (change.style !== undefined && Number(change.style) !== schemaStyle) continue
       const priority = preferredWearables.has(change.ability) && !manifest.items[cosmetic.id] ? Infinity : change.priority
       const current = equipped.get(change.ability)

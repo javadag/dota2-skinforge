@@ -42,6 +42,14 @@ export interface SchemaItem {
   entry: VdfEntry
 }
 
+/** A top-level `asset_modifiers/<id>` bundle referenced by an item's `static_attributes` sockets. */
+export interface StaticAssetModifierBundle {
+  /** Optional `file` particle folder declared on the bundle. */
+  file?: string
+  /** Modifier blocks inside the bundle (`asset_modifier*` or numeric `"0"`, `"1"`, ...). */
+  modifiers: VdfNode[]
+}
+
 export interface SchemaIndex {
   items: Map<string, SchemaItem>
   byName: Map<string, SchemaItem>
@@ -55,6 +63,8 @@ export interface SchemaIndex {
    * that swaps the hero's body. Every persona hero has exactly one.
    */
   personaSelectors: Map<string, SchemaItem[]>
+  /** Top-level `asset_modifiers/<id>` bundles referenced by `static_attributes` sockets. */
+  assetModifierBundles: Map<string, StaticAssetModifierBundle>
 }
 
 /**
@@ -311,7 +321,29 @@ export function buildSchema(text: string, options: BuildSchemaOptions = {}): Sch
     }
   }
 
-  return { items, byName, defaults, localization, personaSelectors }
+  // Index top-level `asset_modifiers` bundles (used by older Immortals and sets that attach
+  // ability icons, particles, or activities through `static_attributes` sockets instead of
+  // inline `visuals`, e.g. Gyrocopter's Atomic Ray Thrusters).
+  const assetModifierBundles = new Map<string, StaticAssetModifierBundle>()
+  const assetModifiersNode = getNode(doc.root, 'asset_modifiers')
+  if (assetModifiersNode && !assetModifiersNode.opaque) {
+    for (const entry of assetModifiersNode.entries) {
+      if (!isNode(entry.value)) continue
+      materializeDeep(text, entry.value)
+      const file = getString(entry.value, 'file')
+      const modifiers: VdfNode[] = []
+      for (const child of entry.value.entries) {
+        if (isNode(child.value) && getString(child.value, 'type')) {
+          modifiers.push(child.value)
+        }
+      }
+      if (modifiers.length || file) {
+        assetModifierBundles.set(entry.key, { file, modifiers })
+      }
+    }
+  }
+
+  return { items, byName, defaults, localization, personaSelectors, assetModifierBundles }
 }
 
 function buildLocalization(text: string): Map<string, string> {

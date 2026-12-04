@@ -15,7 +15,7 @@ import { readEntry, type VpkIndex } from '../dota/vpkService'
 import { baseModelForHero } from '../modifier/heroBaseModels'
 import { buildSchema, defaultFor, type SchemaIndex, type SchemaItem } from '../modifier/schema'
 import { getNode, getString, isNode, materializeDeep } from '../modifier/vdf'
-import { assetModifiers } from '../modifier/visuals'
+import { assetModifiers, staticSocketModifiers } from '../modifier/visuals'
 
 export interface AssetFile {
   /** Path inside the pack. */
@@ -172,37 +172,39 @@ export function receiptFor(schemaText: string, itemId: string, options: ReceiptO
     }
   }
 
-  if (visuals && !visuals.opaque) {
-    for (const entry of assetModifiers(visuals)) {
-      if (!isNode(entry.value)) continue
-      const modifier = getString(entry.value, 'modifier')
-      if (!modifier || !/\.(vpcf|vsnd|vsndevts|vsnap|vmdl)$/.test(modifier)) continue
-      const asset = getString(entry.value, 'asset')
-      const type = getString(entry.value, 'type') ?? ''
+  const modifierNodes = [
+    ...(visuals && !visuals.opaque ? assetModifiers(visuals).map((entry) => entry.value) : []),
+    ...staticSocketModifiers(schema, node).modifiers
+  ]
+  for (const modValue of modifierNodes) {
+    if (!isNode(modValue)) continue
+    const modifier = getString(modValue, 'modifier')
+    if (!modifier || !/\.(vpcf|vsnd|vsndevts|vsnap|vmdl)$/.test(modifier)) continue
+    const asset = getString(modValue, 'asset')
+    const type = getString(modValue, 'type') ?? ''
 
-      // A body swap: the modifier is the arcana body, delivered at the hero's own model path.
-      if (type === 'entity_model' && asset?.startsWith('npc_dota_hero_')) {
-        const dest = baseModelForHero(asset.slice('npc_dota_hero_'.length))
-        if (modifier !== dest) bodySwap = true
-        if (!files.has(dest)) {
-          files.set(dest, { dest, source: existsInValve(modifier) ? modifier : null, kind: 'model', via: modifier })
-          follow(modifier, 2)
-        }
-        continue
-      }
-
-      // `asset` is a file path only for `particle`/`model` style entries. For the rest it is
-      // an entity name, so the file keeps its own path.
-      const assetIsPath = asset !== undefined && /^(materials|models|particles|sounds|soundevents)\//.test(asset)
-      if (!assetIsPath) {
-        spawns.push({ modifier, present: existsInValve(modifier) })
-        follow(modifier, 2)
-        continue
-      }
-      if (!files.has(asset)) {
-        files.set(asset, { dest: asset, source: existsInValve(modifier) ? modifier : null, kind: kindOf(asset), via: modifier })
+    // A body swap: the modifier is the arcana body, delivered at the hero's own model path.
+    if (type === 'entity_model' && asset?.startsWith('npc_dota_hero_')) {
+      const dest = baseModelForHero(asset.slice('npc_dota_hero_'.length))
+      if (modifier !== dest) bodySwap = true
+      if (!files.has(dest)) {
+        files.set(dest, { dest, source: existsInValve(modifier) ? modifier : null, kind: 'model', via: modifier })
         follow(modifier, 2)
       }
+      continue
+    }
+
+    // `asset` is a file path only for `particle`/`model` style entries. For the rest it is
+    // an entity name, so the file keeps its own path.
+    const assetIsPath = asset !== undefined && /^(materials|models|particles|sounds|soundevents)\//.test(asset)
+    if (!assetIsPath) {
+      spawns.push({ modifier, present: existsInValve(modifier) })
+      follow(modifier, 2)
+      continue
+    }
+    if (!files.has(asset)) {
+      files.set(asset, { dest: asset, source: existsInValve(modifier) ? modifier : null, kind: kindOf(asset), via: modifier })
+      follow(modifier, 2)
     }
   }
 
