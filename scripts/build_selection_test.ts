@@ -39,6 +39,7 @@ async function main(): Promise<void> {
   const outDir = path.resolve(arg('--out', 'scratch/test_selection')!)
   const install = process.argv.includes('--install')
 
+  const prismaticColor = arg('--color')
   const picks = argAll('--pick').map((raw) => {
     const [hero, slot, item, style] = raw.split('|')
     if (!hero || !slot || !item) throw new Error(`--pick needs "hero|slot|item", got "${raw}"`)
@@ -46,7 +47,8 @@ async function main(): Promise<void> {
       hero: hero.trim(),
       slot: slot.trim(),
       item: item.trim(),
-      style: style !== undefined && style !== '' ? Number(style.trim()) : undefined
+      style: style !== undefined && style !== '' ? Number(style.trim()) : undefined,
+      prismaticColor
     }
   })
   if (!picks.length) throw new Error('Pass at least one --pick "hero|slot|item".')
@@ -87,10 +89,11 @@ async function main(): Promise<void> {
   await vpk.extract(pack.dirVpk, 'scripts/items/items_game.txt', out)
   const packedText = fs.readFileSync(out, 'utf-8')
 
-  const basePath = path.resolve('scratch', 'valve_items_game.txt')
+  const valveVpk = path.join(dotaDir, 'dota', 'pak01_dir.vpk')
+  const baseBuf = vpk.readEntry(vpk.getOrLoadVpkIndex(valveVpk), 'scripts/items/items_game.txt')
   const problems: string[] = []
-  if (fs.existsSync(basePath)) {
-    const baseText = fs.readFileSync(basePath, 'utf-8')
+  if (baseBuf) {
+    const baseText = baseBuf.toString('utf-8')
     const baseBlocks = packService.readItemsSection(baseText).blocks
     const packedBlocks = packService.readItemsSection(packedText).blocks
     let changed = 0

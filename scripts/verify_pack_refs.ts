@@ -3,7 +3,7 @@
  * items_game blocks actually exists in Valve's VPK.
  *
  * A dangling model reference renders fine on first spawn but fails on a full
- * reload â€” the classic first-load-OK / reconnect-ERROR pattern. This finds it
+ * reload — the classic first-load-OK / reconnect-ERROR pattern. This finds it
  * before the pack ever reaches the game.
  *
  *   npx tsx scripts/verify_pack_refs.ts --items <packed items_game> [--base <valve items_game>] [--vpk <valve pak>]

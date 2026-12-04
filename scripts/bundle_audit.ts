@@ -3,10 +3,10 @@
  *
  * For every file in every bundle, decide what it actually is:
  *
- *   duplicate    Valve has the exact same bytes at the exact same path â€” shipping it is waste
+ *   duplicate    Valve has the exact same bytes at the exact same path — shipping it is waste
  *   valve-copy   same bytes as one of the item's own Valve files, just renamed onto a slot
- *                path â€” we could pull it from the player's game instead of shipping it
- *   custom       the modder's own bytes â€” this is the part that has to be shipped
+ *                path — we could pull it from the player's game instead of shipping it
+ *   custom       the modder's own bytes — this is the part that has to be shipped
  *   new          a path Valve does not have at all
  *
  *   tsx scripts/bundle_audit.ts [--json]
@@ -16,12 +16,17 @@ import crypto from 'crypto'
 import fs from 'fs'
 import path from 'path'
 
+import { loadLocalEnvFile } from '../src/main/services/app/appPaths'
 import { detectDotaPath } from '../src/main/services/dota/dotaService'
 import { loadIndex, readEntry, type VpkIndex } from '../src/main/services/dota/vpkService'
 import { buildSchema } from '../src/main/services/modifier/schema'
 import { materializeDeep, getNode, getString, isNode } from '../src/main/services/modifier/vdf'
 import { assetModifiers } from '../src/main/services/modifier/visuals'
 import { DEFAULT_ASSET_SOURCE } from './lib/cosmeticPackages'
+
+loadLocalEnvFile()
+const assetSource = process.env.SKINFORGE_ASSET_SOURCE || DEFAULT_ASSET_SOURCE
+const jsonMode = process.argv.includes('--json')
 
 const dotaDir = detectDotaPath()
 if (!dotaDir) throw new Error('Dota 2 not detected.')
@@ -65,6 +70,19 @@ function valveHashesFor(itemId: string): Map<string, string> {
 
 const totals = { files: 0, bytes: 0, duplicate: 0, duplicateBytes: 0, valveCopy: 0, valveCopyBytes: 0, custom: 0, customBytes: 0 }
 const rows: string[] = []
+const itemsReport: Array<{
+  id: string
+  name: string
+  group: string
+  files: number
+  bytes: number
+  duplicate: number
+  duplicateBytes: number
+  valveCopy: number
+  valveCopyBytes: number
+  custom: number
+  customBytes: number
+}> = []
 
 for (const [id, entry] of Object.entries(manifest.items)) {
   const known = valveHashesFor(id)
@@ -77,7 +95,7 @@ for (const [id, entry] of Object.entries(manifest.items)) {
   let customBytes = 0
 
   for (const rel of entry.files) {
-    const local = path.join(DEFAULT_ASSET_SOURCE, entry.group, rel.replace(/\//g, path.sep))
+    const local = path.join(assetSource, entry.group, rel.replace(/\//g, path.sep))
     if (!fs.existsSync(local)) continue
     const data = fs.readFileSync(local)
     const hash = md5(data)
@@ -107,6 +125,20 @@ for (const [id, entry] of Object.entries(manifest.items)) {
   totals.custom += files - dup - renamed
   totals.customBytes += customBytes
 
+  itemsReport.push({
+    id,
+    name: entry.name,
+    group: entry.group,
+    files,
+    bytes,
+    duplicate: dup,
+    duplicateBytes: dupBytes,
+    valveCopy: renamed,
+    valveCopyBytes: renamedBytes,
+    custom: files - dup - renamed,
+    customBytes
+  })
+
   rows.push(
     `${entry.name.padEnd(40)} ${String(files).padStart(4)} files ${String(Math.round(bytes / 1024)).padStart(7)} KB   ` +
       `dup ${String(dup).padStart(4)} (${String(Math.round(dupBytes / 1024)).padStart(6)} KB)   ` +
@@ -115,11 +147,15 @@ for (const [id, entry] of Object.entries(manifest.items)) {
   )
 }
 
-console.log(rows.join('\n'))
-const kb = (n: number): string => `${Math.round(n / 1024).toLocaleString()} KB`
-console.log('\n--- totals ---')
-console.log(`files            ${totals.files}`)
-console.log(`bytes            ${kb(totals.bytes)}`)
-console.log(`duplicate        ${totals.duplicate} files, ${kb(totals.duplicateBytes)}`)
-console.log(`valve copy       ${totals.valveCopy} files, ${kb(totals.valveCopyBytes)}`)
-console.log(`genuinely custom ${totals.custom} files, ${kb(totals.customBytes)}`)
+if (jsonMode) {
+  console.log(JSON.stringify({ items: itemsReport, totals }, null, 2))
+} else {
+  console.log(rows.join('\n'))
+  const kb = (n: number): string => `${Math.round(n / 1024).toLocaleString()} KB`
+  console.log('\n--- totals ---')
+  console.log(`files            ${totals.files}`)
+  console.log(`bytes            ${kb(totals.bytes)}`)
+  console.log(`duplicate        ${totals.duplicate} files, ${kb(totals.duplicateBytes)}`)
+  console.log(`valve copy       ${totals.valveCopy} files, ${kb(totals.valveCopyBytes)}`)
+  console.log(`genuinely custom ${totals.custom} files, ${kb(totals.customBytes)}`)
+}

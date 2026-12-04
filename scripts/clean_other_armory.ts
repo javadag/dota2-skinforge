@@ -15,13 +15,14 @@
  *
  * Usage:
  *   npm run clean:other
+ *   npm run clean:other -- --dry-run
  *   npm run clean:other -- --items-game <path>
  */
 
 import fs from 'fs'
 import path from 'path'
 import { buildItemIndex, findItemId, readItemsGame } from './lib/itemIdIndex'
-import { resolveSchemaFiles } from './lib/schemaSource'
+import { hasFlag, resolveSchemaFiles } from './lib/schemaSource'
 
 interface CatalogMod {
   id?: number
@@ -124,6 +125,7 @@ function fixApostrophes(value: string): string {
 
 function cleanCategory(tag: string, category: CatalogCategory, index: ReturnType<typeof buildItemIndex>, stats: Stats): void {
   delete category.is_hero
+  if (category.tag === tag) delete category.tag
 
   const merge = SLOT_MERGE[tag] || {}
   const slots = new Map<string, CatalogSlot>()
@@ -135,12 +137,10 @@ function cleanCategory(tag: string, category: CatalogCategory, index: ReturnType
     for (const mod of slot.mods || []) {
       delete mod.iw
       delete mod.snd
+      delete mod.title
       if (typeof mod.name === 'string' && mod.name.includes('*')) {
         mod.name = fixApostrophes(mod.name)
         stats.namesFixed++
-      }
-      if (typeof mod.title === 'string' && mod.title.includes('*')) {
-        mod.title = fixApostrophes(mod.title)
       }
     }
 
@@ -232,10 +232,13 @@ async function main(): Promise<void> {
     cleanCategory(tag, category, index, stats)
   }
 
-  fs.writeFileSync(CATALOG_PATH, JSON.stringify(catalog, null, 2) + '\n', 'utf8')
+  const dryRun = hasFlag('--dry-run')
+  if (!dryRun) {
+    fs.writeFileSync(CATALOG_PATH, JSON.stringify(catalog) + '\n', 'utf8')
+  }
 
   console.log(
-    `Cleaned ${stats.categories} categories in ${path.relative(process.cwd(), CATALOG_PATH)} (dropped ${stats.droppedCategories})`
+    `${dryRun ? '[dry-run] Would clean' : 'Cleaned'} ${stats.categories} categories in ${path.relative(process.cwd(), CATALOG_PATH)} (dropped ${stats.droppedCategories})`
   )
   console.log(`  slots: ${stats.slots} (${stats.slotsMerged} merged), items kept: ${stats.mods}`)
   console.log(`  apostrophes restored: ${stats.namesFixed}, duplicate items dropped: ${stats.duplicatesDropped}`)

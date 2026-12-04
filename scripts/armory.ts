@@ -1,5 +1,6 @@
 /**
- * The armory tool: rebuild, validate, and repair `data/heroes_armory.json`.
+ * The armory tool: rebuild, validate, and repair `data/heroes_armory.json` and
+ * `data/other_armory.json`.
  *
  * The armory is generated from the game's own `items_game.txt`:
  *
@@ -38,10 +39,11 @@ import {
   type ArmorySlot as Slot,
   type Finding
 } from './lib/armoryCheck'
+import { collectOtherArmoryFindings, otherArmoryEntryCount, syncOtherArmory, type OtherArmory } from './lib/otherArmory'
 import { getCanonicalHero } from '../src/shared/constants/heroAliases'
 import { loadHeroAttributes } from './lib/heroAttributes'
-import { defaultFor, type SchemaIndex, type SchemaItem } from '../src/main/services/modifier/schema'
-import { getNode, getString, materializeDeep, type VdfNode } from '../src/main/services/modifier/vdf'
+import { defaultFor, isPersonaSlot, type SchemaIndex, type SchemaItem } from '../src/main/services/modifier/schema'
+import { getNode, getString, isNode, materializeDeep, type VdfNode } from '../src/main/services/modifier/vdf'
 import { styleOptions } from '../src/main/services/modifier/visuals'
 
 /** Presentation order for slots that are not already ordered by the previous armory. */
@@ -211,6 +213,104 @@ function buildSlots(schema: SchemaIndex, text: string, owner: string, previous?:
     })
 }
 
+function normalizeSetName(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/\s*-\s*bundle$/i, '')
+    .replace(/\s+set$/i, '')
+    .replace(/[^a-z0-9]/g, '')
+}
+
+function slugifySetId(owner: string, name: string, usedIds: ReadonlySet<string>): string {
+  const slug = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_|_$/g, '')
+  const base = `${owner}_${slug || 'set'}`
+  if (!usedIds.has(base)) return base
+  let n = 2
+  while (usedIds.has(`${base}_${n}`)) n++
+  return `${base}_${n}`
+}
+
+/**
+ * Discover new hero cosmetic sets from Valve `prefab: "bundle"` entries in `items_game.txt`.
+ *
+ * Existing sets from the previous armory are preserved untouched; this appends any new official
+ * bundles whose pieces exist in the rebuilt `slots` and are not already represented.
+ */
+function discoverNewBundleSets(schema: SchemaIndex, text: string, owner: string, slots: Slot[], existingSets: ArmorySet[]): ArmorySet[] {
+  const modSlotById = new Map<number, string>()
+  for (const slot of slots) {
+    for (const mod of slot.mods) modSlotById.set(mod.id, slot.slot)
+  }
+
+  const wearableByName = new Map<string, { id: number; slot: string }>()
+  for (const item of schema.items.values()) {
+    if (item.prefab !== 'wearable' || item.heroes.length !== 1 || item.heroes[0] !== owner) continue
+    const id = Number(item.id)
+    const slot = modSlotById.get(id)
+    if (!slot) continue
+    wearableByName.set(item.name.toLowerCase(), { id, slot })
+  }
+
+  const usedIds = new Set(existingSets.map((set) => set.id))
+  const seenNames = new Set(existingSets.map((set) => normalizeSetName(set.name)))
+  const seenPieceSets = existingSets.map((set) => new Set(set.items.map((piece) => piece.id)))
+  const discovered: ArmorySet[] = []
+
+  for (const item of schema.items.values()) {
+    if (item.prefab !== 'bundle' || item.heroes.length !== 1 || item.heroes[0] !== owner) continue
+    if (!item.image || item.image === 'econ/testitem_slot_empty' || item.image.startsWith('econ/bundles/')) continue
+    if (/\s+pack$/i.test(item.name)) continue
+    if (!isNode(item.entry.value)) continue
+    materializeDeep(text, item.entry.value)
+
+    const bundle = getNode(item.entry.value, 'bundle')
+    if (!bundle || bundle.opaque) continue
+
+    const pieces: ArmorySet['items'] = []
+    const seenSlots = new Set<string>()
+    for (const entry of bundle.entries) {
+      const piece = wearableByName.get(entry.key.toLowerCase())
+      if (piece && !seenSlots.has(piece.slot)) {
+        seenSlots.add(piece.slot)
+        pieces.push(piece)
+      }
+    }
+    if (pieces.length < 3) continue
+
+    const cleanName = item.name.replace(/\s*-\s*bundle$/i, '').trim()
+    const normalized = normalizeSetName(cleanName)
+    if (seenNames.has(normalized)) continue
+
+    const pieceIds = new Set(pieces.map((piece) => piece.id))
+    const alreadyCovered = seenPieceSets.some(
+      (existing) =>
+        (pieces.every((piece) => existing.has(piece.id)) && existing.size >= pieceIds.size) ||
+        ([...existing].every((id) => pieceIds.has(id)) && pieceIds.size >= existing.size)
+    )
+    if (alreadyCovered) continue
+
+    const id = slugifySetId(owner, cleanName, usedIds)
+    const isPersona = pieces.some((piece) => isPersonaSlot(piece.slot))
+    const newSet: ArmorySet = {
+      id,
+      name: cleanName,
+      ...(item.rarity ? { rarity: item.rarity } : {}),
+      img: item.image,
+      ...(isPersona ? { isPersona: true } : {}),
+      items: pieces
+    }
+    discovered.push(newSet)
+    usedIds.add(id)
+    seenNames.add(normalized)
+    seenPieceSets.push(pieceIds)
+  }
+
+  return discovered
+}
+
 /** Remove every external URL from an armory entry, wherever it hides. */
 function pruneExternal<T>(value: T): T {
   if (Array.isArray(value)) return value.map((item) => pruneExternal(item)) as unknown as T
@@ -238,6 +338,7 @@ function withoutExternalFields(entry: HeroEntry | undefined): Record<string, unk
 }
 
 const ARMORY_FILE = 'heroes_armory.json'
+const OTHER_ARMORY_FILE = 'other_armory.json'
 
 /** Read a data file, failing with an actionable message instead of a stack trace. */
 function readJsonFile<T>(path: string, notFoundHint: string): { raw: string; value: T } {
@@ -266,16 +367,21 @@ function reportFindings(findings: Finding[]): number {
   return errors.length
 }
 
-/** `--check` / `--fix`: validate the shipped armory against the schema, optionally repairing it. */
+/** `--check` / `--fix`: validate the shipped armories against the schema, optionally repairing them. */
 function checkArmory(schema: SchemaIndex): void {
   const armoryPath = dataPath(ARMORY_FILE)
+  const otherPath = dataPath(OTHER_ARMORY_FILE)
   const { raw, value: armory } = readJsonFile<Armory>(armoryPath, 'Armory file (run `npm run armory` to generate it)')
+  const { raw: otherRaw, value: otherArmory } = readJsonFile<OtherArmory>(otherPath, 'Other armory file')
   const gameAttributes = loadHeroAttributes(Object.keys(armory).map((key) => getCanonicalHero(armory[key].tag ?? key)))
 
   console.log(`schema:  ${schema.items.size} items, ${schema.defaults.size} owners`)
   console.log(`armory:  ${Object.keys(armory).length} owners, ${armoryEntryCount(armory)} items`)
+  console.log(`other:   ${Object.keys(otherArmory).length} categories, ${otherArmoryEntryCount(otherArmory)} items`)
 
-  const findings = collectArmoryFindings(armory, schema, gameAttributes)
+  const heroFindings = collectArmoryFindings(armory, schema, gameAttributes)
+  const otherFindings = collectOtherArmoryFindings(otherArmory, schema)
+  const findings = [...heroFindings, ...otherFindings]
   const errors = reportFindings(findings)
   const fix = hasFlag('--fix')
 
@@ -293,31 +399,44 @@ function checkArmory(schema: SchemaIndex): void {
     console.log('\nNothing to repair.')
     return
   }
-  const repairable = findings.filter((finding) => finding.level === 'error' && finding.repair)
-  if (repairable.length === 0) {
+  const heroRepairable = heroFindings.filter((finding) => finding.level === 'error' && finding.repair)
+  const otherRepairable = otherFindings.filter((finding) => finding.level === 'error' && finding.repair)
+  const totalRepairable = heroRepairable.length + otherRepairable.length
+  if (totalRepairable === 0) {
     console.log('\nNothing repairable to do; rebuild with `npm run armory`.')
     process.exitCode = 1
     return
   }
   if (hasFlag('--dry-run')) {
-    console.log(`\n--dry-run: would repair ${repairable.length} finding(s); nothing written.`)
+    console.log(`\n--dry-run: would repair ${totalRepairable} finding(s); nothing written.`)
     process.exitCode = 1
     return
   }
 
-  for (const finding of repairable) finding.repair?.()
-  try {
-    fs.writeFileSync(armoryPath, stringifyLikeFile(raw, armory, ARMORY_FILE), 'utf-8')
-  } catch (error) {
-    throw new Error(
-      `${error instanceof Error ? error.message : String(error)}\nInspect the findings above; \`npm run armory\` rebuilds the file from scratch.`,
-      { cause: error }
-    )
+  if (heroRepairable.length > 0) {
+    for (const finding of heroRepairable) finding.repair?.()
+    try {
+      fs.writeFileSync(armoryPath, stringifyLikeFile(raw, armory, ARMORY_FILE), 'utf-8')
+    } catch (error) {
+      throw new Error(
+        `${error instanceof Error ? error.message : String(error)}\nInspect the findings above; \`npm run armory\` rebuilds the file from scratch.`,
+        { cause: error }
+      )
+    }
+    console.log(`\nRepaired ${heroRepairable.length} hero finding(s); wrote ${armoryPath}`)
   }
-  console.log(`\nRepaired ${repairable.length} finding(s); wrote ${armoryPath}`)
+
+  if (otherRepairable.length > 0) {
+    for (const finding of otherRepairable) finding.repair?.()
+    fs.writeFileSync(otherPath, stringifyLikeFile(otherRaw, otherArmory, OTHER_ARMORY_FILE, { allowRewrite: true }), 'utf-8')
+    console.log(`\nRepaired ${otherRepairable.length} non-hero finding(s); wrote ${otherPath}`)
+  }
 
   const reread = readJsonFile<Armory>(armoryPath, 'Armory file').value
-  const remaining = collectArmoryFindings(reread, schema, gameAttributes).filter((finding) => finding.level === 'error')
+  const rereadOther = readJsonFile<OtherArmory>(otherPath, 'Other armory file').value
+  const remaining = [...collectArmoryFindings(reread, schema, gameAttributes), ...collectOtherArmoryFindings(rereadOther, schema)].filter(
+    (finding) => finding.level === 'error'
+  )
   console.log(`Re-check: ${remaining.length} problem(s) remaining.`)
   for (const finding of remaining) console.log(`  ERROR ${finding.where}: ${finding.message}`)
   process.exitCode = remaining.length > 0 ? 1 : 0
@@ -350,12 +469,19 @@ async function main(): Promise<void> {
     // Set membership travels with the armory: pieces are {slot, id} rows into `slots`.
     // The carried rows predate slot-id normalization, so re-key them to the rebuilt list
     // (Valve once wrote item_slot "Legs" with a capital L).
-    const sets: ArmorySet[] = (prev.sets ?? []).map((set) => ({
-      ...set,
-      items: (set.items ?? []).map((piece) => ({ ...piece, slot: piece.slot.toLowerCase() }))
-    }))
+    const carriedSets: ArmorySet[] = (prev.sets ?? []).map((set) => {
+      const { isPersona, ...rest } = set
+      return {
+        ...rest,
+        ...(isPersona ? { isPersona: true } : {}),
+        items: (set.items ?? []).map((piece) => ({ ...piece, slot: piece.slot.toLowerCase() }))
+      }
+    })
+    const discoveredSets = slots.length ? discoverNewBundleSets(schema, text, canonical, slots, carriedSets) : []
+    const sets: ArmorySet[] = [...carriedSets, ...discoveredSets].sort((a, b) => a.name.localeCompare(b.name, 'en'))
     const attribute = gameAttributes.get(canonical) ?? prev.attribute
     const carried = withoutExternalFields(prev) as unknown as HeroEntry
+    if (carried.tag === key) delete carried.tag
     if (attribute) carried.attribute = attribute
 
     if (!slots.length) {
@@ -366,7 +492,7 @@ async function main(): Promise<void> {
       continue
     }
 
-    next[key] = { ...carried, tag: prev.tag ?? key, slots, sets } as HeroEntry
+    next[key] = { ...carried, ...(prev.tag && prev.tag !== key ? { tag: prev.tag } : {}), slots, sets } as HeroEntry
   }
 
   const ordered = Object.fromEntries(Object.entries(next).sort(([a], [b]) => a.localeCompare(b, 'en')))
@@ -405,7 +531,18 @@ async function main(): Promise<void> {
   }
 
   const target = argValue('--out') ?? armoryPath
-  const findings = collectArmoryFindings(ordered, schema, gameAttributes)
+  const otherPath = dataPath(OTHER_ARMORY_FILE)
+  const { raw: otherRaw, value: previousOther } = readJsonFile<OtherArmory>(otherPath, 'Other armory file')
+  const { next: nextOther, added: addedOther } = syncOtherArmory(previousOther, schema)
+
+  console.log(
+    `\nother:   ${otherArmoryEntryCount(previousOther)} (was) -> ${otherArmoryEntryCount(nextOther)} (now) (+${addedOther.length} discovered)`
+  )
+  for (const entry of addedOther) {
+    console.log(`  + [${entry.category}/${entry.slot}] #${entry.mod.id} ${entry.mod.name}`)
+  }
+
+  const findings = [...collectArmoryFindings(ordered, schema, gameAttributes), ...collectOtherArmoryFindings(nextOther, schema)]
   const errors = reportFindings(findings)
   if (errors > 0) {
     console.log('\nRefusing to write: the rebuilt armory does not match the schema (see above).')
@@ -420,6 +557,10 @@ async function main(): Promise<void> {
 
   fs.writeFileSync(target, stringifyLikeFile(raw, ordered, ARMORY_FILE, { allowRewrite: true }), 'utf-8')
   console.log(`\nWrote ${target}`)
+  if (!argValue('--out') && addedOther.length > 0) {
+    fs.writeFileSync(otherPath, stringifyLikeFile(otherRaw, nextOther, OTHER_ARMORY_FILE, { allowRewrite: true }), 'utf-8')
+    console.log(`Wrote ${otherPath}`)
+  }
   console.log('Verified: armory matches the schema.')
 }
 

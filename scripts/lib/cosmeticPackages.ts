@@ -1,7 +1,7 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
-import type { CosmeticAssetsManifest, PathMapping } from '../../src/main/services/assets/cosmeticAssets'
+import type { CosmeticAssetsManifest, DirAlias, PathMapping } from '../../src/main/services/assets/cosmeticAssets'
 import { APP_CONFIG } from '../../src/shared/constants/appConfig'
 import { ASSET_PACKAGE_BASE_PATH, type AssetPackageEntry, type AssetPackageManifest } from '../../src/shared/types/assetPackages'
 
@@ -32,9 +32,13 @@ export function hashOverlayManifest(overlay: CosmeticAssetsManifest): string {
 
 export function requiredPackageFiles(overlay: CosmeticAssetsManifest): Map<string, Set<string>> {
   const groups = new Map<string, Set<string>>([['_global', new Set(overlay.globalFiles ?? [])]])
-  function add(files: Set<string>, overlay: { files?: string[]; aliases?: PathMapping[]; patch?: string }): void {
+  function add(files: Set<string>, overlay: { files?: string[]; aliases?: PathMapping[]; dirAliases?: DirAlias[]; patch?: string }): void {
     for (const file of overlay.files ?? []) files.add(file)
     for (const alias of overlay.aliases ?? []) files.add(alias.src)
+    for (const dir of overlay.dirAliases ?? []) {
+      const srcDir = dir.srcDir.replace(/\/+$/, '')
+      for (const file of dir.files) files.add(`${srcDir}/${file}`)
+    }
     if (overlay.patch) files.add(overlay.patch)
   }
   for (const item of Object.values(overlay.items)) {

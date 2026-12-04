@@ -153,7 +153,7 @@ async function main() {
     const archive = path.join('assets', 'ability-icons.tar.br')
     await createTarBrotliFromDir(staging, archive, 4)
     const sha256 = await computeFileSha256(archive)
-    const icons = [...keys].sort()
+    const icons = [...keys].sort().map((key) => (key.startsWith('spellicons/') ? key.slice('spellicons/'.length) : key))
     await fs.promises.writeFile(
       'assets/ability-icons.json',
       JSON.stringify({ sha256, count: icons.length, bytes, px, quality, icons }) + '\n'

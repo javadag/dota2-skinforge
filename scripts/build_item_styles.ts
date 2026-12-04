@@ -25,21 +25,20 @@
  *
  * Usage:
  *   npm run build:styles
+ *   npm run build:styles -- --dry-run
  *   npm run build:styles -- --items-game <path> --localization <path>
  *
  * Without explicit paths it extracts both files from the installed Dota 2 client.
  */
 
 import fs from 'fs'
-import { dataPath, loadSchema, resolveSchemaFiles } from './lib/schemaSource'
+import { dataPath, hasFlag, loadSchema, resolveSchemaFiles } from './lib/schemaSource'
 import { isOpaqueBlock } from '../src/main/services/modifier'
-import { assetModifiers, styleOptions, type StyleOption } from '../src/main/services/modifier/visuals'
+import { styleOptions } from '../src/main/services/modifier/visuals'
 import { getNode, getString, isNode, materializeDeep, parseVdf } from '../src/main/services/modifier/vdf'
 
 interface StylesEntry {
-  hero: string
-  slot: string
-  styles: Array<StyleOption & { model?: string; img?: string }>
+  styles: Array<{ index: number; name: string; img?: string; token?: string; skin?: number }>
   note?: string
 }
 
@@ -111,18 +110,6 @@ async function main(): Promise<void> {
       continue
     }
 
-    // Style-specific models live in `entity_model` modifiers tagged with a style index.
-    const models = new Map<number, string>()
-    for (const modifier of assetModifiers(visuals)) {
-      if (!isNode(modifier.value)) continue
-      if (getString(modifier.value, 'type') !== 'entity_model') continue
-      const styleRaw = getString(modifier.value, 'style')
-      const modifierPath = getString(modifier.value, 'modifier')
-      if (styleRaw === undefined || !modifierPath) continue
-      const style = Number.parseInt(styleRaw, 10)
-      if (Number.isFinite(style)) models.set(style, modifierPath)
-    }
-
     // Valve gives some styles one label and one skin for every index; the armory shows a
     // single row for those, so the catalog keeps a single entry — the first index wins.
     const alternateIcons = getNode(visuals, 'alternate_icons')
@@ -138,12 +125,13 @@ async function main(): Promise<void> {
       // extracted exactly like armory.ts does for its style-variant rows.
       const icon = alternateIcons && !alternateIcons.opaque ? getNode(alternateIcons, String(style.index)) : undefined
       const iconPath = icon ? getString(icon, 'icon_path') : undefined
-      deduped.push({ ...style, model: models.get(style.index), img: iconPath })
+      deduped.push({ index: style.index, name: style.name, ...(iconPath ? { img: iconPath } : {}) })
     }
 
+    // A single index-0 style offers no choice in the picker and no alternate thumbnail.
+    if (deduped.length === 1 && deduped[0].index === 0) continue
+
     const styled: StylesEntry = {
-      hero: item.heroes[0] ?? '',
-      slot: item.resolvedSlot,
       styles: deduped
     }
 
@@ -174,8 +162,13 @@ async function main(): Promise<void> {
     items: Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)))
   }
 
-  fs.writeFileSync(target, JSON.stringify(payload, null, 2), 'utf-8')
-  console.log(`Wrote ${target}`)
+  const dryRun = hasFlag('--dry-run')
+  if (dryRun) {
+    console.log(`--dry-run: would write ${target}`)
+  } else {
+    fs.writeFileSync(target, JSON.stringify(payload) + '\n', 'utf-8')
+    console.log(`Wrote ${target}`)
+  }
   console.log(`  ${Object.keys(out).length} items indexed`)
   console.log(`  ${skipped} skipped (no armory row: taunts, treasures, screens)`)
   console.log(`  ${renamed} keyed under the armory's name instead of the schema's`)

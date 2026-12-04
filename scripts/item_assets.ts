@@ -39,7 +39,7 @@ function printReceipt(r: AssetReceipt): void {
   console.log(`\n${r.item.id}  ${r.item.name}   (${r.item.hero} / ${r.item.slot})`)
   console.log(`   delivery: ${r.kind}`)
   if (r.kind === 'prepared') {
-    console.log('   NOTE: swaps the hero body. A copied file will not animate â€” this needs an')
+    console.log('   NOTE: swaps the hero body. A copied file will not animate — this needs an')
     console.log('         authored model (mesh merged onto the hero skeleton, own animations).')
   }
   console.log(`   lands on block ${r.target.id} "${r.target.name}"`)
@@ -58,7 +58,7 @@ function printReceipt(r: AssetReceipt): void {
 
 /**
  * Walk every catalog item once and count what it actually carries: a model, particles,
- * spawns, sounds, model rewrites. Text only â€” no file reads â€” so it finishes in seconds.
+ * spawns, sounds, model rewrites. Text only — no file reads — so it finishes in seconds.
  */
 function scanCatalog(schemaText: string): void {
   const spans = readItemsSection(schemaText).blocks

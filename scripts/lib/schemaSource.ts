@@ -42,6 +42,9 @@ export async function resolveSchemaFiles(): Promise<SchemaFiles> {
   if (!fs.existsSync(vpk)) throw new Error(`Dota 2 VPK not found at ${vpk}`)
 
   const outDir = fs.mkdtempSync(path.join(getAppRoot(), '.staging_schema-'))
+  process.once('exit', () => {
+    fs.rmSync(outDir, { recursive: true, force: true })
+  })
   const itemsGame = path.join(outDir, 'items_game.txt')
   const localization = path.join(outDir, 'dota_english.txt')
 
@@ -76,10 +79,6 @@ export function dataPath(file: string): string {
 }
 
 /**
- * Re-serialize JSON in the repo's 2-space form, refusing when the round trip would change the
- * file by more than the intended edit â€” so a rewrite can never silently reformat or drop data.
- */
-/**
  * Re-serialize JSON in the repo's 2-space form.
  *
  * By default it refuses when the round trip would change the file by more than the intended
@@ -87,11 +86,12 @@ export function dataPath(file: string): string {
  * `{ allowRewrite: true }` for a deliberate full rebuild, where a large change is the point.
  */
 export function stringifyLikeFile(original: string, value: unknown, label: string, options: { allowRewrite?: boolean } = {}): string {
-  const body = JSON.stringify(value, null, 2)
+  const indent = original.trimStart().includes('\n') ? 2 : undefined
+  const body = JSON.stringify(value, null, indent)
   const roundTrip = body + (original.endsWith('\n') ? '\n' : '')
-  const parsedOriginal = JSON.stringify(JSON.parse(original), null, 2) + (original.endsWith('\n') ? '\n' : '')
+  const parsedOriginal = JSON.stringify(JSON.parse(original), null, indent) + (original.endsWith('\n') ? '\n' : '')
   if (parsedOriginal !== original) {
-    console.warn(`${label} is not stored in plain 2-space JSON form; it will be reformatted.`)
+    console.warn(`${label} is not stored in canonical ${indent ? '2-space' : 'compact'} JSON form; it will be reformatted.`)
   }
   const delta = Math.abs(roundTrip.length - parsedOriginal.length)
   if (!options.allowRewrite && delta > 1024) {

@@ -26,7 +26,7 @@ scratch*
 tools/*
 !tools/wearable-merger/
 tools/wearable-merger/*
-!tools/wearable-merger/Program.cs
+!tools/wearable-merger/*.cs
 !tools/wearable-merger/wearable-merger.csproj
 *.temp
 temp/

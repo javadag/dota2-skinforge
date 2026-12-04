@@ -26,7 +26,10 @@ function makeFakeGame(): string {
   fs.rmSync(ROOT, { recursive: true, force: true })
   fs.mkdirSync(path.join(ROOT, 'dota'), { recursive: true })
   fs.mkdirSync(path.join(ROOT, 'bin', 'win64'), { recursive: true })
-  fs.copyFileSync(path.join(REAL_DIR, 'dota', 'gameinfo_branchspecific.gi'), path.join(ROOT, 'dota', 'gameinfo_branchspecific.gi'))
+  // Strip any existing mod mounts from the real gameinfo so the test always starts clean.
+  const rawGameinfo = fs.readFileSync(path.join(REAL_DIR, 'dota', 'gameinfo_branchspecific.gi'), 'utf-8')
+  const cleanGameinfo = rawGameinfo.replace(new RegExp(`^[ \\t]*(?:Game|Mod)[ \\t]+${MOD}[ \\t]*\\r?\\n`, 'gm'), '')
+  fs.writeFileSync(path.join(ROOT, 'dota', 'gameinfo_branchspecific.gi'), cleanGameinfo, 'utf-8')
   fs.copyFileSync(path.join(REAL_DIR, 'bin', 'win64', 'dota.signatures'), path.join(ROOT, 'bin', 'win64', 'dota.signatures'))
   return ROOT
 }
