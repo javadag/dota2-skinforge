@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+      - 'linux-beta-*'
   workflow_dispatch:
 
 permissions:
@@ -12,6 +13,7 @@ permissions:
 jobs:
   build-windows:
     name: Build Windows Executables
+    if: "!startsWith(github.ref, 'refs/tags/linux-beta-')"
     runs-on: windows-latest
 
     steps:
@@ -120,6 +122,60 @@ jobs:
           name: linux-appimage
           path: dist/*.AppImage
           if-no-files-found: error
+
+  publish-linux-prerelease:
+    name: Publish Linux Experimental Pre-release
+    needs: [build-linux]
+    if: startsWith(github.ref, 'refs/tags/linux-beta-')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Linux artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-appimage
+          path: release-assets
+
+      - name: Generate SHA-256 Checksums
+        working-directory: release-assets
+        run: |
+          sha256sum *.AppImage > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create Linux Pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: '${{ github.ref_name }} — Experimental Linux Build (AppImage)'
+          body: |
+            > **Experimental Linux Test Build (x64 AppImage)**
+            > Early pre-release for Linux testing and feedback. Windows users can ignore this build.
+
+            ### How to Run
+            1. Download `Dota2SkinForge-Linux-x64.AppImage` below.
+            2. Make it executable and launch it:
+               ```bash
+               chmod +x Dota2SkinForge-Linux-x64.AppImage
+               ./Dota2SkinForge-Linux-x64.AppImage
+               ```
+            3. If your distro (e.g. Ubuntu 24.04) shows a FUSE or sandbox error, run:
+               ```bash
+               ./Dota2SkinForge-Linux-x64.AppImage --appimage-extract-and-run --no-sandbox
+               ```
+
+            ### What's Included
+            - Portable x64 AppImage built on Ubuntu 22.04 for broad distro compatibility (Ubuntu, Arch, Fedora, SteamOS / Steam Deck, etc.)
+            - Automatic Steam & Dota 2 detection (Native, Flatpak, and Snap Steam)
+            - Native Linux model-merging & Prismatic Gem recoloring support
+
+            ### Feedback
+            Please report whether Dota 2 detection, mod installation, and in-game skins work on your setup in issue #24!
+          files: |
+            release-assets/*.AppImage
+            release-assets/SHA256SUMS.txt
+          draft: false
+          prerelease: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   publish-release:
     name: Publish GitHub Release
