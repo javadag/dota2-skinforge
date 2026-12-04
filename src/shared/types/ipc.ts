@@ -2,7 +2,10 @@
  * Shared IPC & domain contracts between Main, Preload, and Renderer.
  */
 
+import type { ArmoryEntry, RawCategoryEntry } from '../armory/armoryTypes'
+import type { SetExclusionsMap } from '../armory/heroSetsCore'
 import type { BugReportComment, BugReportDiagnostics, BugReportResult } from '../utils/bugReport'
+import type { ReconnectRule } from '../utils/reconnectRules'
 import type { AppConfig } from '../constants/appConfig'
 import type { LaunchOptionsSettings } from '../constants/launchOptions'
 import type { HeroAbilityIconOverrides, HeroAbilityIcons } from './abilityIcons'
@@ -10,6 +13,7 @@ import type { HeroCustomizationsMap } from './customization'
 
 export const IPC_CHANNELS = {
   systemGetInitialData: 'system:get-initial-data',
+  systemGetCatalogData: 'system:get-catalog-data',
   systemOpenExternal: 'system:open-external',
   systemLaunchDota: 'system:launch-dota',
 
@@ -83,6 +87,13 @@ export interface InitialDataPayload {
   appInfo: AppConfig
   dotaPath: string | null
   status: PipelineStatus
+}
+
+export interface CatalogDataPayload {
+  heroes: Record<string, ArmoryEntry>
+  other: Record<string, RawCategoryEntry>
+  reconnectRules: ReconnectRule[]
+  setExcludedItems: SetExclusionsMap
 }
 
 export interface AppSettings {
@@ -197,6 +208,7 @@ export interface BugReportCommentResult {
 
 export interface SkinforgeBridge {
   getInitialData: () => Promise<InitialDataPayload>
+  getCatalogData: () => Promise<CatalogDataPayload>
   checkStatus: (customPath?: string) => Promise<PipelineStatus>
   selectDirectory: () => Promise<SelectDirectoryResult | null>
   getHeroAbilityIcons: (

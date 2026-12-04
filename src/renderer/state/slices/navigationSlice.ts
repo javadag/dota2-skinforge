@@ -31,6 +31,7 @@ export interface NavigationSlice {
   modalRarityFilter: string
   modalSearchQuery: string
   isPresetModalOpen: boolean
+  presetModalHeroTag: string | null
   patchAlertVisible: boolean
   isConsoleOpen: boolean
   isUpdateModalOpen: boolean
@@ -47,7 +48,7 @@ export interface NavigationSlice {
   closeSlotModal: () => void
   setModalRarityFilter: (rarity: string) => void
   setModalSearchQuery: (query: string) => void
-  openPresetModal: () => void
+  openPresetModal: (heroTag?: string | null) => void
   closePresetModal: () => void
   toggleConsole: () => void
   setPatchAlertVisible: (visible: boolean) => void
@@ -68,6 +69,7 @@ export const createNavigationSlice: StateCreator<AppStoreState, [], [], Navigati
   modalRarityFilter: 'all',
   modalSearchQuery: '',
   isPresetModalOpen: false,
+  presetModalHeroTag: null,
   patchAlertVisible: false,
   isConsoleOpen: false,
   isUpdateModalOpen: false,
@@ -104,9 +106,10 @@ export const createNavigationSlice: StateCreator<AppStoreState, [], [], Navigati
 
   setModalSearchQuery: (query) => set({ modalSearchQuery: query }),
 
-  openPresetModal: () => set({ isPresetModalOpen: true }),
+  openPresetModal: (heroTag = null) =>
+    set({ isPresetModalOpen: true, presetModalHeroTag: typeof heroTag === 'string' && heroTag ? heroTag : null }),
 
-  closePresetModal: () => set({ isPresetModalOpen: false }),
+  closePresetModal: () => set({ isPresetModalOpen: false, presetModalHeroTag: null }),
 
   toggleConsole: () => set((state) => ({ isConsoleOpen: !state.isConsoleOpen })),
 

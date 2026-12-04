@@ -11,17 +11,15 @@ import type { HeroCustomizationsMap } from '../types/customization'
 export interface StyleOption {
   index: number
   name: string
+  /** Present only on synthetic styles that do not exist in Valve's schema (for schema fallback). */
   token?: string
   description?: string
   skin?: number
-  model?: string
   /** Valve `image_inventory`-style icon path for this style, when the schema ships one. */
   img?: string
 }
 
 interface StylesEntry {
-  hero: string
-  slot: string
   note?: string
   styles: StyleOption[]
 }

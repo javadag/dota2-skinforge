@@ -20,7 +20,7 @@ export const PresetsView: React.FC = () => {
             <h3 className="text-xl font-extrabold text-white">Saved Presets</h3>
             <p className="text-xs text-slate-400 mt-1">Save and switch between full cosmetic configurations across all heroes</p>
           </div>
-          <Button id="btnNewPreset" variant="primary" onClick={openPresetModal}>
+          <Button id="btnNewPreset" variant="primary" onClick={() => openPresetModal()}>
             <Plus className="w-4 h-4" />
             <span>New Preset</span>
           </Button>
@@ -91,7 +91,7 @@ export const PresetsView: React.FC = () => {
           <div className="text-4xl mb-3">📦</div>
           <h4 className="text-base font-bold text-white mb-1">No presets yet</h4>
           <p className="text-xs text-slate-400">
-            Configure hero slots in the Heroes tab and click &quot;Save as Preset&quot; to create one.
+            Configure your loadouts and click &quot;New Preset&quot; above to save a full snapshot across all heroes.
           </p>
         </div>
       </div>

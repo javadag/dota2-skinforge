@@ -1,3 +1,4 @@
+import './helpers/loadCatalog'
 import test, { type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import { createStore } from 'zustand/vanilla'
@@ -33,7 +34,8 @@ function createTestStore(t: TestContext) {
     configurable: true,
     value: {
       getItem: (key: string) => values.get(key) ?? null,
-      setItem: (key: string, value: string) => values.set(key, value)
+      setItem: (key: string, value: string) => values.set(key, value),
+      removeItem: (key: string) => values.delete(key)
     }
   })
   t.after(() => {
@@ -152,6 +154,72 @@ test('ability icon overrides survive item changes and reloads, and presets resto
   state().setAbilityIcon(hero, ability, icon)
   state().resetAllHeroSlots(hero)
   assert.deepEqual(reopen()().heroAbilityIcons, {})
+})
+
+test('hero presets save and restore a single hero loadout (slots, stance, styles, icons) without affecting other heroes', (t) => {
+  const reopen = createTestStore(t)
+  const state = reopen()
+  const hero = 'antimage'
+  const otherHero = 'drow_ranger'
+  const ability = 'antimage_blink'
+  const icon = 'axe_berserkers_call'
+
+  // Configure another hero that must remain untouched when applying antimage presets.
+  state().setHeroSlot(otherHero, 'back', 'Tyrian Silent Wake')
+  state().setSlotCustomization(otherHero, 'back', { style: 1 })
+  state().setAbilityIcon(otherHero, 'drow_ranger_wave_of_silence', 'axe_berserkers_call')
+
+  // Configure default stance for antimage and save as a hero preset.
+  state().setHeroSlot(hero, 'weapon', 'Origins of Faith')
+  state().setSlotCustomization(hero, 'weapon', { style: 2 })
+  state().setAbilityIcon(hero, ability, icon)
+  state().addHeroPreset(hero, 'Classic AM')
+
+  // Switch to persona stance, configure persona items + style, and save a second hero preset.
+  state().setHeroActiveStance(hero, 'persona')
+  state().setHeroSlot(hero, 'persona', 'The Disciple’s Path')
+  state().setHeroSlot(hero, 'weapon_persona_1', 'Wei Blades')
+  state().setSlotCustomization(hero, 'weapon_persona_1', { style: 1 })
+  state().resetHeroAbilityIcons(hero)
+  state().addHeroPreset(hero, 'Wei Build')
+
+  // Reload from storage and verify both presets persisted.
+  const reloaded = reopen()
+  assert.equal(reloaded().heroPresets[hero]?.length, 2)
+  const [weiPreset, classicPreset] = reloaded().heroPresets[hero]
+  assert.equal(weiPreset.name, 'Wei Build')
+  assert.equal(weiPreset.stance, 'persona')
+  assert.equal(classicPreset.name, 'Classic AM')
+  assert.equal(classicPreset.stance, 'default')
+
+  // Applying Classic AM switches back to default stance, restores its style + icon,
+  // preserves Wei's persona stance & style, and leaves drow_ranger untouched.
+  reloaded().applyHeroPreset(hero, classicPreset)
+  const afterClassic = reopen()
+  assert.equal(afterClassic().heroActiveStance[hero], 'default')
+  assert.deepEqual(afterClassic().heroSlots[hero], { weapon: 'Origins of Faith' })
+  assert.equal(afterClassic().heroCustomizations[hero]?.weapon?.style, 2)
+  assert.equal(afterClassic().heroCustomizations[hero]?.weapon_persona_1?.style, 1)
+  assert.equal(afterClassic().heroAbilityIcons[hero]?.[ability], icon)
+  assert.deepEqual(afterClassic().heroSlots[otherHero], { back: 'Tyrian Silent Wake' })
+  assert.equal(afterClassic().heroCustomizations[otherHero]?.back?.style, 1)
+  assert.equal(afterClassic().heroAbilityIcons[otherHero]?.drow_ranger_wave_of_silence, 'axe_berserkers_call')
+
+  // Switching to Wei Build restores persona slots + style and clears antimage ability icons.
+  afterClassic().applyHeroPreset(hero, weiPreset)
+  const afterWei = reopen()
+  assert.equal(afterWei().heroActiveStance[hero], 'persona')
+  assert.deepEqual(afterWei().heroSlots[hero], { persona: 'The Disciple’s Path', weapon_persona_1: 'Wei Blades' })
+  assert.equal(afterWei().heroCustomizations[hero]?.weapon_persona_1?.style, 1)
+  assert.equal(afterWei().heroAbilityIcons[hero], undefined)
+
+  // Deleting one preset removes only that entry; clearAllPresets clears remaining hero + global presets.
+  afterWei().deleteHeroPreset(hero, classicPreset.id)
+  assert.equal(reopen()().heroPresets[hero]?.length, 1)
+  afterWei().addPreset('Global Snapshot')
+  afterWei().clearAllPresets()
+  assert.deepEqual(reopen()().presets, [])
+  assert.deepEqual(reopen()().heroPresets, {})
 })
 
 test('isPersonaSlotId correctly identifies persona slots and excludes base slots', () => {

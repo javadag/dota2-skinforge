@@ -40,6 +40,14 @@ export interface ArmoryEntry {
   sets?: ArmorySetDef[]
 }
 
+export interface RawCategoryEntry {
+  tag?: string
+  name?: string
+  img?: string
+  g?: 'world' | 'interface' | string
+  slots: ArmorySlot[]
+}
+
 export interface CatalogEntry {
   tag: string
   name?: string

@@ -8,6 +8,7 @@
 
 import fs from 'fs'
 import { normalizeEntityTag, type ArmoryEntry, type ArmoryItem, type ArmorySlot } from '../../../shared/armory/armoryTypes'
+import { getCanonicalHero } from '../../../shared/constants/heroAliases'
 import { getDataPath } from '../app/appPaths'
 
 export { type ArmoryEntry, type ArmoryItem as ArmoryMod, type ArmorySlot }
@@ -33,10 +34,11 @@ export function loadArmory(): Armory {
   return cache
 }
 
-function indexOf(entries: Record<string, ArmoryEntry>): Map<string, ArmoryEntry> {
+function indexOf(entries: Record<string, ArmoryEntry>, includeCanonical = false): Map<string, ArmoryEntry> {
   const index = new Map<string, ArmoryEntry>()
   for (const [key, entry] of Object.entries(entries)) {
     index.set(normalizeEntityTag(key), entry)
+    if (includeCanonical) index.set(normalizeEntityTag(getCanonicalHero(key)), entry)
   }
   for (const entry of Object.values(entries)) {
     if (entry?.tag) index.set(normalizeEntityTag(entry.tag), entry)
@@ -49,10 +51,10 @@ let otherIndex: Map<string, ArmoryEntry> | null = null
 
 export function findEntry(tag: string): ArmoryEntry | undefined {
   const armory = loadArmory()
-  heroIndex ??= indexOf(armory.heroes)
+  heroIndex ??= indexOf(armory.heroes, true)
   otherIndex ??= indexOf(armory.other)
   const key = normalizeEntityTag(tag)
-  return heroIndex.get(key) ?? otherIndex.get(key)
+  return heroIndex.get(key) ?? heroIndex.get(normalizeEntityTag(getCanonicalHero(tag))) ?? otherIndex.get(key)
 }
 
 /** Item id for an armory display name inside one hero/slot. */

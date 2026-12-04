@@ -77,7 +77,7 @@ function getOrBuildPreviewSchema(index: VpkIndex) {
     if (!text) throw new Error('Dota item schema is missing.')
     const localizationText = readEntry(index, 'resource/localization/abilities_english.txt')?.toString('utf8')
     const icons = getAbilityIconManifest()
-      .icons.map((key) => key.slice('spellicons/'.length))
+      .icons.map((key) => (key.startsWith('spellicons/') ? key.slice('spellicons/'.length) : key))
       .filter((icon) => hasAbilityIconTexture(index, icon))
     current = { text, schema: buildSchema(text, { localizationText }), icons }
     previewSchemas.set(index, current)

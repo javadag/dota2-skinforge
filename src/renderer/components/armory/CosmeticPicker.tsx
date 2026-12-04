@@ -1,7 +1,7 @@
 import { Layers, Search } from 'lucide-react'
 import { formatCatalogName, type ArmorySlot, type CatalogEntry } from '../../../shared/armory/armoryCatalog'
 import { isPersonaSlotId } from '../../../shared/armory/armoryTypes'
-import { findSetForItem, getHeroSets, getSetEffectiveRarity, isSetEquipped, requiredReconnectPiece } from '../../../shared/armory/heroSets'
+import { findSetForItem, getHeroSets, getSetEffectiveRarity, isSetEquipped, recommendedSlotFor } from '../../../shared/armory/heroSets'
 import { getStyleOptionsByName, inferStyleIndex, styleThumbFor, styleVariantBaseName } from '../../../shared/armory/itemStyles'
 import { getItemRarityKey, getRarityConfig, RARITY_CONFIG, type ItemDescriptor } from '../../../shared/armory/rarityConfig'
 import { useAppStore } from '../../state/useAppStore'
@@ -174,12 +174,12 @@ export const CosmeticPicker = ({ hero, slot, slots, inline, onEquipped }: Cosmet
           const styleImg = selected ? styleThumbFor(heroCustomizations, hero.tag, slot.slot, equippedName) : null
           const itemImg = getItemImage(styleImg ? { ...it, img: styleImg } : it, slot.slot, hero.tag, hero)
           const itemSet = isHero ? findSetForItem(hero.tag, it.name) : undefined
-          const requiredPiece = isHero ? requiredReconnectPiece(hero.tag, slot.slot, it.name) : undefined
-          const missingCarrierSlot =
-            requiredPiece && !currentSlots[requiredPiece.slot]
-              ? (slots.find((s) => s.slot === requiredPiece.slot)?.title ?? requiredPiece.slot)
+          const recommendedSlot = isHero ? recommendedSlotFor(hero.tag, slot.slot) : undefined
+          const missingRecommendedTitle =
+            recommendedSlot && !currentSlots[recommendedSlot]
+              ? (slots.find((s) => s.slot === recommendedSlot)?.title ?? recommendedSlot)
               : undefined
-          const carrierArticle = missingCarrierSlot && /^[aeiou]/i.test(missingCarrierSlot) ? 'an' : 'a'
+          const recommendedArticle = missingRecommendedTitle && /^[aeiou]/i.test(missingRecommendedTitle) ? 'an' : 'a'
           return (
             <CosmeticOption
               key={it.name}
@@ -199,9 +199,9 @@ export const CosmeticPicker = ({ hero, slot, slots, inline, onEquipped }: Cosmet
                 addLog(`Equipped ${it.name} on ${formatCatalogName(hero.tag)} [${slot.title}].`, 'success')
               }}
             >
-              {missingCarrierSlot && (
+              {missingRecommendedTitle && (
                 <p className="mt-2 text-[11px] text-amber-200">
-                  Equip {carrierArticle} {missingCarrierSlot} item (same set preferred) to keep this visible on reconnect.
+                  For best experience, use with {recommendedArticle} {missingRecommendedTitle} item.
                 </p>
               )}
               {itemSet && (

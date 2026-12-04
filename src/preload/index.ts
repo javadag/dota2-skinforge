@@ -8,6 +8,7 @@ import { IPC_CHANNELS, type SkinforgeBridge, type StepProgress, type UpdateDownl
 
 const api: SkinforgeBridge = {
   getInitialData: () => ipcRenderer.invoke(IPC_CHANNELS.systemGetInitialData),
+  getCatalogData: () => ipcRenderer.invoke(IPC_CHANNELS.systemGetCatalogData),
   checkStatus: (customPath) => ipcRenderer.invoke(IPC_CHANNELS.modsCheckStatus, customPath),
   selectDirectory: () => ipcRenderer.invoke(IPC_CHANNELS.settingsSelectDotaDir),
   getHeroAbilityIcons: (customPath, hero, slots, styles) =>

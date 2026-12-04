@@ -14,34 +14,81 @@
  * Results are memoised per tag and shared between callers, so treat them as read-only.
  */
 
-import heroesArmoryData from '../../../data/heroes_armory.json'
-import otherArmoryData from '../../../data/other_armory.json'
 import { HERO_ALIASES, getCanonicalHero } from '../constants/heroAliases'
-import { isHeroAttribute, normalizeEntityTag, type ArmoryEntry, type ArmoryItem, type ArmorySlot, type CatalogEntry } from './armoryTypes'
+import {
+  isHeroAttribute,
+  normalizeEntityTag,
+  type ArmoryEntry,
+  type ArmoryItem,
+  type ArmorySlot,
+  type CatalogEntry,
+  type RawCategoryEntry
+} from './armoryTypes'
 import { getItemRarityKey, rarityRank } from './rarityConfig'
 
-export { normalizeEntityTag, type ArmoryEntry, type ArmoryItem, type ArmorySlot, type CatalogEntry }
+export { normalizeEntityTag, type ArmoryEntry, type ArmoryItem, type ArmorySlot, type CatalogEntry, type RawCategoryEntry }
 
-interface RawCategoryEntry {
-  tag?: string
-  name?: string
-  img?: string
-  g?: 'world' | 'interface' | string
-  slots: ArmorySlot[]
+let rawHeroArmory: Record<string, ArmoryEntry> = {}
+let rawOtherArmory: Record<string, RawCategoryEntry> = {}
+
+const armoryIndex = new Map<string, ArmoryEntry>()
+const otherArmoryIndex = new Map<string, RawCategoryEntry>()
+const categoryNames = new Map<string, string>()
+let categories: CatalogEntry[] = []
+let heroes: CatalogEntry[] = []
+const prepared = new Map<string, ArmoryEntry | null>()
+
+/** Other names that resolve to this hero's schema owner, so search can match them. */
+function aliasesFor(tag: string): string[] {
+  const canonical = getCanonicalHero(tag)
+  return Object.entries(HERO_ALIASES)
+    .filter(([key, target]) => target === canonical && key !== tag)
+    .map(([key]) => key)
 }
 
-const rawHeroArmory = (heroesArmoryData as unknown as Record<string, ArmoryEntry>) || {}
-const rawOtherArmory = (otherArmoryData as unknown as Record<string, RawCategoryEntry>) || {}
+/**
+ * Populate the in-memory armory catalog from main-process IPC data (or test fixtures).
+ * Keeps `heroes_armory.json` and `other_armory.json` out of the renderer JS bundle so the
+ * single copy in `resources/data/` is the sole source of truth.
+ */
+export function initArmoryCatalog(heroData: Record<string, ArmoryEntry>, otherData: Record<string, RawCategoryEntry>): void {
+  rawHeroArmory = heroData || {}
+  rawOtherArmory = otherData || {}
+
+  armoryIndex.clear()
+  for (const [key, entry] of Object.entries(rawHeroArmory)) {
+    armoryIndex.set(normalizeEntityTag(key), entry)
+    if (entry?.tag) armoryIndex.set(normalizeEntityTag(entry.tag), entry)
+    armoryIndex.set(normalizeEntityTag(getCanonicalHero(key)), entry)
+  }
+
+  otherArmoryIndex.clear()
+  categoryNames.clear()
+  categories = []
+  for (const [key, entry] of Object.entries(rawOtherArmory)) {
+    const tag = entry.tag ?? key
+    otherArmoryIndex.set(normalizeEntityTag(key), entry)
+    otherArmoryIndex.set(normalizeEntityTag(tag), entry)
+    if (entry.name) categoryNames.set(tag.toLowerCase(), entry.name)
+    categories.push({
+      tag,
+      name: entry.name,
+      img: entry.img,
+      group: entry.g === 'interface' ? 'interface' : entry.g === 'world' ? 'world' : undefined
+    })
+  }
+
+  prepared.clear()
+  heroes = Object.entries(rawHeroArmory).map(([tag, entry]) => ({
+    tag,
+    name: formatCatalogName(tag),
+    attribute: isHeroAttribute(entry.attribute) ? entry.attribute : undefined,
+    alias: aliasesFor(tag)
+  }))
+}
 
 export function getRawHeroArmory(): Record<string, ArmoryEntry> {
   return rawHeroArmory
-}
-
-const armoryIndex = new Map<string, ArmoryEntry>()
-for (const [key, entry] of Object.entries(rawHeroArmory)) {
-  armoryIndex.set(normalizeEntityTag(key), entry)
-  if (entry?.tag) armoryIndex.set(normalizeEntityTag(entry.tag), entry)
-  armoryIndex.set(normalizeEntityTag(getCanonicalHero(key)), entry)
 }
 
 /** Look up a hero's raw armory entry by UI key, tag, or canonical Valve hero name. */
@@ -49,23 +96,6 @@ export function getRawHeroEntry(heroTag?: string | null): ArmoryEntry | undefine
   if (!heroTag) return undefined
   const key = normalizeEntityTag(heroTag)
   return armoryIndex.get(key) ?? armoryIndex.get(normalizeEntityTag(getCanonicalHero(heroTag)))
-}
-
-const otherArmoryIndex = new Map<string, RawCategoryEntry>()
-const categoryNames = new Map<string, string>()
-const categories: CatalogEntry[] = []
-
-for (const [key, entry] of Object.entries(rawOtherArmory)) {
-  const tag = entry.tag ?? key
-  otherArmoryIndex.set(normalizeEntityTag(key), entry)
-  otherArmoryIndex.set(normalizeEntityTag(tag), entry)
-  if (entry.name) categoryNames.set(tag.toLowerCase(), entry.name)
-  categories.push({
-    tag,
-    name: entry.name,
-    img: entry.img,
-    group: entry.g === 'interface' ? 'interface' : entry.g === 'world' ? 'world' : undefined
-  })
 }
 
 export function formatCatalogName(tag?: string | null): string {
@@ -107,8 +137,6 @@ function sortModsByRarity(entry: ArmoryEntry): ArmoryEntry {
   }
 }
 
-const prepared = new Map<string, ArmoryEntry | null>()
-
 /**
  * Resolve a hero or non-hero category to its slot armory.
  * Returns `null` when nothing is known about the tag. The result is memoised per tag —
@@ -128,21 +156,6 @@ export function resolveArmoryEntry(tag?: string | null, catalogEntry?: CatalogEn
   prepared.set(key, resolved)
   return resolved
 }
-
-/** Other names that resolve to this hero's schema owner, so search can match them. */
-function aliasesFor(tag: string): string[] {
-  const canonical = getCanonicalHero(tag)
-  return Object.entries(HERO_ALIASES)
-    .filter(([key, target]) => target === canonical && key !== tag)
-    .map(([key]) => key)
-}
-
-const heroes: CatalogEntry[] = Object.entries(rawHeroArmory).map(([tag, entry]) => ({
-  tag,
-  name: formatCatalogName(tag),
-  attribute: isHeroAttribute(entry.attribute) ? entry.attribute : undefined,
-  alias: aliasesFor(tag)
-}))
 
 export function listHeroes(): CatalogEntry[] {
   return heroes

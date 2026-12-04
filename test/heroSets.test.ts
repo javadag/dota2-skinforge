@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
+import './helpers/loadCatalog'
 import armoryData from '../data/heroes_armory.json'
 import { resolveArmoryEntry } from '../src/shared/armory/armoryCatalog'
 import { getHeroSets } from '../src/shared/armory/heroSets'

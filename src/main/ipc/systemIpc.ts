@@ -3,14 +3,28 @@
  */
 
 import { ipcMain, shell } from 'electron'
+import type { RawCategoryEntry } from '../../shared/armory/armoryTypes'
 import { APP_CONFIG } from '../../shared/constants/appConfig'
 import { IPC_CHANNELS } from '../../shared/types/ipc'
 import { getRuntimeAppVersion } from '../services/app/appPaths'
 import { storedModFolder } from '../services/app/settingsService'
+import { loadArmory } from '../services/assets/armoryService'
+import { loadManifest } from '../services/assets/cosmeticAssets'
 import { launchDotaViaSteam, resolveDotaPathAsync } from '../services/dota/dotaService'
 import * as pipeline from '../services/pipeline'
 
 export function registerSystemIpc() {
+  ipcMain.handle(IPC_CHANNELS.systemGetCatalogData, () => {
+    const armory = loadArmory()
+    const manifest = loadManifest()
+    return {
+      heroes: armory.heroes,
+      other: armory.other as Record<string, RawCategoryEntry>,
+      reconnectRules: manifest.reconnectRules ?? [],
+      setExcludedItems: manifest.setExcludedItems ?? {}
+    }
+  })
+
   ipcMain.handle(IPC_CHANNELS.systemGetInitialData, async () => {
     const dotaPath = await resolveDotaPathAsync()
     const status = await pipeline.checkStatusAsync(dotaPath, storedModFolder())
