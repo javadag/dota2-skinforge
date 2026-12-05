@@ -1,7 +1,29 @@
-import { applySplices, cloneNode, detectEol, getString, isNode, parseVdf, serializeValue, setEntry, type Splice } from '../modifier/vdf'
+import {
+  applySplices,
+  cloneNode,
+  detectEol,
+  getNode,
+  getString,
+  isNode,
+  parseVdf,
+  removeKey,
+  serializeValue,
+  setEntry,
+  type Splice,
+  type VdfNode
+} from '../modifier/vdf'
+import { assetModifiers } from '../modifier/visuals'
+import { readItemsSection } from '../pipeline/itemsGamePatcher'
 
 export const HERO_PORTRAITS_PATH = 'scripts/npc/portraits.txt'
 export const HERO_PORTRAITS_CARD_PATH = 'scripts/npc/portraits_card.txt'
+
+const PORTRAIT_BG_COLOR_KEYS = [
+  'PortraitBackgroundColor1',
+  'PortraitBackgroundColor2',
+  'PortraitBackgroundColor3',
+  'PortraitBackgroundColor4'
+] as const
 
 export interface HeroPortraitRemap {
   /** Canonical hero name (e.g. `phantom_assassin`), used to remap `npc_dota_hero_<hero>` in `portraits_card.txt`. */
@@ -19,6 +41,72 @@ export interface HeroPortraitRemap {
 
 function normalizeModelKey(modelPath: string): string {
   return modelPath.replace(/\\/g, '/').toLowerCase()
+}
+
+function isNeutralWhiteColor(value: string | undefined): boolean {
+  if (!value) return false
+  const parts = value.trim().split(/\s+/)
+  if (parts.length !== 3) return false
+  return parts.every((part) => {
+    const n = Number(part)
+    return Number.isFinite(n) && Math.abs(n - 1) < 1e-4
+  })
+}
+
+function hasNeutralWhiteTint(node: VdfNode): boolean {
+  return (
+    isNeutralWhiteColor(getString(node, 'PortraitBackgroundColor1')) &&
+    isNeutralWhiteColor(getString(node, 'PortraitBackgroundColor2')) &&
+    isNeutralWhiteColor(getString(node, 'PortraitBackgroundColor3'))
+  )
+}
+
+function hasNonWhiteStockColors(node: VdfNode): boolean {
+  return PORTRAIT_BG_COLOR_KEYS.some((key) => {
+    const val = getString(node, key)
+    return val !== undefined && !isNeutralWhiteColor(val)
+  })
+}
+
+/**
+ * Preserve the vanilla hero's `PortraitBackgroundTexture` for reconnect safety, and restore
+ * its matching `PortraitBackgroundColor1..4` whenever the texture was switched back to vanilla
+ * or when a tinted vanilla texture (e.g. Dragon Knight's `portraitbackground_gradient_btm.vmat`)
+ * would otherwise inherit a painted Persona/Arcana's neutral-white (`1 1 1`) tint.
+ */
+export function preserveVanillaPortraitBackground(merged: VdfNode, vanilla: VdfNode): boolean {
+  const stockBg = getString(vanilla, 'PortraitBackgroundTexture')
+  if (!stockBg) return false
+
+  let changed = false
+  const sourceBg = getString(merged, 'PortraitBackgroundTexture')
+  const textureChanged = !sourceBg || normalizeModelKey(sourceBg) !== normalizeModelKey(stockBg)
+  if (textureChanged) {
+    setEntry(merged, 'PortraitBackgroundTexture', stockBg)
+    changed = true
+  }
+
+  // Restore vanilla tint colors when we switched the background texture back to vanilla,
+  // or when an overlay patch already swapped the texture to vanilla but left neutral-white
+  // (`1 1 1`) tint values from a pre-painted Persona/Arcana texture.
+  const shouldRestoreColors = textureChanged || (hasNeutralWhiteTint(merged) && hasNonWhiteStockColors(vanilla))
+  if (shouldRestoreColors) {
+    for (const key of PORTRAIT_BG_COLOR_KEYS) {
+      const stockColor = getString(vanilla, key)
+      const currentColor = getString(merged, key)
+      if (stockColor !== undefined) {
+        if (currentColor !== stockColor) {
+          setEntry(merged, key, stockColor)
+          changed = true
+        }
+      } else if (currentColor !== undefined) {
+        removeKey(merged, key)
+        changed = true
+      }
+    }
+  }
+
+  return changed
 }
 
 /**
@@ -69,8 +157,7 @@ export function remapHeroPortraits(stockText: string, remaps: Iterable<HeroPortr
       additions.push(`\t"${baseModel.replace(/\\/g, '/')}"${eol}\t${replacement}${eol}`)
     } else if (isNode(target.value)) {
       const merged = cloneNode(sourceNode)
-      const stockBg = getString(target.value, 'PortraitBackgroundTexture')
-      if (stockBg) setEntry(merged, 'PortraitBackgroundTexture', stockBg)
+      preserveVanillaPortraitBackground(merged, target.value)
       const mergedText = serializeValue(merged, 1, eol)
       if (serializeValue(target.value, 1, eol) !== mergedText) {
         splices.push({ start: target.valueStart, end: target.valueEnd, text: mergedText })
@@ -144,8 +231,7 @@ export function remapHeroPortraitCards(
 
     handledHeroes.add(heroKey)
     const merged = cloneNode(sourceNode)
-    const stockBg = getString(target.value, 'PortraitBackgroundTexture')
-    if (stockBg) setEntry(merged, 'PortraitBackgroundTexture', stockBg)
+    preserveVanillaPortraitBackground(merged, target.value)
     const mergedText = serializeValue(merged, 1, eol)
     if (serializeValue(target.value, 1, eol) !== mergedText) {
       splices.push({ start: target.valueStart, end: target.valueEnd, text: mergedText })
@@ -153,4 +239,52 @@ export function remapHeroPortraitCards(
   }
 
   return splices.length ? Buffer.from(applySplices(stockCardText, splices), 'utf8') : null
+}
+
+/**
+ * Normalize `portrait_game` modifiers inside overlay-patched `items_game.txt` item blocks so
+ * runtime HUD portrait overrides stay consistent with `portraits.txt`: keep the vanilla
+ * hero's reconnect-safe `PortraitBackgroundTexture` and its matching `PortraitBackgroundColor1..4`.
+ */
+export function normalizePortraitGameModifiers(schemaContent: string, stockPortraitsText: string, targetIds: ReadonlySet<string>): string {
+  if (targetIds.size === 0 || !stockPortraitsText) return schemaContent
+
+  const stock = parseVdf(stockPortraitsText)
+  if (stock.key.toLowerCase() !== 'portraits') return schemaContent
+  const stockByKey = new Map(stock.root.entries.map((entry) => [normalizeModelKey(entry.key), entry]))
+
+  const blocks = readItemsSection(schemaContent).blocks
+  const eol = detectEol(schemaContent)
+  const splices: Splice[] = []
+
+  for (const id of targetIds) {
+    const span = blocks.get(id)
+    if (!span) continue
+    const blockText = schemaContent.slice(span.start, span.end)
+    if (!blockText.includes('portrait_game')) continue
+
+    const root = parseVdf(blockText).root
+    const visuals = getNode(root, 'visuals')
+    if (!visuals || visuals.opaque) continue
+
+    let blockChanged = false
+    for (const entry of assetModifiers(visuals)) {
+      if (!isNode(entry.value) || getString(entry.value, 'type') !== 'portrait_game') continue
+      const asset = getString(entry.value, 'asset')
+      if (!asset) continue
+      const stockEntry = stockByKey.get(normalizeModelKey(asset))
+      if (!stockEntry || !isNode(stockEntry.value)) continue
+      const modNode = getNode(entry.value, 'modifier')
+      if (!modNode || modNode.opaque) continue
+      if (preserveVanillaPortraitBackground(modNode, stockEntry.value)) {
+        blockChanged = true
+      }
+    }
+
+    if (blockChanged) {
+      splices.push({ start: span.start, end: span.end, text: serializeValue(root, 2, eol) })
+    }
+  }
+
+  return splices.length ? applySplices(schemaContent, splices) : schemaContent
 }

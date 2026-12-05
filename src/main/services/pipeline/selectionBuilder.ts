@@ -26,6 +26,7 @@ import * as cosmeticAssets from '../assets/cosmeticAssets'
 import {
   HERO_PORTRAITS_CARD_PATH,
   HERO_PORTRAITS_PATH,
+  normalizePortraitGameModifiers,
   remapHeroPortraitCards,
   remapHeroPortraits,
   type HeroPortraitRemap
@@ -423,9 +424,11 @@ export async function buildSelectionPack(
       overlayPortraitOverrides.byAsset
     )
   ]
+  const stockPortraitsText =
+    portraitRemaps.length || overlayPortraitOverrides.byItemId.size
+      ? (readEntry(dotaVpkIndex, HERO_PORTRAITS_PATH)?.toString('utf8') ?? '')
+      : ''
   if (portraitRemaps.length) {
-    const stockPortraits = readEntry(dotaVpkIndex, HERO_PORTRAITS_PATH)
-    const stockPortraitsText = stockPortraits?.toString('utf8') ?? ''
     if (stockPortraitsText) {
       const remappedPortraits = remapHeroPortraits(stockPortraitsText, portraitRemaps)
       if (remappedPortraits) stageEntry(HERO_PORTRAITS_PATH, remappedPortraits, true)
@@ -567,6 +570,10 @@ export async function buildSelectionPack(
     }
     if (skippedPortraitChanges.size) {
       schemaContent = itemsGamePatcher.applyItemBlocks(schemaContent, skippedPortraitChanges, { sanitize: false }).text
+    }
+    if (stockPortraitsText && overlayPortraitOverrides.byItemId.size) {
+      const portraitPatchIds = new Set([...overlayTargetIds, ...overlayPortraitOverrides.byItemId.keys()])
+      schemaContent = normalizePortraitGameModifiers(schemaContent, stockPortraitsText, portraitPatchIds)
     }
   }
 
