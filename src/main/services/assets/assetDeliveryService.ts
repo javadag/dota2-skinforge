@@ -35,7 +35,6 @@ const DOWNLOAD_IDLE_TIMEOUT_MS = 30_000
 const MAX_DOWNLOAD_ATTEMPTS = 3
 const RETRY_BASE_DELAY_MS = 500
 
-let cachedRemoteManifest: AssetPackageManifest | null = null
 const inFlightDownloads = new Map<string, Promise<string>>()
 
 /**
@@ -114,7 +113,10 @@ export function formatDownloadError(group: string, err: unknown, options?: { has
 }
 
 /**
- * Reads the bundled fallback package manifest.
+ * Reads the bundled cosmetic package manifest (`data/cosmetic-packages.json`).
+ *
+ * Each app build ships its own hash-pinned `.tar.br` package manifest so older
+ * versions never collide with newer R2 uploads or legacy `.zip` manifests.
  */
 export function getBundledPackageManifest(): AssetPackageManifest {
   try {
@@ -125,38 +127,14 @@ export function getBundledPackageManifest(): AssetPackageManifest {
   } catch {
     // Return empty fallback
   }
-  return { version: 1, generatedAt: '', packages: {} }
+  return { version: 2, generatedAt: '', packages: {} }
 }
 
 /**
- * Fetches the latest packages.json manifest from Cloudflare R2, falling back to local bundled copy if offline.
+ * Returns the bundled cosmetic package manifest without hitting the legacy remote `packages.json`.
  */
-export async function fetchPackageManifest(fetchImpl = getDefaultFetch()): Promise<AssetPackageManifest> {
-  if (cachedRemoteManifest) return cachedRemoteManifest
-  const bundled = getBundledPackageManifest()
-  if (bundled.version === 2 && bundled.appVersion === APP_CONFIG.version) return bundled
-
-  const manifestUrl = `${APP_CONFIG.cdnUrl}/cosmetic-assets/packages.json`
-  try {
-    const res = await fetchImpl(manifestUrl, {
-      signal: AbortSignal.timeout(6000)
-    })
-    if (res.ok) {
-      const data = (await res.json()) as AssetPackageManifest
-      if (data && data.packages) {
-        cachedRemoteManifest = {
-          ...data,
-          // Remote entries win over bundled entries so CDN updates take effect.
-          packages: { ...bundled.packages, ...data.packages }
-        }
-        return cachedRemoteManifest
-      }
-    }
-  } catch {
-    // Failed or offline; return bundled without caching so reconnects retry R2.
-  }
-
-  return bundled
+export async function fetchPackageManifest(): Promise<AssetPackageManifest> {
+  return getBundledPackageManifest()
 }
 
 /**
@@ -424,7 +402,7 @@ export async function ensurePackagesForGroups(
   fetchImpl = getDefaultFetch()
 ): Promise<void> {
   const neededGroups = new Set(['_global', ...groups])
-  const packageManifest = await fetchPackageManifest(fetchImpl)
+  const packageManifest = await fetchPackageManifest()
 
   for (const group of neededGroups) {
     const packageEntry = packageManifest.packages[group]

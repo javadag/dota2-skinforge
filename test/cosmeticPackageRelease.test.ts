@@ -47,7 +47,7 @@ test('release checks reject missing groups, mutable names, and missing or change
   )
 })
 
-test('prepared builds use their bundled package manifest without fetching the legacy manifest', async (t) => {
+test('builds always use their bundled package manifest without fetching legacy remote packages.json', async (t) => {
   const resources = fs.mkdtempSync(path.join(os.tmpdir(), 'skinforge-package-resources-'))
   const original = Object.getOwnPropertyDescriptor(process, 'resourcesPath')
   t.after(() => {
@@ -56,10 +56,13 @@ test('prepared builds use their bundled package manifest without fetching the le
     fs.rmSync(resources, { recursive: true, force: true })
   })
   Object.defineProperty(process, 'resourcesPath', { configurable: true, value: resources })
-  const manifest = { version: 2, generatedAt: '', appVersion: APP_CONFIG.version, packages: { _global: archive } }
   fs.mkdirSync(path.join(resources, 'data'))
-  fs.writeFileSync(path.join(resources, 'data', 'cosmetic-packages.json'), JSON.stringify(manifest))
-  const network = t.mock.fn(async () => new Response(null, { status: 404 }))
-  assert.deepEqual(await fetchPackageManifest(network), manifest)
-  assert.equal(network.mock.callCount(), 0)
+
+  const prepared = { version: 2, generatedAt: '', appVersion: APP_CONFIG.version, packages: { _global: archive } }
+  fs.writeFileSync(path.join(resources, 'data', 'cosmetic-packages.json'), JSON.stringify(prepared))
+  assert.deepEqual(await fetchPackageManifest(), prepared)
+
+  const devManifest = { version: 1, generatedAt: '', packages: { _global: archive } }
+  fs.writeFileSync(path.join(resources, 'data', 'cosmetic-packages.json'), JSON.stringify(devManifest))
+  assert.deepEqual(await fetchPackageManifest(), devManifest)
 })

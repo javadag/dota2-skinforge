@@ -26,7 +26,7 @@ For later releases, pass `--group` once per changed group. The following command
 npm run sync:assets -- --upload --group crystal_maiden
 ```
 
-If the packages are already published and the assets are unchanged, skip this step. The upload adds versioned archive files and keeps the legacy CDN manifest available for older builds. Keep published archives available while builds that use them are supported.
+If the packages are already published and the assets are unchanged, skip this step. The upload adds immutable hash-versioned `.tar.br` archives referenced directly by the app's bundled `data/cosmetic-packages.json` (the app never fetches a remote `packages.json`). Keep published archives available while builds that reference them are supported.
 
 ## 3. Prepare and test the release
 
@@ -51,7 +51,7 @@ git tag -a "v$version" -m "Release v$version"
 git push origin "v$version"
 ```
 
-The tag push triggers the [GitHub release workflow](.github/workflows/release.yml). It checks the pinned cosmetic archives and bundled icons before building the Windows release. Check the workflow run in GitHub Actions for the result.
+The tag push triggers the [GitHub release workflow](.github/workflows/release.yml). It checks the pinned cosmetic archives and bundled icons, builds both the Windows executables and the experimental Linux `AppImage`, and publishes them with a combined `SHA256SUMS.txt`. Check the workflow run in GitHub Actions for the result.
 
 ## 5. Update release notes and close fixed issues
 
