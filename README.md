@@ -7,7 +7,7 @@
     <a href="https://github.com/javadag/dota2-skinforge/releases/latest"><img src="https://img.shields.io/github/v/release/javadag/dota2-skinforge?label=Latest%20Release&color=7c3aed" alt="Latest Release" /></a>
     <a href="https://github.com/javadag/dota2-skinforge/releases"><img src="https://img.shields.io/github/downloads/javadag/dota2-skinforge/total?label=Downloads&color=10b981" alt="Total Downloads" /></a>
     <a href="https://github.com/javadag/dota2-skinforge/stargazers"><img src="https://img.shields.io/github/stars/javadag/dota2-skinforge?style=flat&color=f59e0b" alt="GitHub Stars" /></a>
-    <a href="https://www.microsoft.com/windows"><img src="https://img.shields.io/badge/Platform-Windows%2010%2F11-blue.svg" alt="Platform: Windows" /></a>
+    <a href="https://github.com/javadag/dota2-skinforge/releases/latest"><img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20Linux%20(Experimental)-blue.svg" alt="Platform: Windows and Linux (Experimental)" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-slate.svg" alt="License: MIT" /></a>
   </p>
 
@@ -26,7 +26,7 @@
   </p>
 </div>
 
-**Dota 2 SkinForge** is a free, open-source Windows desktop app that lets you equip official Dota 2 cosmetics — **Arcanas, Immortals, Personas, Complete Sets, Styles, Terrains, Weather, Couriers, Wards, Creeps, Towers, Music Packs, Announcers, HUDs, and Ability Icons** — locally and client-side using Valve's native Source 2 VPK asset-mounting system.
+**Dota 2 SkinForge** is a free, open-source desktop app for **Windows** (and **Linux — Experimental**) that lets you equip official Dota 2 cosmetics — **Arcanas, Immortals, Personas, Complete Sets, Styles, Terrains, Weather, Couriers, Wards, Creeps, Towers, Music Packs, Announcers, HUDs, and Ability Icons** — locally and client-side using Valve's native Source 2 VPK asset-mounting system.
 
 > **Use at Your Own Risk** — Read the [Disclaimer](#disclaimer) below before using.
 
@@ -39,8 +39,9 @@
 ## Quick Start
 
 1. **Download** the latest release from **[GitHub Releases](https://github.com/javadag/dota2-skinforge/releases/latest)**:
-   - **`Dota2SkinForge-Portable.exe`** — Single-file portable app (no installation required)
+   - **`Dota2SkinForge-Portable.exe`** — Windows single-file portable app (no installation required)
    - **`Dota2SkinForge-Setup-vX.X.X.exe`** — Standard Windows installer
+   - **`Dota2SkinForge-Linux-x64.AppImage`** — Experimental Linux x64 AppImage (`chmod +x` and run; use `--appimage-extract-and-run --no-sandbox` if your distro restricts FUSE or the Electron sandbox)
 2. **Pick your cosmetics** across **Heroes**, **World**, and **Interface** (individual slots, styles, Personas, or one-click full sets).
 3. **Click `Apply Mods`**, then launch Dota 2 with **`Play`** (make sure Dota 2 is closed while applying or restoring).
 
@@ -142,9 +143,9 @@ Windows SmartScreen warns on unsigned open-source `.exe` files that haven't purc
 
 Prerequisites:
 
-- Windows 10 / 11
+- Windows 10 / 11 or Linux x64 (Linux NativeAOT builds also need `clang` and `zlib1g-dev`)
 - [Node.js](https://nodejs.org/) >= 18
-- [.NET 10 SDK](https://dotnet.microsoft.com/download) (required for `npm run build:win` / `build:wearable-merger`)
+- [.NET 10 SDK](https://dotnet.microsoft.com/download) (required for `npm run build:win`, `npm run build:linux`, and `build:wearable-merger`)
 - Dota 2 installed via Steam
 
 ```powershell
