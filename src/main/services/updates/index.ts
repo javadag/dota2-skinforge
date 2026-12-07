@@ -1,0 +1,6 @@
+export { checkForUpdates, getReleaseNotesForVersion } from './checkForUpdates'
+export { downloadUpdate, type DownloadUpdateOptions } from './downloadUpdate'
+export { cleanupStaleUpdates, installUpdate, type InstallUpdateOptions } from './installUpdate'
+export { buildPortableReplaceScript, type PortableReplaceScriptOptions } from './portableReplaceScript'
+export { isNewerVersion, parseChecksums, parseReleaseInfo } from './releaseMetadata'
+export { validateUpdateInstallPath, verifyFileSha256 } from './updateVerification'

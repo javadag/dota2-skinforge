@@ -1,4 +1,4 @@
-import { getCanonicalHero } from '../constants/heroAliases'
+import { getCanonicalHero } from './heroAliases'
 
 /**
  * Optional per-slot override for automatic reconnect wearable merging.

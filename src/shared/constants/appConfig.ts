@@ -17,10 +17,12 @@ export interface AppConfig {
   bugReportUrl: string
 }
 
+const FALLBACK_MOD_FOLDER = 'skinforge'
+
 export const APP_CONFIG: AppConfig = {
   name: pkg.productName || 'Dota 2 SkinForge',
   shortName: pkg.shortName || 'SkinForge',
-  modFolder: pkg.modFolder || 'skinforge',
+  modFolder: pkg.modFolder || FALLBACK_MOD_FOLDER,
   version: pkg.version,
   displayVersion: `v${pkg.version}`,
   tagline: pkg.tagline || 'Cosmetic Suite',
@@ -74,7 +76,7 @@ export function isValidModFolder(value: string): boolean {
 
 /** Return a safe mod folder name, falling back to `APP_CONFIG.modFolder` for invalid or reserved names. */
 export function sanitizeModFolder(raw: unknown, fallback = APP_CONFIG.modFolder): string {
-  const safeFallback = isValidModFolder(fallback) ? fallback.trim() : 'skinforge'
+  const safeFallback = isValidModFolder(fallback) ? fallback.trim() : FALLBACK_MOD_FOLDER
   if (typeof raw !== 'string') return safeFallback
   const trimmed = raw.trim()
   return isValidModFolder(trimmed) ? trimmed : safeFallback

@@ -3,9 +3,15 @@
  */
 
 import { app, BrowserWindow, dialog, ipcMain, nativeImage } from 'electron'
-import type { BugReportDiagnostics, BugReportResult } from '../../shared/utils/bugReport'
+import type { BugReportDiagnostics, BugReportResult } from '../../shared/bugReports'
 import { APP_CONFIG } from '../../shared/constants/appConfig'
-import { IPC_CHANNELS } from '../../shared/types/ipc'
+import type {
+  BugReportSubmitInput,
+  BugReportCommentInput,
+  BugReportContext,
+  BugReportContextInput
+} from '../../shared/ipc/bugReportPayloads.types'
+import { IPC_CHANNELS } from '../../shared/ipc/channels'
 import { getBugReportStatePath, getRuntimeAppVersion } from '../services/app/appPaths'
 import {
   collectDiagnostics,
@@ -14,21 +20,13 @@ import {
   getCapturedErrors,
   getInstallId,
   listBugReports,
-  submitBugReport,
-  type CommentInput,
-  type SubmitInput
-} from '../services/app/bugReportService'
-
-interface ContextInput {
-  activeTab?: string
-  dotaFound?: boolean
-  modsInstalled?: boolean
-}
+  submitBugReport
+} from '../services/bugReports'
 
 export function registerBugReportIpc(getMainWindow: () => BrowserWindow | null) {
   const stateFile = getBugReportStatePath()
 
-  ipcMain.handle(IPC_CHANNELS.bugReportContext, (_event, input?: ContextInput) => {
+  ipcMain.handle(IPC_CHANNELS.bugReportContext, (_event, input?: BugReportContextInput): BugReportContext => {
     const diagnostics: BugReportDiagnostics = collectDiagnostics({
       appName: APP_CONFIG.name,
       appVersion: getRuntimeAppVersion(),
@@ -65,7 +63,7 @@ export function registerBugReportIpc(getMainWindow: () => BrowserWindow | null) 
     return encoded ? { ok: true, ...encoded } : { ok: false, error: 'That file is not a usable image or is too large.' }
   })
 
-  ipcMain.handle(IPC_CHANNELS.bugReportSubmit, async (_event, input: SubmitInput): Promise<BugReportResult> => {
+  ipcMain.handle(IPC_CHANNELS.bugReportSubmit, async (_event, input: BugReportSubmitInput): Promise<BugReportResult> => {
     try {
       return await submitBugReport(input, { endpoint: APP_CONFIG.bugReportUrl, stateFile })
     } catch (e) {
@@ -83,7 +81,7 @@ export function registerBugReportIpc(getMainWindow: () => BrowserWindow | null) 
     }
   })
 
-  ipcMain.handle(IPC_CHANNELS.bugReportComment, async (_event, input: CommentInput) => {
+  ipcMain.handle(IPC_CHANNELS.bugReportComment, async (_event, input: BugReportCommentInput) => {
     try {
       return await commentOnBugReport(input, { endpoint: APP_CONFIG.bugReportUrl, stateFile })
     } catch (e) {

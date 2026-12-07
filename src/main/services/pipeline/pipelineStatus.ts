@@ -5,7 +5,7 @@
 import fs from 'fs'
 import path from 'path'
 import { APP_CONFIG } from '../../../shared/constants/appConfig'
-import type { PipelineStatus, ProgressCallback, StepProgress } from '../../../shared/types/ipc'
+import type { PipelineStatus, ProgressCallback, StepProgress } from '../../../shared/ipc/payloads.types'
 import { isDotaRunning, isDotaRunningAsync } from '../dota/dotaService'
 import * as gameinfo from '../dota/gameinfoService'
 import * as signatures from '../dota/signatureService'
@@ -14,7 +14,7 @@ import { assertDirVpk } from '../dota/vpkService'
 export { assertDirVpk, isDotaRunning, isDotaRunningAsync }
 export type { PipelineStatus, ProgressCallback, StepProgress }
 
-export const MOD_FOLDER_NAME = APP_CONFIG.modFolder || 'skinforge'
+export const MOD_FOLDER_NAME = APP_CONFIG.modFolder
 
 export function getBackupDir(dotaGameDir: string, modFolder = MOD_FOLDER_NAME): string {
   return path.join(dotaGameDir, `${modFolder}.backup`)

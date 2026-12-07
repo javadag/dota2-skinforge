@@ -5,9 +5,9 @@
  * this resolves each piece to the armory row it equips, so a piece's name, rarity and
  * icon are stored once (on the row) instead of being copied into every set that uses it.
  */
-import { findReconnectRule, type ReconnectRule } from '../utils/reconnectRules'
+import { findReconnectRule, type ReconnectRule } from './reconnectRules'
 import { getRawHeroArmory } from './armoryCatalog'
-import { normalizeEntityTag } from './armoryTypes'
+import { normalizeEntityTag } from './armoryIdentifiers'
 import {
   getSetEffectiveRarity,
   hydrateHeroSets,

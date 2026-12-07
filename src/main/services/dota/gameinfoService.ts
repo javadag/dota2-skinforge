@@ -6,8 +6,6 @@ import fs from 'fs'
 import path from 'path'
 import { APP_CONFIG } from '../../../shared/constants/appConfig'
 
-const DEFAULT_MOD_FOLDER = APP_CONFIG.modFolder || 'skinforge'
-
 export function getGameinfoPath(dotaGameDir: string): string {
   return path.join(dotaGameDir, 'dota', 'gameinfo_branchspecific.gi')
 }
@@ -135,8 +133,8 @@ function addModEntries(content: string, modFolderName: string): string {
   return lines.join('\r\n')
 }
 
-export type GameinfoInjectStatus = 'already_configured' | 'updated'
-export type GameinfoRestoreStatus = 'restored_from_backup' | 'reset_to_clean'
+type GameinfoInjectStatus = 'already_configured' | 'updated'
+type GameinfoRestoreStatus = 'restored_from_backup' | 'reset_to_clean'
 
 export interface GameinfoInjectResult {
   success: true
@@ -150,7 +148,7 @@ export interface GameinfoRestoreResult {
 
 export function injectSearchPaths(
   dotaGameDir: string,
-  modFolderName = DEFAULT_MOD_FOLDER,
+  modFolderName = APP_CONFIG.modFolder,
   backupDir: string | null = null
 ): GameinfoInjectResult {
   const filePath = getGameinfoPath(dotaGameDir)

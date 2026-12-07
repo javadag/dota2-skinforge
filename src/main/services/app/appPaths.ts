@@ -26,6 +26,8 @@ export function getRuntimeAppVersion(): string {
 }
 
 export function getAppRoot(): string {
+  const envRoot = process.env.SKINFORGE_APP_ROOT?.trim()
+  if (envRoot) return envRoot
   if (cachedRoot) return cachedRoot
 
   const electronApp = getElectronApp()
@@ -85,9 +87,11 @@ export function getStagingPackPath(): string {
 
 /** Writable file path inside `.state/`, creating parent directories if needed. */
 export function ensureStateFilePath(...subpaths: string[]): string {
+  const envState = process.env.SKINFORGE_STATE_DIR?.trim()
   const electronApp = getElectronApp()
   const root =
-    electronApp && electronApp.isPackaged ? path.join(electronApp.getPath('userData'), '.state') : path.join(getAppRoot(), '.state')
+    envState ||
+    (electronApp && electronApp.isPackaged ? path.join(electronApp.getPath('userData'), '.state') : path.join(getAppRoot(), '.state'))
   const full = path.join(root, ...subpaths)
   fs.mkdirSync(path.dirname(full), { recursive: true })
   return full

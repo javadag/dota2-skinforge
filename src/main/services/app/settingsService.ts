@@ -8,7 +8,7 @@
 import fs from 'fs'
 import path from 'path'
 import { APP_CONFIG, normalizeProxyUrl, sanitizeModFolder } from '../../../shared/constants/appConfig'
-import type { AppSettingsPayload } from '../../../shared/types/ipc'
+import type { AppSettingsPayload } from '../../../shared/settings/appSettings'
 import { getElectronApp, getSettingsFilePath } from './appPaths'
 
 export function readStoredSettings(): AppSettingsPayload {

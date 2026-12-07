@@ -2,8 +2,9 @@
  * Dota 2 SkinForge — Cosmetic Rarity Configuration & Classification
  */
 
-export type ItemRarity =
-  'arcana' | 'persona' | 'immortal' | 'legendary' | 'mythical' | 'rare' | 'uncommon' | 'common' | 'taunt' | 'voice' | 'ambient' | 'default'
+import { PICKER_RARITY_ORDER, type ArmoryRarity, type ItemRarity } from '../constants/dotaConstants'
+
+export { PICKER_RARITY_ORDER, type ItemRarity }
 
 export interface RarityConfigItem {
   name: string
@@ -109,7 +110,7 @@ export const RARITY_CONFIG: Record<ItemRarity, RarityConfigItem> = {
 }
 
 /** Canonical rarest-first ranking (higher number = rarer). Single source of truth. */
-export const RARITY_RANK: Record<string, number> = {
+export const RARITY_RANK: Record<ItemRarity | ArmoryRarity, number> = {
   arcana: 8,
   immortal: 7,
   legendary: 6,
@@ -117,6 +118,7 @@ export const RARITY_RANK: Record<string, number> = {
   rare: 4,
   uncommon: 3,
   common: 2,
+  ancient: 4,
   seasonal: 1,
   persona: 1,
   taunt: 0,
@@ -126,8 +128,46 @@ export const RARITY_RANK: Record<string, number> = {
 }
 
 export function rarityRank(rarity?: string): number {
-  return RARITY_RANK[(rarity || '').toLowerCase().trim()] ?? 0
+  const key = (rarity || '').toLowerCase().trim()
+  return key in RARITY_RANK ? RARITY_RANK[key as keyof typeof RARITY_RANK] : 0
 }
+
+/**
+ * Ordered substring rules mapping raw Valve rarity tags to UI rarity buckets.
+ * Order matters: `uncommon` must precede `common`, and `arcana`/`persona` precede generic tags.
+ */
+const RARITY_TAG_RULES: ReadonlyArray<readonly [needle: string, rarity: ItemRarity]> = [
+  ['arcana', 'arcana'],
+  ['persona', 'persona'],
+  ['immortal', 'immortal'],
+  ['legendary', 'legendary'],
+  ['mythical', 'mythical'],
+  ['uncommon', 'uncommon'],
+  ['common', 'common'],
+  ['rare', 'rare'],
+  ['seasonal', 'rare'],
+  ['ancient', 'rare'],
+  ['taunt', 'taunt'],
+  ['voice', 'voice'],
+  ['sound', 'voice'],
+  ['gem', 'ambient'],
+  ['ambient', 'ambient'],
+  ['particle', 'ambient']
+]
+
+/**
+ * Fallback name heuristics ONLY when the rarity tag is completely absent.
+ * Never infer 'immortal' or 'golden' from item names (e.g. "Immortals Pride", "Golden Walrus Whacker").
+ */
+const RARITY_NAME_FALLBACK_RULES: ReadonlyArray<readonly [needle: string, rarity: ItemRarity]> = [
+  ['taunt:', 'taunt'],
+  ['voice pack', 'voice'],
+  ['announcer', 'voice'],
+  ['ambient', 'ambient'],
+  ['particle', 'ambient'],
+  ['arcana', 'arcana'],
+  ['persona', 'persona']
+]
 
 export function getItemRarityKey(item?: ItemDescriptor | null): ItemRarity {
   if (!item) return 'default'
@@ -135,28 +175,18 @@ export function getItemRarityKey(item?: ItemDescriptor | null): ItemRarity {
   const tag = (item.rarity || '').toLowerCase().trim()
 
   // 1. Prioritize authoritative Valve tag / rarity
-  if (tag.includes('arcana')) return 'arcana'
-  if (tag.includes('persona')) return 'persona'
-  if (tag.includes('immortal')) return 'immortal'
-  if (tag.includes('legendary')) return 'legendary'
-  if (tag.includes('mythical')) return 'mythical'
-  if (tag.includes('uncommon')) return 'uncommon'
-  if (tag.includes('common')) return 'common'
-  if (tag.includes('rare')) return 'rare'
-  if (tag.includes('seasonal') || tag.includes('ancient')) return 'rare'
-  if (tag.includes('taunt')) return 'taunt'
-  if (tag.includes('voice') || tag.includes('sound')) return 'voice'
-  if (tag.includes('gem') || tag.includes('ambient') || tag.includes('particle')) return 'ambient'
+  if (tag) {
+    for (const [needle, rarity] of RARITY_TAG_RULES) {
+      if (tag.includes(needle)) return rarity
+    }
+    return 'rare'
+  }
 
   // 2. Fallback heuristic ONLY when tag is completely absent
-  // Never infer 'immortal' or 'golden' from item names (e.g. "Immortals Pride", "Golden Walrus Whacker")
-  if (!tag) {
-    const name = (item.name || '').toLowerCase()
-    if (name.includes('taunt:') || name.startsWith('taunt')) return 'taunt'
-    if (name.includes('voice pack') || name.includes('announcer')) return 'voice'
-    if (name.includes('ambient') || name.includes('particle')) return 'ambient'
-    if (name.includes('arcana')) return 'arcana'
-    if (name.includes('persona')) return 'persona'
+  const name = (item.name || '').toLowerCase()
+  if (name.startsWith('taunt')) return 'taunt'
+  for (const [needle, rarity] of RARITY_NAME_FALLBACK_RULES) {
+    if (name.includes(needle)) return rarity
   }
 
   return 'rare'

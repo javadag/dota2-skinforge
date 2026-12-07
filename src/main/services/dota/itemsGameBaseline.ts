@@ -11,7 +11,7 @@ import crypto from 'crypto'
 import fs from 'fs'
 
 import { ensureStateFilePath } from '../app/appPaths'
-import { readItemsSection } from '../pipeline/itemsGamePatcher'
+import { readItemsSection } from '../modifier/itemBlocks'
 
 export interface Baseline {
   takenAt: string

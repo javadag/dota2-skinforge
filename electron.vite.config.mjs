@@ -82,7 +82,8 @@ export default defineConfig({
     build: {
       rollupOptions: {
         input: {
-          index: resolve(projectRoot, 'src/main/index.ts')
+          index: resolve(projectRoot, 'src/main/index.ts'),
+          packBuilderWorker: resolve(projectRoot, 'src/main/services/pipeline/packBuilderWorker.ts')
         }
       }
     }

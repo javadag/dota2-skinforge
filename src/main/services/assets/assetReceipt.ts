@@ -1,21 +1,9 @@
-/**
- * Item asset receipt.
- *
- * For one cosmetic, work out every file the game would have to load to draw it, by
- * following the item's own declarations and then following the files themselves:
- *
- *   item block -> model -> its materials -> their textures
- *              -> effect entries -> their particle files -> their child particles + materials
- *
- * This is the answer to "what does this item actually need", computed from the game's data
- * instead of a hand-written list. It is read-only: it never changes a pack.
- */
-
-import { readEntry, type VpkIndex } from '../dota/vpkService'
 import { baseModelForHero } from '../modifier/heroBaseModels'
-import { buildSchema, defaultFor, type SchemaIndex, type SchemaItem } from '../modifier/schema'
-import { getNode, getString, isNode, materializeDeep } from '../modifier/vdf'
+import { type SchemaIndex, buildSchema, type SchemaItem, defaultFor } from '../modifier/schema'
+import { materializeDeep, getNode, isNode, getString } from '../modifier/vdf'
 import { assetModifiers, staticSocketModifiers } from '../modifier/visuals'
+import { type ReceiptOptions, readerFor, LEAF_ASSET_KINDS, kindOf, refsInside } from './readAssetDependencies'
+export { type ReceiptOptions } from './readAssetDependencies'
 
 export interface AssetFile {
   /** Path inside the pack. */
@@ -49,78 +37,6 @@ export interface AssetReceipt {
   /** Effects that create something new, so they have no vanilla file to replace. */
   spawns: SpawnEffect[]
   missing: string[]
-}
-
-const ASSET_REF = /[a-z0-9_][a-z0-9_./-]{5,}\.(?:vmdl|vmat|vtex|vpcf|vsndevts|vsnd|vsnap)(?:_c)?(?![a-z0-9_./-])/g
-
-function kindOf(p: string): AssetFile['kind'] {
-  if (p.endsWith('.vmdl')) return 'model'
-  if (p.endsWith('.vpcf')) return 'effect'
-  if (p.endsWith('.vmat')) return 'material'
-  if (p.endsWith('.vtex')) return 'texture'
-  if (p.endsWith('.vsnd')) return 'sound'
-  if (p.endsWith('.vsndevts')) return 'soundevent'
-  return 'snapshot'
-}
-
-/** Every asset path mentioned inside a compiled file. */
-function refsInside(bytes: Buffer): string[] {
-  const text = bytes.toString('latin1')
-  const out = new Set<string>()
-  for (const m of text.matchAll(ASSET_REF)) {
-    const ref = m[0].replace(/^[^a-z0-9]+/, '').replace(/_c$/, '')
-    if (ref.startsWith('dota_addons/') || ref.startsWith('#')) continue
-    if (!/^(materials|models|particles|sounds|soundevents)\//.test(ref)) continue
-    // `.vsnap` only lives under particles/; anything else is a mis-joined string.
-    if (ref.endsWith('.vsnap') && !ref.startsWith('particles/')) continue
-    out.add(ref)
-  }
-  return [...out]
-}
-
-export interface ReceiptOptions {
-  index?: VpkIndex
-  indexes?: VpkIndex[]
-  /** Cache of archive lookups, so a whole build reuses one pass. */
-  cache?: Map<string, Buffer | null>
-}
-
-const LEAF_ASSET_KINDS = new Set<AssetFile['kind']>(['texture', 'sound', 'snapshot'])
-
-function readerFor(options: ReceiptOptions) {
-  const cache = options.cache ?? new Map<string, Buffer | null>()
-  const indices: VpkIndex[] = [...(options.indexes ?? []), ...(options.index ? [options.index] : [])]
-
-  const exists = (rel: string): boolean => {
-    const clean = rel.replace(/\\/g, '/')
-    if (cache.has(clean)) return cache.get(clean) !== null
-    for (const candidate of clean.endsWith('_c') ? [clean] : [`${clean}_c`, clean]) {
-      for (const idx of indices) {
-        if (idx.entries.has(candidate)) return true
-      }
-    }
-    return false
-  }
-
-  const read = (rel: string): Buffer | null => {
-    const clean = rel.replace(/\\/g, '/')
-    if (cache.has(clean)) return cache.get(clean) ?? null
-    let found: Buffer | null = null
-    for (const candidate of clean.endsWith('_c') ? [clean] : [`${clean}_c`, clean]) {
-      for (const idx of indices) {
-        const bytes = readEntry(idx, candidate)
-        if (bytes) {
-          found = bytes
-          break
-        }
-      }
-      if (found) break
-    }
-    cache.set(clean, found)
-    return found
-  }
-
-  return { exists, read }
 }
 
 export function receiptFor(schemaText: string, itemId: string, options: ReceiptOptions, prebuilt?: SchemaIndex): AssetReceipt | null {

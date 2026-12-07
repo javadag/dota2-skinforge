@@ -25,7 +25,7 @@ import {
   type VdfNode
 } from '../../modifier/vdf'
 import { assetModifiers, mergeAssetModifiers } from '../../modifier/visuals'
-import { applyItemBlocks, readItemsSection } from '../itemsGamePatcher'
+import { applyItemBlocks, readItemsSection } from '../../modifier/itemBlocks'
 
 function findAdditionalWearable(visuals: VdfNode | undefined, model: string): VdfNode | undefined {
   return assetModifiers(visuals)

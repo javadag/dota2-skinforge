@@ -1,12 +1,12 @@
-import { getCanonicalHero } from '../../../shared/constants/heroAliases'
+import { getCanonicalHero } from '../../../shared/armory/heroAliases'
 import { applySplices, detectEol, isNode, parseVdf, serializeValue, type Splice } from '../modifier/vdf'
 
 export const LOADOUT_PORTRAITS_PATH = 'scripts/npc/portraits_full_body_loadout.txt'
 
+// Extra non-hero model keys bundled in `_global/scripts/npc/portraits_full_body_loadout.txt`
+// that belong to a hero's alternate form (e.g. Dragon Knight's Elder Dragon form).
 const extraPortraits: Record<string, string[]> = {
-  broodmother: ['npc_dota_broodmother_spiderling_persona-1'],
-  dragon_knight: ['models/heroes/dragon_knight/dragon_knight_dragon.vmdl'],
-  shadow_shaman: ['npc_dota_shadow_shaman_ward']
+  dragon_knight: ['models/heroes/dragon_knight/dragon_knight_dragon.vmdl']
 }
 
 /** Keep Valve's config and replace only the preview blocks for the active overlays. */

@@ -1,0 +1,5 @@
+export { encodeBugScreenshot } from './encodeBugScreenshot'
+export { collectDiagnostics, getCapturedErrors, installMainErrorCapture, type DiagnosticsInput } from './reportDiagnostics'
+export { getInstallId } from './reportState'
+export { LOCAL_DUPLICATE_WINDOW_MS, SUBMIT_COOLDOWN_MS, submitBugReport } from './submitBugReport'
+export { commentOnBugReport, listBugReports } from './trackBugReports'

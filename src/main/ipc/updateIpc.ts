@@ -4,12 +4,13 @@
 
 import { BrowserWindow, ipcMain } from 'electron'
 import { APP_CONFIG } from '../../shared/constants/appConfig'
-import { IPC_CHANNELS } from '../../shared/types/ipc'
+import type { DownloadUpdateInput, InstallUpdateInput, ReleaseNotesInfo, UpdateInfo } from '../../shared/ipc/updatePayloads.types'
+import { IPC_CHANNELS } from '../../shared/ipc/channels'
 import { getRuntimeAppVersion } from '../services/app/appPaths'
-import { checkForUpdates, downloadUpdate, getReleaseNotesForVersion, installUpdate } from '../services/app/updateService'
+import { checkForUpdates, downloadUpdate, getReleaseNotesForVersion, installUpdate } from '../services/updates'
 
 export function registerUpdateIpc(getMainWindow: () => BrowserWindow | null) {
-  ipcMain.handle(IPC_CHANNELS.updateCheck, async () => {
+  ipcMain.handle(IPC_CHANNELS.updateCheck, async (): Promise<UpdateInfo> => {
     try {
       return await checkForUpdates(getRuntimeAppVersion())
     } catch (e: unknown) {
@@ -17,7 +18,7 @@ export function registerUpdateIpc(getMainWindow: () => BrowserWindow | null) {
     }
   })
 
-  ipcMain.handle(IPC_CHANNELS.updateGetReleaseNotes, async (_event, version: string) => {
+  ipcMain.handle(IPC_CHANNELS.updateGetReleaseNotes, async (_event, version: string): Promise<ReleaseNotesInfo> => {
     const requestedVersion = version || getRuntimeAppVersion()
     try {
       return await getReleaseNotesForVersion(requestedVersion)
@@ -33,7 +34,7 @@ export function registerUpdateIpc(getMainWindow: () => BrowserWindow | null) {
     }
   })
 
-  ipcMain.handle(IPC_CHANNELS.updateDownload, async (_event, payload: { assetUrl: string; filename: string; expectedSha256?: string }) => {
+  ipcMain.handle(IPC_CHANNELS.updateDownload, async (_event, payload: DownloadUpdateInput) => {
     if (!payload || typeof payload.assetUrl !== 'string' || typeof payload.filename !== 'string') {
       return { ok: false, error: 'Invalid update download payload.' }
     }
@@ -51,7 +52,7 @@ export function registerUpdateIpc(getMainWindow: () => BrowserWindow | null) {
     )
   })
 
-  ipcMain.handle(IPC_CHANNELS.updateInstall, async (_event, payload: { filePath: string; expectedSha256?: string }) => {
+  ipcMain.handle(IPC_CHANNELS.updateInstall, async (_event, payload: InstallUpdateInput) => {
     if (!payload || typeof payload.filePath !== 'string') {
       return { ok: false, error: 'Invalid update install payload.' }
     }

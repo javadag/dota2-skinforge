@@ -9,10 +9,12 @@ import { pathToFileURL } from 'url'
 import { APP_CONFIG } from '../shared/constants/appConfig'
 import { registerIpcHandlers } from './ipc'
 import { getAssetsPath, loadLocalEnvFile } from './services/app/appPaths'
-import { installMainErrorCapture } from './services/app/bugReportService'
+import { installMainErrorCapture } from './services/bugReports'
 import { applyProxyFromSettings } from './services/app/networkProxyService'
 import { migrateLegacySettings } from './services/app/settingsService'
-import { cleanupStaleUpdates } from './services/app/updateService'
+import { loadWindowState, trackWindowState } from './services/app/windowState'
+import { createStatusWatcher } from './services/dota/dotaStatusWatcher'
+import { cleanupStaleUpdates } from './services/updates'
 import { ensureIconPack, registerIconProtocol, registerIconScheme } from './services/assets/iconPackService'
 
 // Load local .env overrides (e.g. SKINFORGE_ASSET_SOURCE) in unpackaged dev/preview runs
@@ -28,6 +30,7 @@ app.setName(APP_CONFIG.name)
 registerIconScheme()
 
 let mainWindow: BrowserWindow | null = null
+const statusWatcher = createStatusWatcher(() => mainWindow)
 
 function getPreloadPath() {
   const mjsPath = path.join(__dirname, '../preload/index.mjs')
@@ -47,9 +50,12 @@ function getAppIconPath(): string {
 }
 
 function createWindow() {
+  const winState = loadWindowState()
   mainWindow = new BrowserWindow({
-    width: 1340,
-    height: 900,
+    width: winState.width,
+    height: winState.height,
+    x: winState.x,
+    y: winState.y,
     minWidth: 1100,
     minHeight: 700,
     backgroundColor: '#090b10',
@@ -104,11 +110,20 @@ function createWindow() {
     mainWindow.loadFile(path.join(__dirname, '../renderer/index.html'))
   }
 
+  trackWindowState(mainWindow)
+
   mainWindow.once('ready-to-show', () => {
+    if (winState.isMaximized) mainWindow?.maximize()
     mainWindow?.show()
+    statusWatcher.start()
+  })
+
+  mainWindow.on('focus', () => {
+    statusWatcher.checkOnFocus()
   })
 
   mainWindow.on('closed', () => {
+    statusWatcher.stop()
     mainWindow = null
   })
 }

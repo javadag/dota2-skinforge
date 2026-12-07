@@ -1,7 +1,6 @@
 import { getRawHeroArmory } from './armoryCatalog'
-import { isHeroAttribute, normalizeEntityTag, type HeroAttribute } from './armoryTypes'
-
-export { isHeroAttribute, type HeroAttribute }
+import { isHeroAttribute, normalizeEntityTag } from './armoryIdentifiers'
+import { HERO_ATTRIBUTE_LABELS, type HeroAttribute } from '../constants/dotaConstants'
 
 /**
  * A hero's primary attribute lives on its armory entry — `npm run armory` writes it from
@@ -22,16 +21,5 @@ export function getHeroAttribute(tag?: string | null): HeroAttribute {
 }
 
 export function getAttrLabel(attr?: HeroAttribute | string | null): string {
-  switch (attr) {
-    case 'str':
-      return 'Strength'
-    case 'agi':
-      return 'Agility'
-    case 'int':
-      return 'Intelligence'
-    case 'uni':
-      return 'Universal'
-    default:
-      return 'Strength'
-  }
+  return attr && isHeroAttribute(attr) ? HERO_ATTRIBUTE_LABELS[attr] : HERO_ATTRIBUTE_LABELS.str
 }

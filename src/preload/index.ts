@@ -4,7 +4,10 @@
 
 import { contextBridge, ipcRenderer } from 'electron'
 import { APP_CONFIG } from '../shared/constants/appConfig'
-import { IPC_CHANNELS, type SkinforgeBridge, type StepProgress, type UpdateDownloadProgress } from '../shared/types/ipc'
+import { IPC_CHANNELS } from '../shared/ipc/channels'
+import { type SkinforgeBridge } from '../shared/ipc/bridge.types'
+import { type PipelineStatus, type StepProgress } from '../shared/ipc/payloads.types'
+import { type UpdateDownloadProgress } from '../shared/ipc/updatePayloads.types'
 
 const api: SkinforgeBridge = {
   getInitialData: () => ipcRenderer.invoke(IPC_CHANNELS.systemGetInitialData),
@@ -15,6 +18,7 @@ const api: SkinforgeBridge = {
     ipcRenderer.invoke(IPC_CHANNELS.modsGetHeroAbilityIcons, customPath, hero, slots, styles),
   installMods: (customPath, equipped, customizations, abilityIcons) =>
     ipcRenderer.invoke(IPC_CHANNELS.modsInstall, customPath, equipped, customizations, abilityIcons),
+  cancelInstall: () => ipcRenderer.invoke(IPC_CHANNELS.modsCancelInstall),
   uninstallMods: (customPath) => ipcRenderer.invoke(IPC_CHANNELS.modsUninstall, customPath),
   openExternal: (url) => ipcRenderer.invoke(IPC_CHANNELS.systemOpenExternal, url),
   launchDota: (launchArgs) => ipcRenderer.invoke(IPC_CHANNELS.systemLaunchDota, launchArgs),
@@ -22,11 +26,20 @@ const api: SkinforgeBridge = {
   writeSettings: (settings) => ipcRenderer.invoke(IPC_CHANNELS.settingsWrite, settings),
   getCacheStats: () => ipcRenderer.invoke(IPC_CHANNELS.settingsGetIconPackStats),
   clearIconCache: () => ipcRenderer.invoke(IPC_CHANNELS.settingsResetIconPacks),
+  getAssetCacheStats: () => ipcRenderer.invoke(IPC_CHANNELS.settingsGetAssetCacheStats),
+  clearAssetCache: () => ipcRenderer.invoke(IPC_CHANNELS.settingsClearAssetCache),
   onInstallProgress: (cb) => {
     const listener = (_e: Electron.IpcRendererEvent, data: StepProgress) => cb(data)
     ipcRenderer.on(IPC_CHANNELS.modsInstallProgress, listener)
     return () => {
       ipcRenderer.removeListener(IPC_CHANNELS.modsInstallProgress, listener)
+    }
+  },
+  onStatusChanged: (cb) => {
+    const listener = (_e: Electron.IpcRendererEvent, data: PipelineStatus) => cb(data)
+    ipcRenderer.on(IPC_CHANNELS.modsStatusChanged, listener)
+    return () => {
+      ipcRenderer.removeListener(IPC_CHANNELS.modsStatusChanged, listener)
     }
   },
   checkForUpdates: () => ipcRenderer.invoke(IPC_CHANNELS.updateCheck),

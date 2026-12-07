@@ -1,6 +1,7 @@
+import { ITEMS_GAME_VPK_PATH } from '../dota/vpkFormat'
 import path from 'node:path'
 import { getStyleOptionsByName, resolveCosmeticStyle } from '../../../shared/armory/itemStyles'
-import type { HeroAbilityIcons } from '../../../shared/types/abilityIcons'
+import type { HeroAbilityIcons } from '../../../shared/armory/abilityIcons'
 import { getOrLoadVpkIndex, readEntry, type VpkIndex } from '../dota/vpkService'
 import { buildPlan, buildSchema, ownerFor, personaItemFor, type SchemaIndex, type SchemaItem } from '../modifier'
 import { getNode, getString, isNode, materializeDeep, parseVdf, type VdfNode } from '../modifier/vdf'
@@ -74,7 +75,7 @@ const previewSchemas = new WeakMap<VpkIndex, { text: string; schema: ReturnType<
 function getOrBuildPreviewSchema(index: VpkIndex) {
   let current = previewSchemas.get(index)
   if (!current) {
-    const text = readEntry(index, 'scripts/items/items_game.txt')?.toString('utf8')
+    const text = readEntry(index, ITEMS_GAME_VPK_PATH)?.toString('utf8')
     if (!text) throw new Error('Dota item schema is missing.')
     const localizationText = readEntry(index, 'resource/localization/abilities_english.txt')?.toString('utf8')
     const icons = getAbilityIconManifest()

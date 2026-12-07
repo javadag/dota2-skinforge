@@ -11,7 +11,7 @@ import type { VpkPackEntry } from '../../dota/vpkService'
 import type { AppliedPatch } from '../../modifier/compile'
 import { baseModelForHero } from '../../modifier/heroBaseModels'
 import { detectEol, getString, parseVdf, removeKey, serializeValue } from '../../modifier/vdf'
-import { applyItemBlocks, readItemsSection } from '../itemsGamePatcher'
+import { applyItemBlocks, readItemsSection } from '../../modifier/itemBlocks'
 
 /**
  * Find `${hero}/${slot}` keys for picked items that belong to the same armory set as an

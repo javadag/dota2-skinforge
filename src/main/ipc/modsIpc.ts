@@ -3,9 +3,10 @@
  */
 
 import { BrowserWindow, ipcMain } from 'electron'
-import type { HeroAbilityIconOverrides } from '../../shared/types/abilityIcons'
-import type { HeroCustomizationsMap } from '../../shared/types/customization'
-import { IPC_CHANNELS, type StepProgress } from '../../shared/types/ipc'
+import type { HeroAbilityIconOverrides } from '../../shared/armory/abilityIcons'
+import type { HeroCustomizationsMap } from '../../shared/armory/customization'
+import { IPC_CHANNELS } from '../../shared/ipc/channels'
+import type { ModInstallResult, ModUninstallResult, StepProgress } from '../../shared/ipc/payloads.types'
 import { storedModFolder } from '../services/app/settingsService'
 import { getHeroAbilityIcons } from '../services/assets/abilityIconResolver'
 import { resolveDotaPathAsync } from '../services/dota/dotaService'
@@ -48,7 +49,7 @@ export function registerModsIpc(getMainWindow: () => BrowserWindow | null) {
       equipped?: Record<string, Record<string, string>>,
       customizations?: HeroCustomizationsMap,
       abilityIcons?: HeroAbilityIconOverrides
-    ) => {
+    ): Promise<ModInstallResult> => {
       try {
         const dotaPath = await resolveDotaPathAsync(customPath)
         return await pipeline.installMods(dotaPath, equipped || {}, customizations || {}, sendProgress, {
@@ -61,7 +62,11 @@ export function registerModsIpc(getMainWindow: () => BrowserWindow | null) {
     }
   )
 
-  ipcMain.handle(IPC_CHANNELS.modsUninstall, async (_event, customPath?: string) => {
+  ipcMain.handle(IPC_CHANNELS.modsCancelInstall, async () => {
+    return pipeline.cancelActiveInstall()
+  })
+
+  ipcMain.handle(IPC_CHANNELS.modsUninstall, async (_event, customPath?: string): Promise<ModUninstallResult> => {
     try {
       const dotaPath = await resolveDotaPathAsync(customPath)
       return await pipeline.uninstallMods(dotaPath, sendProgress, storedModFolder())

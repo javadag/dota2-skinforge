@@ -14,19 +14,11 @@
  * Results are memoised per tag and shared between callers, so treat them as read-only.
  */
 
-import { HERO_ALIASES, getCanonicalHero } from '../constants/heroAliases'
-import {
-  isHeroAttribute,
-  normalizeEntityTag,
-  type ArmoryEntry,
-  type ArmoryItem,
-  type ArmorySlot,
-  type CatalogEntry,
-  type RawCategoryEntry
-} from './armoryTypes'
+import { HERO_ALIASES, getCanonicalHero } from './heroAliases'
+import { isCategoryGroup, isHeroAttribute, normalizeEntityTag } from './armoryIdentifiers'
+import { SPECIAL_SLOTS } from '../constants/dotaConstants'
+import type { ArmoryEntry, ArmoryItem, ArmorySlot, CatalogEntry, RawCategoryEntry } from './armory.types'
 import { getItemRarityKey, rarityRank } from './rarityConfig'
-
-export { normalizeEntityTag, type ArmoryEntry, type ArmoryItem, type ArmorySlot, type CatalogEntry, type RawCategoryEntry }
 
 let rawHeroArmory: Record<string, ArmoryEntry> = {}
 let rawOtherArmory: Record<string, RawCategoryEntry> = {}
@@ -74,7 +66,7 @@ export function initArmoryCatalog(heroData: Record<string, ArmoryEntry>, otherDa
       tag,
       name: entry.name,
       img: entry.img,
-      group: entry.g === 'interface' ? 'interface' : entry.g === 'world' ? 'world' : undefined
+      group: isCategoryGroup(entry.g) ? entry.g : undefined
     })
   }
 
@@ -113,7 +105,7 @@ function cleanSlots(entry: { tag?: string; slots: ArmorySlot[] }): ArmoryEntry {
   return {
     tag: entry.tag,
     slots: entry.slots
-      .filter((s) => s.slot !== 'taunt')
+      .filter((s) => s.slot !== SPECIAL_SLOTS.TAUNT)
       .map((s) => ({
         ...s,
         mods: s.mods.filter((m) => !m.name.toLowerCase().includes('diretide shimmer costume'))

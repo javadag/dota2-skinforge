@@ -3,14 +3,14 @@
  * Runs last in the post-compile pipeline so manual user choices override both wearables and overlays.
  */
 
-import type { HeroAbilityIconOverrides } from '../../../../shared/types/abilityIcons'
+import type { HeroAbilityIconOverrides } from '../../../../shared/armory/abilityIcons'
 import { getHeroAbilitySlots, hasAbilityIconTexture, readAbilityIconModifiers } from '../../assets/abilityIconResolver'
 import { getAbilityIconManifest } from '../../assets/iconPackService'
 import type { VpkIndex } from '../../dota/vpkService'
 import { ownerFor, type SchemaIndex } from '../../modifier'
 import { applySplices, detectEol, getNode, parseVdf, serializeValue, setEntry, type Splice } from '../../modifier/vdf'
 import { mergeAssetModifiers } from '../../modifier/visuals'
-import { readItemsSection } from '../itemsGamePatcher'
+import { readItemsSection } from '../../modifier/itemBlocks'
 
 export function applyAbilityIconOverrides(
   content: string,

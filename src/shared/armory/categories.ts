@@ -1,4 +1,4 @@
-export type ArmoryCategoryGroup = 'hero' | 'world' | 'interface'
+import type { ArmoryCategoryGroup } from '../constants/dotaConstants'
 
 export interface ArmoryCategoryMeta {
   name: string

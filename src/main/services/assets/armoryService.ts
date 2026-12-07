@@ -7,11 +7,10 @@
  */
 
 import fs from 'fs'
-import { normalizeEntityTag, type ArmoryEntry, type ArmoryItem, type ArmorySlot } from '../../../shared/armory/armoryTypes'
-import { getCanonicalHero } from '../../../shared/constants/heroAliases'
+import { normalizeEntityTag } from '../../../shared/armory/armoryIdentifiers'
+import type { ArmoryEntry } from '../../../shared/armory/armory.types'
+import { getCanonicalHero } from '../../../shared/armory/heroAliases'
 import { getDataPath } from '../app/appPaths'
-
-export { type ArmoryEntry, type ArmoryItem as ArmoryMod, type ArmorySlot }
 
 export interface Armory {
   heroes: Record<string, ArmoryEntry>

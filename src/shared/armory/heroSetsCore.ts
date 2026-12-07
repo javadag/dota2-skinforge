@@ -5,20 +5,21 @@
  * embed duplicate copies of `heroes_armory.json` or `reconnect-rules.json`.
  */
 
-import type { ArmoryEntry, ArmoryItem, ArmorySetDef } from './armoryTypes'
+import type { ArmoryEntry, ArmoryItem, ArmoryRarity, ArmorySetDef } from './armory.types'
+import { isArmoryRarity } from './armoryIdentifiers'
 import { rarityRank } from './rarityConfig'
 
 export interface HeroSetItem {
   slot: string
   name: string
-  rarity?: string
+  rarity?: ArmoryRarity
   img?: string
 }
 
 export interface HeroSet {
   id: string
   name: string
-  rarity?: string
+  rarity?: ArmoryRarity
   img?: string
   isPersona?: boolean
   items: HeroSetItem[]
@@ -27,13 +28,15 @@ export interface HeroSet {
 export type SetExclusionsMap = Partial<Record<string, ArmorySetDef['items']>>
 
 /** Determine the highest/effective rarity of a set (accounting for Arcana/Immortal pieces). */
-export function getSetEffectiveRarity(set: HeroSet): string {
+export function getSetEffectiveRarity(set: HeroSet): ArmoryRarity {
   if (set.isPersona) return 'persona'
-  let bestRarity = (set.rarity || '').toLowerCase().trim() || 'common'
+  const rawSetRarity = (set.rarity || '').toLowerCase().trim()
+  let bestRarity: ArmoryRarity = isArmoryRarity(rawSetRarity) ? rawSetRarity : 'common'
   let bestScore = rarityRank(bestRarity)
 
   for (const it of set.items || []) {
     const itRarity = (it.rarity || '').toLowerCase().trim()
+    if (!isArmoryRarity(itRarity)) continue
     const itScore = rarityRank(itRarity)
     if (itScore > bestScore) {
       bestScore = itScore

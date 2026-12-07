@@ -6,9 +6,9 @@
  */
 
 import itemStylesData from '../../../data/itemStyles.json'
-import type { HeroCustomizationsMap } from '../types/customization'
+import type { HeroCustomizationsMap } from './customization'
 
-export interface StyleOption {
+export interface CatalogStyleOption {
   index: number
   name: string
   /** Present only on synthetic styles that do not exist in Valve's schema (for schema fallback). */
@@ -21,7 +21,7 @@ export interface StyleOption {
 
 interface StylesEntry {
   note?: string
-  styles: StyleOption[]
+  styles: CatalogStyleOption[]
 }
 
 const items: Record<string, StylesEntry> = (itemStylesData as { items?: Record<string, StylesEntry> })?.items ?? {}
@@ -71,7 +71,7 @@ function findEntry(itemName: string): StylesEntry | undefined {
 }
 
 /** Style metadata declared by the generated armory styles, looked up by item display name. */
-export function getStyleOptionsByName(itemName?: string): StyleOption[] {
+export function getStyleOptionsByName(itemName?: string): CatalogStyleOption[] {
   if (!itemName) return []
   return findEntry(itemName)?.styles ?? []
 }
@@ -96,7 +96,7 @@ export function resolveCosmeticStyle(itemName?: string, style?: number): number 
  * ` - <style name>` variant row maps to that option and ` - Style <n>` maps to n-1 (the
  * rule the install pipeline applies); anything else means the default, index 0.
  */
-export function inferStyleIndex(itemName: string | undefined, options: StyleOption[]): number {
+export function inferStyleIndex(itemName: string | undefined, options: CatalogStyleOption[]): number {
   if (!itemName || options.length === 0) return 0
   const dashIndex = itemName.lastIndexOf(' - ')
   if (dashIndex > 0) {
@@ -119,7 +119,7 @@ export function inferStyleIndex(itemName: string | undefined, options: StyleOpti
  * What the picker should offer for a style list: the schema's options, with an explicit
  * Default prepended when they skip index 0. A list of one means there is no choice.
  */
-export function displayStyleOptions(styles: StyleOption[]): StyleOption[] {
+export function displayStyleOptions(styles: CatalogStyleOption[]): CatalogStyleOption[] {
   if (styles.length === 0) return []
   return styles[0].index !== 0 ? [{ index: 0, name: 'Default' }, ...styles] : styles
 }

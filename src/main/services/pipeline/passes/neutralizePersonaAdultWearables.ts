@@ -18,7 +18,7 @@
 
 import { isPersonaSlot, type SchemaIndex } from '../../modifier/schema'
 import { cloneNode, detectEol, getNode, getString, parseVdf, removeKey, serializeValue, setEntry, type VdfNode } from '../../modifier/vdf'
-import { applyItemBlocks, readItemsSection } from '../itemsGamePatcher'
+import { applyItemBlocks, readItemsSection } from '../../modifier/itemBlocks'
 
 const INVISIBLE_MODEL = 'models/development/invisiblebox.vmdl'
 

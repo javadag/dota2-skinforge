@@ -17,7 +17,7 @@ import type { AppliedPatch } from '../../modifier/compile'
 import type { SchemaIndex } from '../../modifier/schema'
 import { applySplices, escapeToken, find, getNode, getString, isNode, parseVdf, type Splice } from '../../modifier/vdf'
 import { assetModifiers } from '../../modifier/visuals'
-import { readItemsSection } from '../itemsGamePatcher'
+import { readItemsSection } from '../../modifier/itemBlocks'
 
 const particlePath = /^particles\/.+\.vpcf$/
 const heroStockParticlePath = /^particles\/units\/heroes\/.+\.vpcf$/

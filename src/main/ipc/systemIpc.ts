@@ -3,9 +3,9 @@
  */
 
 import { ipcMain, shell } from 'electron'
-import type { RawCategoryEntry } from '../../shared/armory/armoryTypes'
+import type { RawCategoryEntry } from '../../shared/armory/armory.types'
 import { APP_CONFIG } from '../../shared/constants/appConfig'
-import { IPC_CHANNELS } from '../../shared/types/ipc'
+import { IPC_CHANNELS } from '../../shared/ipc/channels'
 import { getRuntimeAppVersion } from '../services/app/appPaths'
 import { storedModFolder } from '../services/app/settingsService'
 import { loadArmory } from '../services/assets/armoryService'
