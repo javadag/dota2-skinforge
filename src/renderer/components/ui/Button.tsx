@@ -1,14 +1,12 @@
-import { clsx } from 'clsx'
-import React from 'react'
-import { twMerge } from 'tailwind-merge'
+import { cn } from 'cn'
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'play' | 'ghost' | 'danger' | 'secondary' | 'icon'
   size?: 'sm' | 'md' | 'lg'
   glow?: boolean
 }
 
-export const Button: React.FC<ButtonProps> = ({ variant = 'primary', size = 'md', glow = false, className, children, ...props }) => {
+const Button = ({ variant = 'primary', size = 'md', glow = false, className, children, ...props }: ButtonProps) => {
   const base =
     'inline-flex items-center justify-center gap-2 rounded-lg font-semibold cursor-pointer select-none whitespace-nowrap shrink-0 transition-all outline-none disabled:opacity-50 disabled:pointer-events-none'
 
@@ -31,8 +29,10 @@ export const Button: React.FC<ButtonProps> = ({ variant = 'primary', size = 'md'
   const glowStyle = glow ? 'shadow-[0_0_18px_rgba(139,92,246,0.4)]' : ''
 
   return (
-    <button className={twMerge(clsx(base, variants[variant], variant !== 'icon' && sizes[size], glowStyle, className))} {...props}>
+    <button className={cn(base, variants[variant], variant !== 'icon' && sizes[size], glowStyle, className)} {...props}>
       {children}
     </button>
   )
 }
+
+export default Button

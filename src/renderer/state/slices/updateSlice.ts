@@ -1,6 +1,8 @@
 import type { StateCreator } from 'zustand'
-import type { ReleaseNotesInfo, UpdateDownloadProgress, UpdateInfo } from '../../../shared/types/ipc'
+import type { ReleaseNotesInfo, UpdateDownloadProgress, UpdateInfo } from '../../../shared/ipc/updatePayloads.types'
 import type { AppStoreState } from '../useAppStore'
+
+type WhatsNewInfo = ReleaseNotesInfo & { loading?: boolean }
 
 export type UpdateStatus = 'idle' | 'checking' | 'available' | 'up-to-date' | 'downloading' | 'downloaded' | 'error'
 
@@ -10,7 +12,7 @@ export interface UpdateSlice {
   updateProgress: UpdateDownloadProgress | null
   downloadedUpdatePath: string | null
   downloadedUpdateSha256: string | null
-  whatsNewInfo: ReleaseNotesInfo | null
+  whatsNewInfo: WhatsNewInfo | null
   isWhatsNewOpen: boolean
 
   checkForUpdates: (manual?: boolean) => Promise<void>

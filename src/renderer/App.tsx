@@ -1,21 +1,22 @@
-import React, { useEffect } from 'react'
-import { ConsoleFooter } from './components/layout/ConsoleFooter'
-import { Sidebar } from './components/layout/Sidebar'
-import { Topbar } from './components/layout/Topbar'
-import { BugReportModal } from './modals/BugReportModal'
-import { CosmeticPickerModal } from './modals/CosmeticPickerModal'
-import { DialogModal } from './modals/DialogModal'
-import { PresetNameModal } from './modals/PresetNameModal'
-import { UpdateModal } from './modals/UpdateModal'
-import { WhatsNewModal } from './modals/WhatsNewModal'
+import { Component, useEffect } from 'react'
+import ConsoleFooter from './components/layout/ConsoleFooter'
+import Sidebar from './components/layout/Sidebar'
+import Topbar from './components/layout/Topbar'
+import DialogModal from './components/ui/DialogModal'
+import AboutView from './features/about/AboutView'
+import ArmoryView from './features/armory/ArmoryView'
+import CosmeticPickerModal from './features/armory/CosmeticPickerModal'
+import GlobalSearchModal from './features/armory/GlobalSearchModal'
+import BugReportModal from './features/bugReports/BugReportModal'
+import LaunchView from './features/launch/LaunchView'
+import PresetNameModal from './features/presets/PresetNameModal'
+import PresetsView from './features/presets/PresetsView'
+import SettingsView from './features/settings/SettingsView'
+import UpdateModal from './features/updates/UpdateModal'
+import WhatsNewModal from './features/updates/WhatsNewModal'
 import { useAppStore } from './state/useAppStore'
-import { AboutView } from './views/AboutView'
-import { ArmoryView } from './views/ArmoryView'
-import { LaunchView } from './views/LaunchView'
-import { PresetsView } from './views/PresetsView'
-import { SettingsView } from './views/SettingsView'
 
-class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, { error: Error | null }> {
+class AppErrorBoundary extends Component<{ children: React.ReactNode }, { error: Error | null }> {
   state: { error: Error | null } = { error: null }
 
   static getDerivedStateFromError(error: Error) {
@@ -47,7 +48,7 @@ class AppErrorBoundary extends React.Component<{ children: React.ReactNode }, { 
   }
 }
 
-export const App = () => {
+const App = () => {
   const activeTab = useAppStore((s) => s.activeTab)
   const initApp = useAppStore((s) => s.initApp)
 
@@ -77,6 +78,7 @@ export const App = () => {
           <ConsoleFooter />
         </div>
         <CosmeticPickerModal />
+        <GlobalSearchModal />
         <PresetNameModal />
         <UpdateModal />
         <WhatsNewModal />
@@ -86,3 +88,5 @@ export const App = () => {
     </AppErrorBoundary>
   )
 }
+
+export default App

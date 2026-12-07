@@ -4,7 +4,7 @@
 
 import { getIconKey } from '../../shared/armory/iconKeys'
 import type { ItemDescriptor } from '../../shared/armory/rarityConfig'
-import { getCanonicalHero } from '../../shared/constants/heroAliases'
+import { getCanonicalHero } from '../../shared/armory/heroAliases'
 import { generateItemSvg } from './cardSvgGenerator'
 import { getCategorySvg } from './slotSvgIcons'
 

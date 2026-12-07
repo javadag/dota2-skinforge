@@ -1,8 +1,7 @@
 import { Bug, Globe, Info, Layers, LayoutGrid, Settings, Sparkles, Terminal } from 'lucide-react'
-import React from 'react'
 import { useAppStore } from '../../state/useAppStore'
 
-export const Sidebar: React.FC = () => {
+const Sidebar = () => {
   const activeTab = useAppStore((s) => s.activeTab)
   const activeCategoryGroup = useAppStore((s) => s.activeCategoryGroup)
   const setTab = useAppStore((s) => s.setTab)
@@ -164,3 +163,5 @@ export const Sidebar: React.FC = () => {
     </aside>
   )
 }
+
+export default Sidebar

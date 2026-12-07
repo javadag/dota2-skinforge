@@ -1,8 +1,8 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
 import { initArmoryCatalog } from '../shared/armory/armoryCatalog'
 import { initHeroSets } from '../shared/armory/heroSets'
-import { App } from './App'
+import App from './App'
 import './index.css'
 
 async function bootstrap() {
@@ -18,11 +18,11 @@ async function bootstrap() {
 
   const rootElement = document.getElementById('root')
   if (rootElement) {
-    const root = ReactDOM.createRoot(rootElement)
+    const root = createRoot(rootElement)
     root.render(
-      <React.StrictMode>
+      <StrictMode>
         <App />
-      </React.StrictMode>
+      </StrictMode>
     )
   }
 }

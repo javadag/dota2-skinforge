@@ -1,12 +1,12 @@
 import type { StateCreator } from 'zustand'
-import { resolveArmoryEntry, type ArmorySlot, type CatalogEntry } from '../../../shared/armory/armoryCatalog'
-import type { HeroAttribute } from '../../../shared/armory/attributes'
-import type { ArmoryCategoryGroup } from '../../../shared/constants/categories'
+import type { ArmorySlot, CatalogEntry, HeroAttribute } from '../../../shared/armory/armory.types'
+import { resolveArmoryEntry } from '../../../shared/armory/armoryCatalog'
+import { ArmoryCategoryGroup } from '../../../shared/constants/dotaConstants'
+import { readJsonStorage, STORAGE_KEYS, writeJsonStorage } from '../storage'
 import type { AppStoreState } from '../useAppStore'
 
 export type AppTab = 'heroes' | 'presets' | 'launch' | 'settings' | 'about'
 export type AttributeFilter = 'all' | HeroAttribute
-export type CategoryGroup = ArmoryCategoryGroup
 
 export interface DialogRequest {
   kind: 'alert' | 'confirm'
@@ -22,9 +22,12 @@ let pendingDialogResolve: ((confirmed: boolean) => void) | null = null
 export interface NavigationSlice {
   // Navigation & Filtering State
   activeTab: AppTab
-  activeCategoryGroup: CategoryGroup
+  activeCategoryGroup: ArmoryCategoryGroup
   attrFilter: AttributeFilter
   searchQuery: string
+  equippedOnly: boolean
+  favoritesOnly: boolean
+  favoriteHeroes: string[]
 
   // Modals & Panels State
   activeModalSlot: ArmorySlot | null
@@ -36,12 +39,16 @@ export interface NavigationSlice {
   isConsoleOpen: boolean
   isUpdateModalOpen: boolean
   isBugReportOpen: boolean
+  isGlobalSearchOpen: boolean
   dialog: DialogRequest | null
 
   // Navigation Actions
-  setTab: (tab: AppTab, category?: CategoryGroup | null) => void
+  setTab: (tab: AppTab, category?: ArmoryCategoryGroup | null) => void
   setAttrFilter: (attr: AttributeFilter) => void
   setSearchQuery: (query: string) => void
+  toggleEquippedOnly: () => void
+  toggleFavoritesOnly: () => void
+  toggleFavoriteHero: (heroTag: string) => void
 
   // Modal Actions
   openSlotModal: (hero: CatalogEntry, slot: ArmorySlot) => void
@@ -54,6 +61,7 @@ export interface NavigationSlice {
   setPatchAlertVisible: (visible: boolean) => void
   setUpdateModalOpen: (open: boolean) => void
   setBugReportOpen: (open: boolean) => void
+  setGlobalSearchOpen: (open: boolean) => void
   openAlert: (title: string, message: string) => Promise<void>
   openConfirm: (options: Omit<DialogRequest, 'kind'>) => Promise<boolean>
   resolveDialog: (confirmed: boolean) => void
@@ -64,6 +72,9 @@ export const createNavigationSlice: StateCreator<AppStoreState, [], [], Navigati
   activeCategoryGroup: 'hero',
   attrFilter: 'all',
   searchQuery: '',
+  equippedOnly: false,
+  favoritesOnly: false,
+  favoriteHeroes: readJsonStorage<string[]>(STORAGE_KEYS.favoriteHeroes, []).filter((v) => typeof v === 'string'),
 
   activeModalSlot: null,
   modalRarityFilter: 'all',
@@ -74,6 +85,7 @@ export const createNavigationSlice: StateCreator<AppStoreState, [], [], Navigati
   isConsoleOpen: false,
   isUpdateModalOpen: false,
   isBugReportOpen: false,
+  isGlobalSearchOpen: false,
   dialog: null,
 
   setTab: (tab, category = null) => {
@@ -86,6 +98,18 @@ export const createNavigationSlice: StateCreator<AppStoreState, [], [], Navigati
   setAttrFilter: (attr) => set({ attrFilter: attr }),
 
   setSearchQuery: (query) => set({ searchQuery: query }),
+
+  toggleEquippedOnly: () => set((state) => ({ equippedOnly: !state.equippedOnly })),
+
+  toggleFavoritesOnly: () => set((state) => ({ favoritesOnly: !state.favoritesOnly })),
+
+  toggleFavoriteHero: (heroTag) =>
+    set((state) => {
+      const exists = state.favoriteHeroes.includes(heroTag)
+      const favoriteHeroes = exists ? state.favoriteHeroes.filter((t) => t !== heroTag) : [...state.favoriteHeroes, heroTag]
+      writeJsonStorage(STORAGE_KEYS.favoriteHeroes, favoriteHeroes)
+      return { favoriteHeroes }
+    }),
 
   openSlotModal: (hero, slot) => {
     const armory = resolveArmoryEntry(hero.tag, hero)
@@ -118,6 +142,8 @@ export const createNavigationSlice: StateCreator<AppStoreState, [], [], Navigati
   setUpdateModalOpen: (open: boolean) => set({ isUpdateModalOpen: open }),
 
   setBugReportOpen: (open: boolean) => set({ isBugReportOpen: open }),
+
+  setGlobalSearchOpen: (open: boolean) => set({ isGlobalSearchOpen: open }),
 
   openAlert: (title, message) =>
     new Promise<void>((resolve) => {

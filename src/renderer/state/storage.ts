@@ -10,7 +10,9 @@ export const STORAGE_KEYS = {
   heroCustomizations: 'skinforge_hero_customizations',
   abilityIcons: 'skinforge_ability_icons',
   presets: 'skinforge_presets',
-  heroPresets: 'skinforge_hero_presets'
+  heroPresets: 'skinforge_hero_presets',
+  favoriteHeroes: 'skinforge_favorite_heroes',
+  lastAppliedSignature: 'skinforge_last_applied_signature'
 } as const
 
 export function isPlainObject(value: unknown): value is Record<string, unknown> {

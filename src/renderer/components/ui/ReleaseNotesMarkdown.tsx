@@ -1,4 +1,3 @@
-import React from 'react'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
@@ -26,7 +25,12 @@ const components: Components = {
   }
 }
 
-export const ReleaseNotesMarkdown: React.FC<{ children: string; className?: string }> = ({ children, className = '' }) => (
+interface ReleaseNotesMarkdownProps {
+  children: string
+  className?: string
+}
+
+const ReleaseNotesMarkdown = ({ children, className }: ReleaseNotesMarkdownProps) => (
   <div
     className={`select-text [&_p]:mb-2 [&_p:last-child]:mb-0 [&_h1]:mb-2 [&_h1]:text-base [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:mt-4 [&_h2]:text-sm [&_h2]:font-bold [&_h3]:mb-1 [&_h3]:mt-3 [&_h3]:font-semibold [&_ul]:mb-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:mb-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:my-0.5 [&_blockquote]:border-l-2 [&_blockquote]:border-white/20 [&_blockquote]:pl-3 [&_blockquote]:text-slate-400 [&_code]:rounded [&_code]:bg-white/10 [&_code]:px-1 [&_code]:font-mono [&_pre]:my-2 [&_pre]:overflow-x-auto [&_pre]:rounded [&_pre]:bg-black/40 [&_pre]:p-2 ${className}`}
   >
@@ -35,3 +39,5 @@ export const ReleaseNotesMarkdown: React.FC<{ children: string; className?: stri
     </ReactMarkdown>
   </div>
 )
+
+export default ReleaseNotesMarkdown

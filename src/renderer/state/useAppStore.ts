@@ -5,16 +5,17 @@
 
 import { create } from 'zustand'
 import { listCategories, listHeroes } from '../../shared/armory/armoryCatalog'
-import type { AppSettings, StepProgress } from '../../shared/types/ipc'
-import { createLoadoutSlice, type LoadoutSlice } from './slices/loadoutSlice'
+import { resolveAppSettings, type AppSettings } from '../../shared/settings/appSettings'
+import type { StepProgress } from '../../shared/ipc/payloads.types'
+import { createLoadoutSlice, type LoadoutSlice } from '../features/armory/state/loadoutSlice'
 import { createLogsSlice, type LogsSlice } from './slices/logsSlice'
 import { createNavigationSlice, type NavigationSlice } from './slices/navigationSlice'
 import { createPipelineSlice, isPatchReset, type PipelineSlice } from './slices/pipelineSlice'
-import { createPresetsSlice, type PresetsSlice } from './slices/presetsSlice'
-import { createSettingsSlice, DEFAULT_LAUNCH_OPTIONS, type SettingsSlice } from './slices/settingsSlice'
+import { createPresetsSlice, type PresetsSlice } from '../features/presets/state/presetsSlice'
+import { createSettingsSlice, type SettingsSlice } from './slices/settingsSlice'
 import { createUpdateSlice, type UpdateSlice } from './slices/updateSlice'
 
-export interface InitAppSlice {
+interface InitAppSlice {
   initApp: () => Promise<void>
 }
 
@@ -30,9 +31,9 @@ export type AppStoreState = NavigationSlice &
 // Re-export domain types and helpers used by components and tests
 export { type AttributeFilter } from './slices/navigationSlice'
 export { isPatchReset } from './slices/pipelineSlice'
-export { buildLaunchArgsString, DEFAULT_LAUNCH_OPTIONS, type LaunchOptionsSettings } from './slices/settingsSlice'
 
 let unsubscribeInstallProgress: (() => void) | undefined
+let unsubscribeStatusChanged: (() => void) | undefined
 let initAppPromise: Promise<void> | null = null
 
 export const useAppStore = create<AppStoreState>((set, get, store) => ({
@@ -60,6 +61,17 @@ export const useAppStore = create<AppStoreState>((set, get, store) => ({
           })
         }
 
+        if (window.skinforge && typeof window.skinforge.onStatusChanged === 'function') {
+          unsubscribeStatusChanged?.()
+          unsubscribeStatusChanged = window.skinforge.onStatusChanged((liveStatus) => {
+            const prevRunning = get().status?.dotaRunning
+            set({ status: liveStatus, patchAlertVisible: isPatchReset(liveStatus, get().settings.autoDetect) })
+            if (prevRunning && !liveStatus.dotaRunning) {
+              addLog('Dota 2 closed — ready to apply or restore mods.', 'info')
+            }
+          })
+        }
+
         if (!window.skinforge || typeof window.skinforge.getInitialData !== 'function') {
           throw new Error('IPC bridge window.skinforge is not available.')
         }
@@ -80,29 +92,11 @@ export const useAppStore = create<AppStoreState>((set, get, store) => ({
           // ignore
         }
 
-        const autoDetect = typeof savedSettings.autoDetect === 'boolean' ? savedSettings.autoDetect : true
-        set((state) => ({
-          dotaPath,
-          status,
-          patchAlertVisible: isPatchReset(status, autoDetect),
-          settings: {
-            ...state.settings,
-            dotaPath: typeof savedSettings.dotaPath === 'string' && savedSettings.dotaPath ? savedSettings.dotaPath : dotaPath,
-            modFolder: typeof savedSettings.modFolder === 'string' ? savedSettings.modFolder : 'skinforge',
-            autoDetect,
-            launchAfter: typeof savedSettings.launchAfter === 'boolean' ? savedSettings.launchAfter : false,
-            confirmRestore: typeof savedSettings.confirmRestore === 'boolean' ? savedSettings.confirmRestore : true,
-            autoCheckUpdates: typeof savedSettings.autoCheckUpdates === 'boolean' ? savedSettings.autoCheckUpdates : true,
-            launchOptions: {
-              ...DEFAULT_LAUNCH_OPTIONS,
-              ...(savedSettings.launchOptions || {})
-            },
-            proxyUrl: typeof savedSettings.proxyUrl === 'string' ? savedSettings.proxyUrl : ''
-          }
-        }))
+        const settings = resolveAppSettings(savedSettings, dotaPath)
+        set({ dotaPath, status, patchAlertVisible: isPatchReset(status, settings.autoDetect), settings })
 
         const installedVersion = window.appInfo?.version
-        if (installedVersion && savedSettings.lastSeenWhatsNewVersion !== installedVersion) {
+        if (installedVersion && settings.lastSeenWhatsNewVersion !== installedVersion) {
           void get().loadWhatsNew(installedVersion)
         }
 
@@ -111,6 +105,12 @@ export const useAppStore = create<AppStoreState>((set, get, store) => ({
           .getCacheStats()
           .then((cacheStats) => set({ cacheStats }))
           .catch(() => {})
+        if (typeof window.skinforge.getAssetCacheStats === 'function') {
+          window.skinforge
+            .getAssetCacheStats()
+            .then((assetCacheStats) => set({ assetCacheStats }))
+            .catch(() => {})
+        }
 
         addLog(`Loaded ${heroes.length} heroes from local database.`, 'success')
         if (dotaPath) {

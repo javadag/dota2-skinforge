@@ -1,16 +1,14 @@
-import { clsx } from 'clsx'
+import { cn } from 'cn'
 import { X } from 'lucide-react'
-import React, { useEffect, useRef } from 'react'
-import { twMerge } from 'tailwind-merge'
+import { useEffect, useRef } from 'react'
 
 // Track open modals in mount/open order so pressing Escape closes only the topmost dialog.
 const openModalStack: symbol[] = []
 
-export interface ModalProps {
+interface ModalProps {
   id?: string
   isOpen: boolean
   onClose: () => void
-  /** Set false while an async action (e.g. download/submit) should prevent closing. */
   canClose?: boolean
   overlayRef?: React.Ref<HTMLDivElement>
   overlayClassName?: string
@@ -22,7 +20,7 @@ export interface ModalProps {
   children: React.ReactNode
 }
 
-export const Modal: React.FC<ModalProps> = ({
+const Modal = ({
   id,
   isOpen,
   onClose,
@@ -35,7 +33,7 @@ export const Modal: React.FC<ModalProps> = ({
   className,
   bodyClassName,
   children
-}) => {
+}: ModalProps) => {
   const mouseDownOnBackdrop = useRef(false)
   const stackTokenRef = useRef<symbol | null>(null)
   const onCloseRef = useRef(onClose)
@@ -72,11 +70,9 @@ export const Modal: React.FC<ModalProps> = ({
       ref={overlayRef}
       role="dialog"
       aria-modal="true"
-      className={twMerge(
-        clsx(
-          'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200',
-          overlayClassName
-        )
+      className={cn(
+        'fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md animate-in fade-in duration-200',
+        overlayClassName
       )}
       onMouseDown={(e) => {
         mouseDownOnBackdrop.current = e.target === e.currentTarget
@@ -87,12 +83,10 @@ export const Modal: React.FC<ModalProps> = ({
       }}
     >
       <div
-        className={twMerge(
-          clsx(
-            'w-full rounded-2xl border border-white/10 bg-[#0f1422] shadow-2xl flex flex-col overflow-hidden max-h-[90vh]',
-            maxWidth,
-            className
-          )
+        className={cn(
+          'w-full rounded-2xl border border-white/10 bg-[#0f1422] shadow-2xl flex flex-col overflow-hidden max-h-[90vh]',
+          maxWidth,
+          className
         )}
         onClick={(e) => e.stopPropagation()}
       >
@@ -112,8 +106,10 @@ export const Modal: React.FC<ModalProps> = ({
             </button>
           </div>
         )}
-        <div className={twMerge('flex-1 overflow-y-auto', bodyClassName)}>{children}</div>
+        <div className={cn('flex-1 overflow-y-auto', bodyClassName)}>{children}</div>
       </div>
     </div>
   )
 }
+
+export default Modal

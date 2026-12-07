@@ -1,19 +1,18 @@
-import { AlertTriangle, Check, Play, RefreshCw, RotateCcw, Trash2 } from 'lucide-react'
-import React from 'react'
-import { countEquippedSlots } from '../../../shared/armory/armoryTypes'
-import { CATEGORY_META } from '../../../shared/constants/categories'
-import { countAbilityIconOverrides } from '../../../shared/types/abilityIcons'
+import { Check, Play, RefreshCw, RotateCcw, Search, Trash2 } from 'lucide-react'
+import { useMemo } from 'react'
+import { countAbilityIconOverrides } from '../../../shared/armory/abilityIcons'
+import { CATEGORY_META } from '../../../shared/armory/categories'
+import { countEquippedSlots } from '../../features/armory/state/loadoutSlots'
+import { computeLoadoutSignature } from '../../state/slices/loadoutSignature'
 import { useAppStore } from '../../state/useAppStore'
-import { Button } from '../ui/Button'
+import Button from '../ui/Button'
+import TopbarBanners from './TopbarBanners'
 
-export const Topbar: React.FC = () => {
+const Topbar = () => {
   const activeTab = useAppStore((s) => s.activeTab)
   const activeCategoryGroup = useAppStore((s) => s.activeCategoryGroup)
   const status = useAppStore((s) => s.status)
   const isBusy = useAppStore((s) => s.isBusy)
-  const progress = useAppStore((s) => s.progress)
-  const patchAlertVisible = useAppStore((s) => s.patchAlertVisible)
-  const setPatchAlertVisible = useAppStore((s) => s.setPatchAlertVisible)
 
   const launchDota = useAppStore((s) => s.launchDota)
   const applyMods = useAppStore((s) => s.applyMods)
@@ -21,10 +20,20 @@ export const Topbar: React.FC = () => {
   const refreshStatus = useAppStore((s) => s.refreshStatus)
   const clearAllEquippedSlots = useAppStore((s) => s.clearAllEquippedSlots)
   const heroSlots = useAppStore((s) => s.heroSlots)
+  const heroActiveStance = useAppStore((s) => s.heroActiveStance)
+  const heroCustomizations = useAppStore((s) => s.heroCustomizations)
   const heroAbilityIcons = useAppStore((s) => s.heroAbilityIcons)
+  const lastAppliedSignature = useAppStore((s) => s.lastAppliedSignature)
+  const setGlobalSearchOpen = useAppStore((s) => s.setGlobalSearchOpen)
 
   const totalEquipped = countEquippedSlots(heroSlots)
   const totalChanges = totalEquipped + countAbilityIconOverrides(heroAbilityIcons)
+  const currentSignature = useMemo(
+    () => computeLoadoutSignature(heroSlots, heroActiveStance, heroCustomizations, heroAbilityIcons),
+    [heroSlots, heroActiveStance, heroCustomizations, heroAbilityIcons]
+  )
+  const hasUnappliedChanges =
+    totalChanges > 0 && (!status?.installed || (lastAppliedSignature !== null && currentSignature !== lastAppliedSignature))
 
   const appInfo = (typeof window !== 'undefined' && window.appInfo) || {
     name: 'Dota 2 SkinForge'
@@ -51,8 +60,6 @@ export const Topbar: React.FC = () => {
     sub = 'Architecture and safety guarantees'
   }
 
-  const progressPercent = progress && progress.total > 0 ? Math.round((progress.step / progress.total) * 100) : 0
-
   return (
     <>
       <header className="h-16 px-6 flex items-center justify-between border-b border-white/5 bg-[#0e121d]/85 backdrop-blur-md z-10 shrink-0">
@@ -75,14 +82,35 @@ export const Topbar: React.FC = () => {
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981] animate-pulse" /> Dota 2 Running
           </div>
 
+          <Button
+            id="btnGlobalSearch"
+            variant="ghost"
+            size="sm"
+            title="Quick search heroes, sets, and cosmetics (Ctrl+K)"
+            onClick={() => setGlobalSearchOpen(true)}
+          >
+            <Search className="w-3.5 h-3.5 text-slate-400" />
+            <kbd className="text-[10px] font-mono text-slate-400">Ctrl+K</kbd>
+          </Button>
+
           <Button id="btnPlayDota" variant="play" title="Launch Dota 2 via Steam" onClick={launchDota}>
             <Play className="w-3.5 h-3.5 fill-current" />
             <span>Play</span>
           </Button>
 
-          <Button id="btnApplyAll" variant="primary" glow disabled={isBusy} onClick={applyMods}>
+          <Button
+            id="btnApplyAll"
+            variant="primary"
+            glow
+            disabled={isBusy}
+            title={hasUnappliedChanges ? 'You have unapplied cosmetic changes' : 'Build and apply selected cosmetics'}
+            onClick={applyMods}
+          >
             <Check className="w-4 h-4" />
             <span>Apply Mods</span>
+            {hasUnappliedChanges && (
+              <span aria-label="Unapplied changes" className="w-2 h-2 rounded-full bg-amber-300 shadow-[0_0_8px_#fcd34d] animate-pulse" />
+            )}
           </Button>
 
           <Button
@@ -118,43 +146,9 @@ export const Topbar: React.FC = () => {
         </div>
       </header>
 
-      {/* Patch Alert Banner */}
-      <div
-        id="patchAlert"
-        className={`flex items-center gap-3 px-4 py-2.5 bg-amber-500/10 border-b border-amber-500/30 text-amber-200 text-xs shrink-0 ${
-          patchAlertVisible ? '' : 'hidden'
-        }`}
-      >
-        <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
-        <span className="flex-1">
-          Steam updated Dota 2 — your mods were reset. <strong>Re-apply now?</strong>
-        </span>
-        <Button id="btnReapply" variant="primary" size="sm" onClick={applyMods}>
-          Quick Re-apply
-        </Button>
-        <button
-          id="btnDismissAlert"
-          className="text-slate-400 hover:text-white text-lg px-2 cursor-pointer transition-colors"
-          onClick={() => setPatchAlertVisible(false)}
-        >
-          ×
-        </button>
-      </div>
-
-      {/* Progress Bar Wrap */}
-      <div id="progressBar" className={`px-6 py-2 bg-black/30 border-b border-white/5 ${progress ? '' : 'hidden'}`}>
-        <div className="flex justify-between text-xs text-slate-300 mb-1">
-          <span id="progressMsg">{progress?.message || 'Working...'}</span>
-          <span id="progressPct">{progressPercent}%</span>
-        </div>
-        <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
-          <div
-            id="progressFill"
-            className="h-full bg-linear-to-r from-purple-500 to-cyan-400 rounded-full transition-all duration-300"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
-      </div>
+      <TopbarBanners />
     </>
   )
 }
+
+export default Topbar

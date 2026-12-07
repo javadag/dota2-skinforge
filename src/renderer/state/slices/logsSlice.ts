@@ -11,6 +11,7 @@ export interface LogEntry {
 export interface LogsSlice {
   logs: LogEntry[]
   addLog: (message: string, type?: 'info' | 'warn' | 'error' | 'success') => void
+  clearLogs: () => void
 }
 
 export const createLogsSlice: StateCreator<AppStoreState, [], [], LogsSlice> = (set) => ({
@@ -37,5 +38,7 @@ export const createLogsSlice: StateCreator<AppStoreState, [], [], LogsSlice> = (
         }
       ]
     }))
-  }
+  },
+
+  clearLogs: () => set({ logs: [] })
 })
