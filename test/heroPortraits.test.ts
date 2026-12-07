@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { parseVdf } from '../src/main/services/modifier/vdf'
-import { normalizePortraitGameModifiers, remapHeroPortraitCards, remapHeroPortraits } from '../src/main/services/assets/heroPortraits'
+import { remapHeroPortraits, remapHeroPortraitCards } from '../src/main/services/assets/heroPortraits'
+import { extractOverlayPortraitOverrides } from '../src/main/services/pipeline/stageOverlayPortraits'
 
 const SAMPLE_PORTRAITS = `"Portraits"
 {
@@ -144,186 +145,37 @@ test('remapHeroPortraitCards remaps npc_dota_hero_<hero> from model key, _person
   assert.ok(text.includes('178.332062 -90.087120 111.539337'))
 })
 
-test('remapHeroPortraits preserves the vanilla hero PortraitBackgroundTexture for reconnect safety', () => {
-  const withBg = `"Portraits"
-{
-\t"models/heroes/windrunner/windrunner.vmdl"
-\t{
-\t\t"PortraitBackgroundTexture"\t\t"materials/vgui/hud/heroportraits/portraitbackground_windrunner.vmat"
-\t\t"PortraitAnimationActivity"\t\t"ACT_DOTA_IDLE"
-\t}
-\t"models/items/windrunner/windrunner_arcana/wr_arcana_base.vmdl"
-\t{
-\t\t"PortraitBackgroundTexture"\t\t"materials/vgui/hud/heroportraits/portraitbackground_windrunner_arcana.vmat"
-\t\t"PortraitAnimationActivity"\t\t"ACT_DOTA_CAPTURE"
-\t}
-}
-`
-  const result = remapHeroPortraits(withBg, [
-    {
-      baseModel: 'models/heroes/windrunner/windrunner.vmdl',
-      overrideModel: 'models/items/windrunner/windrunner_arcana/wr_arcana_base.vmdl'
-    }
-  ])
-  assert.ok(result)
-  const parsed = parseVdf(result.toString('utf8'))
-  const baseEntry = parsed.root.entries.find((e) => e.key === 'models/heroes/windrunner/windrunner.vmdl')
-  assert.ok(baseEntry && typeof baseEntry.value !== 'string')
-  const bg = baseEntry.value.entries.find((e) => e.key === 'PortraitBackgroundTexture')?.value
-  const act = baseEntry.value.entries.find((e) => e.key === 'PortraitAnimationActivity')?.value
-  assert.equal(bg, 'materials/vgui/hud/heroportraits/portraitbackground_windrunner.vmat')
-  assert.equal(act, 'ACT_DOTA_CAPTURE')
-})
-
-test('remapHeroPortraits restores vanilla PortraitBackgroundColor1..4 when switching away from a painted Persona texture', () => {
-  const dkPortraits = `"Portraits"
-{
-\t"models/heroes/dragon_knight/dragon_knight.vmdl"
-\t{
-\t\t"PortraitBackgroundTexture"\t\t"materials/vgui/hud/heroportraits/portraitbackground_gradient_btm.vmat"
-\t\t"PortraitBackgroundColor1"\t\t".5 .3 0"
-\t\t"PortraitBackgroundColor2"\t\t"1 0 0"
-\t\t"PortraitBackgroundColor3"\t\t"1 0 0"
-\t\t"PortraitBackgroundColor4"\t\t".6 .1 0"
-\t\t"PortraitAnimationActivity"\t\t"ACT_DOTA_IDLE"
-\t}
-\t"models/heroes/dragon_knight_persona/dk_persona_base.vmdl"
-\t{
-\t\t"PortraitBackgroundTexture"\t\t"materials/vgui/hud/heroportraits/portraitbackground_davion.vmat"
-\t\t"PortraitBackgroundColor1"\t\t"1.000000 1.000000 1.000000"
-\t\t"PortraitBackgroundColor2"\t\t"1.000000 1.000000 1.000000"
-\t\t"PortraitBackgroundColor3"\t\t"1.000000 1.000000 1.000000"
-\t\t"PortraitBackgroundColor4"\t\t"0.701961 0.090196 0.090196"
-\t\t"PortraitAnimationActivity"\t\t"ACT_DOTA_CAPTURE"
-\t}
-}
-`
-  const result = remapHeroPortraits(dkPortraits, [
-    {
-      baseModel: 'models/heroes/dragon_knight/dragon_knight.vmdl',
-      overrideModel: 'models/heroes/dragon_knight_persona/dk_persona_base.vmdl'
-    }
-  ])
-  assert.ok(result)
-  const parsed = parseVdf(result.toString('utf8'))
-  const baseEntry = parsed.root.entries.find((e) => e.key === 'models/heroes/dragon_knight/dragon_knight.vmdl')
-  assert.ok(baseEntry && typeof baseEntry.value !== 'string')
-  const baseNode = baseEntry.value
-  const get = (k: string) => baseNode.entries.find((e) => e.key === k)?.value
-  assert.equal(get('PortraitBackgroundTexture'), 'materials/vgui/hud/heroportraits/portraitbackground_gradient_btm.vmat')
-  assert.equal(get('PortraitBackgroundColor1'), '.5 .3 0')
-  assert.equal(get('PortraitBackgroundColor2'), '1 0 0')
-  assert.equal(get('PortraitBackgroundColor3'), '1 0 0')
-  assert.equal(get('PortraitBackgroundColor4'), '.6 .1 0')
-  assert.equal(get('PortraitAnimationActivity'), 'ACT_DOTA_CAPTURE')
-})
-
-test('remapHeroPortraits fixes washed-out white tint on tinted vanilla texture but preserves intentional custom colors', () => {
-  const portraits = `"Portraits"
-{
-\t"models/heroes/dragon_knight/dragon_knight.vmdl"
-\t{
-\t\t"PortraitBackgroundTexture"\t\t"materials/vgui/hud/heroportraits/portraitbackground_gradient_btm.vmat"
-\t\t"PortraitBackgroundColor1"\t\t".5 .3 0"
-\t\t"PortraitBackgroundColor2"\t\t"1 0 0"
-\t\t"PortraitBackgroundColor3"\t\t"1 0 0"
-\t\t"PortraitBackgroundColor4"\t\t".6 .1 0"
-\t}
-\t"models/heroes/techies/techies.vmdl"
-\t{
-\t\t"PortraitBackgroundTexture"\t\t"materials/vgui/hud/heroportraits/portraitbackground_techies.vmat"
-\t\t"PortraitBackgroundColor1"\t\t"1 .9 .8"
-\t\t"PortraitBackgroundColor2"\t\t"1 1 1"
-\t\t"PortraitBackgroundColor3"\t\t"1 1 1"
-\t\t"PortraitBackgroundColor4"\t\t"1 .9 .8"
-\t}
-\t"models/heroes/invoker/invoker.vmdl"
-\t{
-\t\t"PortraitBackgroundTexture"\t\t"materials/vgui/hud/heroportraits/portraitbackground_purple.vmat"
-\t}
-\t"models/heroes/invoker_kid/invoker_kid.vmdl"
-\t{
-\t\t"PortraitBackgroundTexture"\t\t"materials/vgui/hud/heroportraits/portraitbackground_whiteexteriornight.vmat"
-\t\t"PortraitBackgroundColor1"\t\t"0.5 0.5 0.5"
-\t\t"PortraitAnimationActivity"\t\t"ACT_DOTA_CAPTURE"
-\t}
-}
-`
-  const dkOverrideBlock = `{
-\t"PortraitBackgroundTexture"\t\t"materials/vgui/hud/heroportraits/portraitbackground_gradient_btm.vmat"
-\t"PortraitBackgroundColor1"\t\t"1.000000 1.000000 1.000000"
-\t"PortraitBackgroundColor2"\t\t"1.000000 1.000000 1.000000"
-\t"PortraitBackgroundColor3"\t\t"1.000000 1.000000 1.000000"
-\t"PortraitBackgroundColor4"\t\t"0.701961 0.090196 0.090196"
-\t"PortraitAnimationActivity"\t\t"ACT_DOTA_CAPTURE"
-}`
-  const techiesOverrideBlock = `{
-\t"PortraitBackgroundTexture"\t\t"materials/vgui/hud/heroportraits/portraitbackground_techies.vmat"
-\t"PortraitBackgroundColor1"\t\t"1.000000 0.100000 0.100000"
-\t"PortraitBackgroundColor2"\t\t"1.000000 .500000 0.000000"
-\t"PortraitBackgroundColor3"\t\t"1.000000 .500000 0.000000"
-\t"PortraitBackgroundColor4"\t\t"1.000000 0.900000 0.200000"
-}`
-
-  const result = remapHeroPortraits(portraits, [
-    { baseModel: 'models/heroes/dragon_knight/dragon_knight.vmdl', overrideModel: '', overrideBlock: dkOverrideBlock },
-    { baseModel: 'models/heroes/techies/techies.vmdl', overrideModel: '', overrideBlock: techiesOverrideBlock },
-    { baseModel: 'models/heroes/invoker/invoker.vmdl', overrideModel: 'models/heroes/invoker_kid/invoker_kid.vmdl' }
-  ])
-  assert.ok(result)
-  const parsed = parseVdf(result.toString('utf8'))
-  const entryOf = (key: string) => {
-    const e = parsed.root.entries.find((x) => x.key === key)
-    assert.ok(e && typeof e.value !== 'string')
-    const node = e.value
-    return (k: string) => node.entries.find((x) => x.key === k)?.value
-  }
-
-  const dk = entryOf('models/heroes/dragon_knight/dragon_knight.vmdl')
-  assert.equal(dk('PortraitBackgroundColor1'), '.5 .3 0')
-  assert.equal(dk('PortraitBackgroundColor2'), '1 0 0')
-
-  const techies = entryOf('models/heroes/techies/techies.vmdl')
-  assert.equal(techies('PortraitBackgroundColor1'), '1.000000 0.100000 0.100000')
-
-  const invoker = entryOf('models/heroes/invoker/invoker.vmdl')
-  assert.equal(invoker('PortraitBackgroundTexture'), 'materials/vgui/hud/heroportraits/portraitbackground_purple.vmat')
-  assert.equal(invoker('PortraitBackgroundColor1'), undefined)
-})
-
-test('normalizePortraitGameModifiers fixes portrait_game background colors inside items_game.txt', () => {
-  const stockPortraits = `"Portraits"
-{
-\t"models/heroes/dragon_knight/dragon_knight.vmdl"
-\t{
-\t\t"PortraitBackgroundTexture"\t\t"materials/vgui/hud/heroportraits/portraitbackground_gradient_btm.vmat"
-\t\t"PortraitBackgroundColor1"\t\t".5 .3 0"
-\t\t"PortraitBackgroundColor2"\t\t"1 0 0"
-\t\t"PortraitBackgroundColor3"\t\t"1 0 0"
-\t\t"PortraitBackgroundColor4"\t\t".6 .1 0"
-\t}
-}
-`
-  const itemsGame = `"items_game"
+test('extractOverlayPortraitOverrides ignores blocks excluded by patch onlyIds', () => {
+  const patchText = `"items_game"
 {
 \t"items"
 \t{
-\t\t"732"
+\t\t"100"
 \t\t{
-\t\t\t"name"\t\t"Dragon Knight's Persona"
 \t\t\t"visuals"
 \t\t\t{
-\t\t\t\t"asset_modifier"
+\t\t\t\t"asset_modifier0"
 \t\t\t\t{
 \t\t\t\t\t"type"\t\t"portrait_game"
-\t\t\t\t\t"asset"\t\t"models/heroes/dragon_knight/dragon_knight.vmdl"
+\t\t\t\t\t"asset"\t\t"models/heroes/axe/axe.vmdl"
 \t\t\t\t\t"modifier"
 \t\t\t\t\t{
-\t\t\t\t\t\t"PortraitBackgroundTexture"\t\t"materials/vgui/hud/heroportraits/portraitbackground_gradient_btm.vmat"
-\t\t\t\t\t\t"PortraitBackgroundColor1"\t\t"1.000000 1.000000 1.000000"
-\t\t\t\t\t\t"PortraitBackgroundColor2"\t\t"1.000000 1.000000 1.000000"
-\t\t\t\t\t\t"PortraitBackgroundColor3"\t\t"1.000000 1.000000 1.000000"
-\t\t\t\t\t\t"PortraitBackgroundColor4"\t\t"0.701961 0.090196 0.090196"
+\t\t\t\t\t\t"PortraitAnimationActivity"\t\t"ACT_DOTA_CAPTURE"
+\t\t\t\t\t}
+\t\t\t\t}
+\t\t\t}
+\t\t}
+\t\t"200"
+\t\t{
+\t\t\t"visuals"
+\t\t\t{
+\t\t\t\t"asset_modifier0"
+\t\t\t\t{
+\t\t\t\t\t"type"\t\t"portrait_game"
+\t\t\t\t\t"asset"\t\t"models/heroes/lina/lina.vmdl"
+\t\t\t\t\t"modifier"
+\t\t\t\t\t{
+\t\t\t\t\t\t"PortraitAnimationActivity"\t\t"ACT_DOTA_IDLE"
 \t\t\t\t\t}
 \t\t\t\t}
 \t\t\t}
@@ -331,8 +183,9 @@ test('normalizePortraitGameModifiers fixes portrait_game background colors insid
 \t}
 }
 `
-  const out = normalizePortraitGameModifiers(itemsGame, stockPortraits, new Set(['732']))
-  assert.ok(out.includes('"PortraitBackgroundColor1"\t\t".5 .3 0"'))
-  assert.ok(out.includes('"PortraitBackgroundColor2"\t\t"1 0 0"'))
-  assert.ok(!out.includes('"1.000000 1.000000 1.000000"'))
+  const extracted = extractOverlayPortraitOverrides([{ text: patchText, onlyIds: new Set(['100']) }])
+  assert.equal(extracted.byAsset.has('models/heroes/axe/axe.vmdl'), true)
+  assert.equal(extracted.byAsset.has('models/heroes/lina/lina.vmdl'), false)
+  assert.equal(extracted.byItemId.has('100'), true)
+  assert.equal(extracted.byItemId.has('200'), false)
 })

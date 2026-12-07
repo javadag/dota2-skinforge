@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { buildSchema, compileItemsGame } from '../src/main/services/modifier'
-import { applyItemBlocks, readItemsSection } from '../src/main/services/pipeline/itemsGamePatcher'
+import { applyItemBlocks, readItemsSection } from '../src/main/services/modifier/itemBlocks'
 import { resolveOverlayAbilityIcons } from '../src/main/services/pipeline/passes/resolveOverlayAbilityIcons'
 
 test('a configured overlay uses the selected wearable icon for the listed ability', () => {

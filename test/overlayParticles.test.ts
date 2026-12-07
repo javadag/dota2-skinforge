@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { buildSchema, compileItemsGame } from '../src/main/services/modifier'
 import { resolveOverlayParticleConflicts } from '../src/main/services/pipeline/passes/resolveOverlayParticles'
-import { applyItemBlocks, readItemsSection } from '../src/main/services/pipeline/itemsGamePatcher'
+import { applyItemBlocks, readItemsSection } from '../src/main/services/modifier/itemBlocks'
 import type { VpkIndex, VpkPackEntry } from '../src/main/services/dota/vpkService'
 
 test('a selected wearable replaces a conflicting overlay particle and its redirect', () => {

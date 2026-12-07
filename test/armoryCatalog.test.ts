@@ -6,7 +6,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import './helpers/loadCatalog'
-import { formatCatalogName, normalizeEntityTag, resolveArmoryEntry } from '../src/shared/armory/armoryCatalog'
+import { formatCatalogName, resolveArmoryEntry } from '../src/shared/armory/armoryCatalog'
+import { normalizeEntityTag } from '../src/shared/armory/armoryIdentifiers'
 import { getItemRarityKey, rarityRank } from '../src/shared/armory/rarityConfig'
 
 test('normalizeEntityTag ignores case and punctuation', () => {

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { buildSchema } from '../src/main/services/modifier/schema'
-import { retargetAttachedParticlesToParent } from '../src/main/services/pipeline/itemsGamePatcher'
+import { retargetAttachedParticlesToParent } from '../src/main/services/modifier/retargetAttachedParticles'
 import { buildHostCandidates } from '../src/main/services/pipeline/passes/mergeReconnectWearables'
-import { findReconnectRule, type ReconnectRule } from '../src/shared/utils/reconnectRules'
+import { findReconnectRule, type ReconnectRule } from '../src/shared/armory/reconnectRules'
 
 test('findReconnectRule normalizes hero aliases and returns matching slot override', () => {
   const rules: ReconnectRule[] = [

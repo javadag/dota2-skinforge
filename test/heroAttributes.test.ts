@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { attributeFromHeroFile } from '../scripts/lib/heroAttributes'
+import { attributeFromHeroFile } from '../scripts/armory/heroAttributes'
 
 function heroFile(primary: string | null): string {
   const lines = [

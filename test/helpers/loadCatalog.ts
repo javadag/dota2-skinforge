@@ -1,9 +1,10 @@
 import heroesArmoryData from '../../data/heroes_armory.json'
 import otherArmoryData from '../../data/other_armory.json'
 import reconnectRulesData from '../../data/reconnect-rules.json'
-import { initArmoryCatalog, type ArmoryEntry, type RawCategoryEntry } from '../../src/shared/armory/armoryCatalog'
+import { initArmoryCatalog } from '../../src/shared/armory/armoryCatalog'
+import type { ArmoryEntry, RawCategoryEntry } from '../../src/shared/armory/armory.types'
 import { initHeroSets } from '../../src/shared/armory/heroSets'
-import type { ReconnectRule } from '../../src/shared/utils/reconnectRules'
+import type { ReconnectRule } from '../../src/shared/armory/reconnectRules'
 
 initArmoryCatalog(
   heroesArmoryData as unknown as Record<string, ArmoryEntry>,

@@ -4,10 +4,10 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { checkPackageEntries, inspectPackageSource, verifyPublishedPackage } from '../scripts/lib/cosmeticPackages'
+import { checkPackageEntries, inspectPackageSource, verifyPublishedPackage } from '../scripts/assets/cosmeticPackages'
 import { fetchPackageManifest } from '../src/main/services/assets/assetDeliveryService'
 import { APP_CONFIG } from '../src/shared/constants/appConfig'
-import type { AssetPackageEntry } from '../src/shared/types/assetPackages'
+import type { AssetPackageEntry } from '../src/shared/assets/packageManifest'
 
 test('source checks catch same-size asset edits and missing overlay files', (t) => {
   const group = fs.mkdtempSync(path.join(os.tmpdir(), 'skinforge-package-source-'))

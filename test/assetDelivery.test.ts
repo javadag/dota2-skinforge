@@ -6,7 +6,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { createTarBrotliFromDir } from '../src/main/services/assets/archiveUtils'
 import { downloadAndInstallPackage, formatDownloadError, isPackageReadyLocally } from '../src/main/services/assets/assetDeliveryService'
-import type { AssetPackageEntry } from '../src/shared/types/assetPackages'
+import type { AssetPackageEntry } from '../src/shared/assets/packageManifest'
 
 test('downloadAndInstallPackage streams .tar.br, checks sha256, and extracts cleanly', async (t) => {
   const tmpBase = fs.mkdtempSync(path.join(os.tmpdir(), 'skinforge-delivery-test-'))

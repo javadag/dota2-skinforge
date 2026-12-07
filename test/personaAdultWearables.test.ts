@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { buildSchema } from '../src/main/services/modifier'
 import { getNode, getString, parseVdf } from '../src/main/services/modifier/vdf'
-import { readItemsSection } from '../src/main/services/pipeline/itemsGamePatcher'
+import { readItemsSection } from '../src/main/services/modifier/itemBlocks'
 import { neutralizePersonaAdultWearables } from '../src/main/services/pipeline/passes/neutralizePersonaAdultWearables'
 
 function readItemBlock(content: string, id: string) {

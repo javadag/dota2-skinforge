@@ -14,7 +14,7 @@ import {
   supportsPrismaticColor,
   TERRORBLADE_DEFAULT_PRISMATIC_HEX
 } from '../src/shared/armory/prismaticGems'
-import { dropStaleStyles, type HeroCustomizationsMap } from '../src/shared/types/customization'
+import { dropStaleStyles, type HeroCustomizationsMap } from '../src/shared/armory/customization'
 import type { VpkIndex, VpkPackEntry } from '../src/main/services/dota/vpkService'
 import { recolorPrismaticAssets } from '../src/main/services/pipeline/passes/recolorPrismaticAssets'
 
