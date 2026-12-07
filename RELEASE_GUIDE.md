@@ -10,7 +10,7 @@ npm run sync:assets -- --dry-run
 npm version $version --no-git-tag-version
 ```
 
-The dry run checks that the local asset folders contain the files listed in `data/cosmetic-assets.json`. It reads from `D:\skinforge_assets` by default. Set `SKINFORGE_ASSET_SOURCE` if you keep your assets elsewhere.
+The dry run checks that the local asset folders contain the files listed in `data/cosmetic-assets.json`. It reads from `./skinforge_assets` by default. Set `SKINFORGE_ASSET_SOURCE` if you keep your assets elsewhere.
 
 ## 2. Upload the packages for this release
 

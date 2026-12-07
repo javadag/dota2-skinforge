@@ -19,8 +19,9 @@ release/
 .staging_icons/
 .staging_schema-*/
 .state/
-updates/
+/updates/
 skinforge_pack/
+skinforge_assets/
 scratch*
 # Standalone binaries and generated tool files
 tools/*

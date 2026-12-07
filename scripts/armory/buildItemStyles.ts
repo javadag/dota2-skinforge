@@ -32,10 +32,10 @@
  */
 
 import fs from 'fs'
-import { dataPath, hasFlag, loadSchema, resolveSchemaFiles } from './lib/schemaSource'
-import { isOpaqueBlock } from '../src/main/services/modifier'
-import { styleOptions } from '../src/main/services/modifier/visuals'
-import { getNode, getString, isNode, materializeDeep, parseVdf } from '../src/main/services/modifier/vdf'
+import { dataPath, hasFlag, loadSchema, resolveSchemaFiles } from '../lib/schemaSource'
+import { isOpaqueBlock } from '../../src/main/services/modifier'
+import { styleOptions } from '../../src/main/services/modifier/visuals'
+import { getNode, getString, isNode, materializeDeep, parseVdf } from '../../src/main/services/modifier/vdf'
 
 interface StylesEntry {
   styles: Array<{ index: number; name: string; img?: string; token?: string; skin?: number }>

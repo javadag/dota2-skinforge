@@ -2,11 +2,11 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import type { CosmeticAssetsManifest, DirAlias, PathMapping } from '../../src/main/services/assets/cosmeticAssets'
+import { ASSET_PACKAGE_BASE_PATH, type AssetPackageEntry, type AssetPackageManifest } from '../../src/shared/assets/packageManifest'
 import { APP_CONFIG } from '../../src/shared/constants/appConfig'
-import { ASSET_PACKAGE_BASE_PATH, type AssetPackageEntry, type AssetPackageManifest } from '../../src/shared/types/assetPackages'
 
 export const PACKAGE_MANIFEST_PATH = 'data/cosmetic-packages.json'
-export const DEFAULT_ASSET_SOURCE = process.env.SKINFORGE_ASSET_SOURCE || 'D:\\skinforge_assets'
+export const DEFAULT_ASSET_SOURCE = process.env.SKINFORGE_ASSET_SOURCE || path.resolve('skinforge_assets')
 
 export function readOverlayManifest(): CosmeticAssetsManifest {
   return JSON.parse(fs.readFileSync('data/cosmetic-assets.json', 'utf8'))

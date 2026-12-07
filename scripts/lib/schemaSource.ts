@@ -11,6 +11,7 @@ import fs from 'fs'
 import path from 'path'
 import { getAppRoot } from '../../src/main/services/app/appPaths'
 import { detectDotaPath } from '../../src/main/services/dota/dotaService'
+import { ITEMS_GAME_VPK_PATH } from '../../src/main/services/dota/vpkFormat'
 import { extract } from '../../src/main/services/dota/vpkService'
 import { buildSchema, type SchemaIndex } from '../../src/main/services/modifier/schema'
 
@@ -49,7 +50,7 @@ export async function resolveSchemaFiles(): Promise<SchemaFiles> {
   const localization = path.join(outDir, 'dota_english.txt')
 
   console.log(`Extracting schema from ${vpk}`)
-  await extract(vpk, 'scripts/items/items_game.txt', itemsGame)
+  extract(vpk, ITEMS_GAME_VPK_PATH, itemsGame)
   let localizationPath: string | undefined
   try {
     await extract(vpk, 'resource/localization/dota_english.txt', localization)

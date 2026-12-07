@@ -7,7 +7,7 @@ Practical reference for updating heroes after Dota 2 patches, maintaining Arcana
 ## 1. Adding or Updating Heroes After a Dota 2 Patch
 
 1. **Add base model path** (new heroes only) in `src/main/services/modifier/heroBaseModels.ts` (`HERO_BASE_MODELS`).
-2. **Add UI-to-schema aliases** (if display name differs from Valve's internal name) in `src/shared/constants/heroAliases.ts`.
+2. **Add UI-to-schema aliases** (if display name differs from Valve's internal name) in `src/shared/armory/heroAliases.ts`.
 3. **Add a roster stub** (new heroes only) in `data/heroes_armory.json`:
    ```json
    "new hero": { "tag": "new hero", "variant_default": "hero", "slots": [], "sets": [] }
@@ -33,7 +33,7 @@ Practical reference for updating heroes after Dota 2 patches, maintaining Arcana
 
 Cosmetics that swap the hero's root body model or ship custom compiled assets are configured in `data/cosmetic-assets.json` (keyed by numeric Valve item ID).
 
-1. **Persona base slot bridges (if needed):** If a Persona uses custom slot stems (e.g. Crystal Maiden wolf `tail_persona_1` -> `back`), add the mapping to `PERSONA_BASE_SLOT_BRIDGES` in `src/main/services/modifier/schema.ts`.
+1. **Persona base slot bridges (if needed):** If a Persona uses custom slot stems (e.g. Crystal Maiden wolf `tail_persona_1` -> `back`), add the mapping to `PERSONA_BASE_SLOT_BRIDGES` in `src/main/services/modifier/schemaLookups.ts`.
 2. **Register the overlay in `data/cosmetic-assets.json`:**
    - `group`: folder name inside `SKINFORGE_ASSET_SOURCE` and R2 package name.
    - `files`: custom compiled files shipped in the package.
@@ -76,7 +76,7 @@ Two mechanisms in `src/main/services/pipeline/passes/` solve this:
 
 When auditing an overlay group to shrink package size or remove legacy paths:
 
-1. **Inventory the group:** Run `npx tsx scripts/bundle_audit.ts` or `npx tsx scripts/item_assets.ts --item <id> --json` to classify files as stock duplicates, stock copies at a different path, or genuinely custom assets.
+1. **Inventory the group:** Run `npx tsx scripts/assets/auditBundle.ts` or `npx tsx scripts/assets/inspectItemAssets.ts --item <id> --json` to classify files as stock duplicates, stock copies at a different path, or genuinely custom assets.
 2. **Choose how each file is supplied:**
    - **Byte-identical to Valve at the same path:** Remove from the overlay; stock fallback covers it.
    - **Byte-identical to Valve at a different path:** Replace with a `valveCopies` entry in `data/cosmetic-assets.json`.
@@ -92,6 +92,6 @@ When auditing an overlay group to shrink package size or remove legacy paths:
 
 ## 5. Known Game-Specific Exceptions
 
-- **Persona Base Slot Bridges** (`src/main/services/modifier/schema.ts` — `PERSONA_BASE_SLOT_BRIDGES`): Maps persona slot stems to base slots for Crystal Maiden, Dragon Knight, Invoker, Legion Commander, Mirana, Phantom Assassin, and Pudge.
-- **Stray Persona Items** (`src/main/services/modifier/schema.ts` — `personaVariantSlots`): Heroes without a `persona_selector` default (Clockwerk, Timbersaw, Terrorblade, Ember Spirit, Underlord, Muerta) are excluded from persona handling.
+- **Persona Base Slot Bridges** (`PERSONA_BASE_SLOT_BRIDGES` in `src/main/services/modifier/schemaLookups.ts`) maps persona slot stems to base slots for Crystal Maiden, Dragon Knight, Invoker, Legion Commander, Mirana, Phantom Assassin, and Pudge.
+- **Stray Persona Items** (`personaVariantSlots` in `src/main/services/modifier/schemaLookups.ts`) excludes heroes without a `persona_selector` default, including Clockwerk, Timbersaw, Terrorblade, Ember Spirit, Underlord, and Muerta.
 - **Empty-Slot `bodygroup_visibility` Protection** (`src/main/services/modifier/compile.ts`): Never copies `bodygroup_visibility` hides onto model-less default slots during normal compilation so base hero geometry doesn't turn invisible on reconnect.

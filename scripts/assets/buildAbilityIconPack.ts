@@ -3,10 +3,10 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import sharp from 'sharp'
-import { computeFileSha256, createTarBrotliFromDir } from '../src/main/services/assets/archiveUtils'
-import { detectDotaPath } from '../src/main/services/dota/dotaService'
-import { getOrLoadVpkIndex, readEntry, type VpkIndex } from '../src/main/services/dota/vpkService'
-import { getIconKey } from '../src/shared/armory/iconKeys'
+import { computeFileSha256, createTarBrotliFromDir } from '../../src/main/services/assets/archiveUtils'
+import { detectDotaPath } from '../../src/main/services/dota/dotaService'
+import { getOrLoadVpkIndex, readEntry, type VpkIndex } from '../../src/main/services/dota/vpkService'
+import { getIconKey } from '../../src/shared/armory/iconKeys'
 
 function parseVtexBlocks(buf: Buffer): Map<string, { off: number; len: number }> {
   const blocks = new Map<string, { off: number; len: number }>()

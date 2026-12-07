@@ -1,10 +1,10 @@
 /**
  * gameinfo injection regression test (operates on a fake game dir).
- *   npx tsx scripts/gameinfo_test.ts
+ *   npx tsx scripts/smoke/checkGameinfo.ts
  */
 import fs from 'fs'
 import path from 'path'
-import * as gameinfo from '../src/main/services/dota/gameinfoService'
+import * as gameinfo from '../../src/main/services/dota/gameinfoService'
 
 const ROOT = path.resolve('scratch', 'gameinfo_test')
 

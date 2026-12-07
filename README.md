@@ -174,14 +174,18 @@ dota2-skinforge/
 ├── assets/                   # App icons, category SVGs, hero portraits, icon packs, reconnect catalogs
 ├── data/                     # Armory catalogs, item styles, overlay & package manifests
 ├── docs/                     # Architecture, development, cosmetic guides, and README screenshots
-├── scripts/                  # Catalog, icon pack, asset sync, and smoke-test CLI scripts
+├── scripts/
+│   ├── armory/               # Catalog generation, checks, and style data
+│   ├── assets/               # Icon packs, asset inspection, and package sync
+│   ├── smoke/                # Build, installation, and gameinfo exercises
+│   └── lib/                  # Shared schema input and file handling
 ├── test/                     # Unit & data-integrity test suites (node:test via tsx)
 ├── tools/wearable-merger/    # .NET 10 AOT tool for apply-time .vmdl_c reconnect merging
 ├── workers/bug-report/       # Cloudflare Worker relay for in-app bug reports
 └── src/
-    ├── main/                 # Electron main process (IPC + services: app, dota, assets, modifier, pipeline)
+    ├── main/                 # IPC, Dota integration, compiler, pack build, and desktop services
     ├── preload/              # Context-isolated IPC bridge (`window.skinforge`)
-    ├── renderer/             # React 19 + Tailwind CSS v4 UI (views, modals, components, state, utils)
+    ├── renderer/             # Feature folders, shared UI, store composition, and image utilities
     └── shared/               # Pure domain types, armory catalog logic, constants, and shared utils
 ```
 

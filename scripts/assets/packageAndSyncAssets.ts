@@ -2,8 +2,8 @@ import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import fs from 'node:fs'
 import path from 'node:path'
 import { parseArgs } from 'node:util'
-import { computeFileSha256, createTarBrotliFromDir } from '../src/main/services/assets/archiveUtils'
-import { ASSET_PACKAGE_BASE_PATH, type AssetPackageEntry } from '../src/shared/types/assetPackages'
+import { computeFileSha256, createTarBrotliFromDir } from '../../src/main/services/assets/archiveUtils'
+import { ASSET_PACKAGE_BASE_PATH, type AssetPackageEntry } from '../../src/shared/assets/packageManifest'
 import {
   DEFAULT_ASSET_SOURCE,
   hashOverlayManifest,
@@ -13,7 +13,7 @@ import {
   requiredPackageFiles,
   verifyPublishedPackage,
   writePackageManifest
-} from './lib/cosmeticPackages'
+} from './cosmeticPackages'
 
 function connectToR2(): { s3: S3Client; bucket: string } {
   const env: Record<string, string | undefined> = {}

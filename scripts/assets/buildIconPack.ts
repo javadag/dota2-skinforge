@@ -2,10 +2,10 @@ import crypto from 'crypto'
 import fs from 'fs'
 import path from 'path'
 import sharp from 'sharp'
-import { getIconFallback } from '../src/shared/armory/iconKeys'
-import { computeFileSha256, createTarBrotliFromDir } from '../src/main/services/assets/archiveUtils'
-import { readIconPackManifest, type IconPackManifest } from '../src/main/services/assets/iconPackService'
-import { readIconCatalog } from './lib/iconCatalog'
+import { getIconFallback } from '../../src/shared/armory/iconKeys'
+import { computeFileSha256, createTarBrotliFromDir } from '../../src/main/services/assets/archiveUtils'
+import { readIconPackManifest, type IconPackManifest } from '../../src/main/services/assets/iconPackService'
+import { readIconCatalog } from './iconCatalog'
 
 const ROOT = process.cwd()
 const SOURCE_DIR = path.join(ROOT, '.staging_icons', 'webp')

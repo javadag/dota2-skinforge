@@ -3,9 +3,9 @@ import fs from 'fs'
 import os from 'os'
 import path from 'path'
 import sharp from 'sharp'
-import { detectDotaPath } from '../src/main/services/dota/dotaService'
-import { readIconCatalog } from './lib/iconCatalog'
-import { argValue, hasFlag } from './lib/schemaSource'
+import { detectDotaPath } from '../../src/main/services/dota/dotaService'
+import { readIconCatalog } from './iconCatalog'
+import { argValue, hasFlag } from '../lib/schemaSource'
 
 async function main(): Promise<void> {
   const root = path.resolve(argValue('--out-dir') ?? '.staging_icons')

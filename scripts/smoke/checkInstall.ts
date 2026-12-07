@@ -1,13 +1,13 @@
 /**
  * End-to-end install test against a throwaway game folder (no real game files touched).
  *
- *   npx tsx scripts/install_test.ts
+ *   npx tsx scripts/smoke/checkInstall.ts
  */
 import crypto from 'crypto'
 import fs from 'fs'
 import path from 'path'
-import { detectDotaPath } from '../src/main/services/dota/dotaService'
-import * as pipeline from '../src/main/services/pipeline'
+import { detectDotaPath } from '../../src/main/services/dota/dotaService'
+import * as pipeline from '../../src/main/services/pipeline'
 
 const REAL = detectDotaPath()
 if (!REAL) throw new Error('Dota 2 not detected')

@@ -1,18 +1,19 @@
 /**
  * Selection pipeline test: build slot picks with their schema and required assets.
  *
- *   npx tsx scripts/build_selection_test.ts --pick "legion commander|head|Baneful Devotion"
- *   npx tsx scripts/build_selection_test.ts --pick "zeus|head|Arc of the Sovereign Head" --install
+ *   npx tsx scripts/smoke/checkSelectionBuild.ts --pick "legion commander|head|Baneful Devotion"
+ *   npx tsx scripts/smoke/checkSelectionBuild.ts --pick "zeus|head|Arc of the Sovereign Head" --install
  */
 
+import { ITEMS_GAME_VPK_PATH } from '../../src/main/services/dota/vpkFormat'
 import fs from 'fs'
 import path from 'path'
 
-import { detectDotaPath } from '../src/main/services/dota/dotaService'
-import { loadLocalEnvFile } from '../src/main/services/app/appPaths'
-import * as pipeline from '../src/main/services/pipeline'
-import * as packService from '../src/main/services/pipeline/itemsGamePatcher'
-import * as vpk from '../src/main/services/dota/vpkService'
+import { detectDotaPath } from '../../src/main/services/dota/dotaService'
+import { loadLocalEnvFile } from '../../src/main/services/app/appPaths'
+import * as pipeline from '../../src/main/services/pipeline'
+import * as packService from '../../src/main/services/modifier/itemBlocks'
+import * as vpk from '../../src/main/services/dota/vpkService'
 
 function arg(name: string, fallback?: string): string | undefined {
   const index = process.argv.indexOf(name)
@@ -86,11 +87,11 @@ async function main(): Promise<void> {
   console.log(`verify ${listing.count} entries / ${mb(listing.totalBytes ?? 0)}`)
 
   const out = path.resolve('scratch', 'selection_items_game.txt')
-  await vpk.extract(pack.dirVpk, 'scripts/items/items_game.txt', out)
+  await vpk.extract(pack.dirVpk, ITEMS_GAME_VPK_PATH, out)
   const packedText = fs.readFileSync(out, 'utf-8')
 
   const valveVpk = path.join(dotaDir, 'dota', 'pak01_dir.vpk')
-  const baseBuf = vpk.readEntry(vpk.getOrLoadVpkIndex(valveVpk), 'scripts/items/items_game.txt')
+  const baseBuf = vpk.readEntry(vpk.getOrLoadVpkIndex(valveVpk), ITEMS_GAME_VPK_PATH)
   const problems: string[] = []
   if (baseBuf) {
     const baseText = baseBuf.toString('utf-8')

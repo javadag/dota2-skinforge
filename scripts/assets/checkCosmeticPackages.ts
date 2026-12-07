@@ -1,6 +1,6 @@
 import path from 'node:path'
 import { parseArgs } from 'node:util'
-import { APP_CONFIG } from '../src/shared/constants/appConfig'
+import { APP_CONFIG } from '../../src/shared/constants/appConfig'
 import {
   checkPackageEntries,
   DEFAULT_ASSET_SOURCE,
@@ -11,7 +11,7 @@ import {
   requiredPackageFiles,
   verifyPublishedPackage,
   writePackageManifest
-} from './lib/cosmeticPackages'
+} from './cosmeticPackages'
 
 async function main(): Promise<void> {
   const { values } = parseArgs({

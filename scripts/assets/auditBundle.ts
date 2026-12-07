@@ -9,20 +9,21 @@
  *   custom       the modder's own bytes — this is the part that has to be shipped
  *   new          a path Valve does not have at all
  *
- *   tsx scripts/bundle_audit.ts [--json]
+ *   tsx scripts/assets/auditBundle.ts [--json]
  */
 
+import { ITEMS_GAME_VPK_PATH } from '../../src/main/services/dota/vpkFormat'
 import crypto from 'crypto'
 import fs from 'fs'
 import path from 'path'
 
-import { loadLocalEnvFile } from '../src/main/services/app/appPaths'
-import { detectDotaPath } from '../src/main/services/dota/dotaService'
-import { loadIndex, readEntry, type VpkIndex } from '../src/main/services/dota/vpkService'
-import { buildSchema } from '../src/main/services/modifier/schema'
-import { materializeDeep, getNode, getString, isNode } from '../src/main/services/modifier/vdf'
-import { assetModifiers } from '../src/main/services/modifier/visuals'
-import { DEFAULT_ASSET_SOURCE } from './lib/cosmeticPackages'
+import { loadLocalEnvFile } from '../../src/main/services/app/appPaths'
+import { detectDotaPath } from '../../src/main/services/dota/dotaService'
+import { loadIndex, readEntry, type VpkIndex } from '../../src/main/services/dota/vpkService'
+import { buildSchema } from '../../src/main/services/modifier/schema'
+import { materializeDeep, getNode, getString, isNode } from '../../src/main/services/modifier/vdf'
+import { assetModifiers } from '../../src/main/services/modifier/visuals'
+import { DEFAULT_ASSET_SOURCE } from './cosmeticPackages'
 
 loadLocalEnvFile()
 const assetSource = process.env.SKINFORGE_ASSET_SOURCE || DEFAULT_ASSET_SOURCE
@@ -38,7 +39,7 @@ const manifest = JSON.parse(fs.readFileSync('data/cosmetic-assets.json', 'utf-8'
 }
 
 const index: VpkIndex = loadIndex(VPK)
-const schemaText = readEntry(index, 'scripts/items/items_game.txt')!.toString('utf-8')
+const schemaText = readEntry(index, ITEMS_GAME_VPK_PATH)!.toString('utf-8')
 const schema = buildSchema(schemaText)
 
 /** md5 -> label, for the Valve files a given item legitimately uses. */

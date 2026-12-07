@@ -6,15 +6,15 @@
  * reload — the classic first-load-OK / reconnect-ERROR pattern. This finds it
  * before the pack ever reaches the game.
  *
- *   npx tsx scripts/verify_pack_refs.ts --items <packed items_game> [--base <valve items_game>] [--vpk <valve pak>]
+ *   npx tsx scripts/smoke/verifyPackReferences.ts --items <packed items_game> [--base <valve items_game>] [--vpk <valve pak>]
  */
 
 import fs from 'fs'
 import path from 'path'
 
-import { detectDotaPath } from '../src/main/services/dota/dotaService'
-import { readItemsSection } from '../src/main/services/pipeline/itemsGamePatcher'
-import { loadIndex, type VpkIndex } from '../src/main/services/dota/vpkService'
+import { detectDotaPath } from '../../src/main/services/dota/dotaService'
+import { readItemsSection } from '../../src/main/services/modifier/itemBlocks'
+import { loadIndex, type VpkIndex } from '../../src/main/services/dota/vpkService'
 
 function arg(name: string, fallback?: string): string | undefined {
   const i = process.argv.indexOf(name)

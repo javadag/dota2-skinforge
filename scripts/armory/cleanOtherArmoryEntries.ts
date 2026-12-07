@@ -1,28 +1,4 @@
-/**
- * Cleans `data/other_armory.json` after it is generated from the external catalog dataset.
- *
- *  - drops `is_hero` (always false) and per-item `iw` / `snd` (the first is always 1, the
- *    second is implied by the category),
- *  - restores apostrophes in item names (`Aghanim*s` -> `Aghanim's`),
- *  - merges the generator's mis-bucketed slots:
- *      loadscreens  bow / mount / weapon -> loadscreen
- *      cursor       weapon              -> cursor
- *      music_packs  "official music pack" -> sound
- *  - de-duplicates items by name inside a merged slot,
- *  - normalises slot titles (`Siegedire` -> `Dire Siege Creeps`),
- *  - resolves every item against Valve's `items_game.txt`, writes its numeric item id and
- *    drops entries that are not in the schema (community / armory-only items).
- *
- * Usage:
- *   npm run clean:other
- *   npm run clean:other -- --dry-run
- *   npm run clean:other -- --items-game <path>
- */
-
-import fs from 'fs'
-import path from 'path'
-import { buildItemIndex, findItemId, readItemsGame } from './lib/itemIdIndex'
-import { hasFlag, resolveSchemaFiles } from './lib/schemaSource'
+import { buildItemIndex, findItemId } from './itemIdIndex'
 
 interface CatalogMod {
   id?: number
@@ -48,12 +24,10 @@ interface CatalogCategory {
   [key: string]: unknown
 }
 
-type Catalog = Record<string, CatalogCategory>
-
-const CATALOG_PATH = path.resolve(__dirname, '../data/other_armory.json')
+export type Catalog = Record<string, CatalogCategory>
 
 /** Categories SkinForge does not support. */
-const DROP_CATEGORIES = new Set(['loadscreens'])
+export const DROP_CATEGORIES = new Set(['loadscreens'])
 
 /** Slot ids that the upstream generator split off by accident. */
 const SLOT_MERGE: Record<string, Record<string, string>> = {
@@ -123,7 +97,7 @@ function fixApostrophes(value: string): string {
   return value.replace(/\*/g, "'")
 }
 
-function cleanCategory(tag: string, category: CatalogCategory, index: ReturnType<typeof buildItemIndex>, stats: Stats): void {
+export function cleanCategory(tag: string, category: CatalogCategory, index: ReturnType<typeof buildItemIndex>, stats: Stats): void {
   delete category.is_hero
   if (category.tag === tag) delete category.tag
 
@@ -193,7 +167,7 @@ function cleanCategory(tag: string, category: CatalogCategory, index: ReturnType
   stats.mods += ordered.reduce((total, slot) => total + slot.mods.length, 0)
 }
 
-interface Stats {
+export interface Stats {
   categories: number
   droppedCategories: number
   slots: number
@@ -204,51 +178,3 @@ interface Stats {
   droppedItems: number
   droppedByCategory: Record<string, number>
 }
-
-async function main(): Promise<void> {
-  const { itemsGame } = await resolveSchemaFiles()
-  const catalog = JSON.parse(fs.readFileSync(CATALOG_PATH, 'utf8')) as Catalog
-  const index = buildItemIndex(readItemsGame(itemsGame))
-
-  const stats: Stats = {
-    categories: 0,
-    droppedCategories: 0,
-    slots: 0,
-    mods: 0,
-    slotsMerged: 0,
-    duplicatesDropped: 0,
-    namesFixed: 0,
-    droppedItems: 0,
-    droppedByCategory: {}
-  }
-
-  for (const [tag, category] of Object.entries(catalog)) {
-    if (DROP_CATEGORIES.has(tag)) {
-      delete catalog[tag]
-      stats.droppedCategories++
-      continue
-    }
-    stats.categories++
-    cleanCategory(tag, category, index, stats)
-  }
-
-  const dryRun = hasFlag('--dry-run')
-  if (!dryRun) {
-    fs.writeFileSync(CATALOG_PATH, JSON.stringify(catalog) + '\n', 'utf8')
-  }
-
-  console.log(
-    `${dryRun ? '[dry-run] Would clean' : 'Cleaned'} ${stats.categories} categories in ${path.relative(process.cwd(), CATALOG_PATH)} (dropped ${stats.droppedCategories})`
-  )
-  console.log(`  slots: ${stats.slots} (${stats.slotsMerged} merged), items kept: ${stats.mods}`)
-  console.log(`  apostrophes restored: ${stats.namesFixed}, duplicate items dropped: ${stats.duplicatesDropped}`)
-  console.log(`  items without a schema id dropped: ${stats.droppedItems}`)
-  for (const [tag, count] of Object.entries(stats.droppedByCategory)) {
-    console.log(`    ${tag}: ${count}`)
-  }
-}
-
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : String(error))
-  process.exitCode = 1
-})

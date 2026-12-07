@@ -12,7 +12,7 @@
  */
 import path from 'path'
 
-import type { HeroAttribute } from '../../src/shared/armory/armoryTypes'
+import type { HeroAttribute } from '../../src/shared/armory/armory.types'
 import { detectDotaPath } from '../../src/main/services/dota/dotaService'
 import { getNode, getString, parseVdf } from '../../src/main/services/modifier/vdf'
 import { getOrLoadVpkIndex, readEntry } from '../../src/main/services/dota/vpkService'

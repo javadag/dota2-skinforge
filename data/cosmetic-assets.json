@@ -4651,7 +4651,6 @@
       ],
       "files": [
         "models/heroes/pudge/belt.vmdl_c",
-        "panorama/images/heroes/selection/npc_dota_hero_pudge_png.vtex_c",
         "soundevents/game_sounds_heroes/game_sounds_pudge.vsndevts_c",
         "soundevents/voscripts/game_sounds_vo_pudge.vsndevts_c",
         "skinforge/models/pudge_puppet/pudge_puppet_skinforge.vmdl_c",
@@ -6118,7 +6117,6 @@
       ],
       "files": [
         "models/heroes/crystal_maiden/crystal_maiden_arcana.vmdl_c",
-        "panorama/images/heroes/selection/npc_dota_hero_crystal_maiden_png.vtex_c",
         "soundevents/voscripts/game_sounds_vo_crystalmaiden.vsndevts_c",
         "skinforge/models/crystal_maiden/persona/crystal_maiden_persona_skinforge.vmdl_c",
         "skinforge/particles/crystal_maiden/persona/cm_persona_death.vpcf_c"
@@ -6607,7 +6605,6 @@
         "models/heroes/phantom_assassin/phantom_assassin_helmet.vmdl_c",
         "models/heroes/phantom_assassin/phantom_assassin_shoulders.vmdl_c",
         "models/heroes/phantom_assassin/phantom_assassin_weapon.vmdl_c",
-        "panorama/images/heroes/selection/npc_dota_hero_phantom_assassin_png.vtex_c",
         "particles/units/heroes/hero_phantom_assassin/phantom_assassin_stifling_dagger.vpcf_c",
         "soundevents/game_sounds_heroes/game_sounds_phantom_assassin.vsndevts_c",
         "soundevents/voscripts/game_sounds_vo_phantom_assassin.vsndevts_c",
@@ -6948,10 +6945,6 @@
         {
           "src": "models/items/axe/axe_carnival/axe_carnival_weapon.vmdl_c",
           "dst": "models/heroes/axe/axe_weapon.vmdl_c"
-        },
-        {
-          "src": "panorama/images/heroes/selection/npc_dota_hero_axe_carnival_png.vtex_c",
-          "dst": "panorama/images/heroes/selection/npc_dota_hero_axe_png.vtex_c"
         }
       ],
       "aliases": [
@@ -7080,10 +7073,6 @@
         {
           "src": "models/items/legion_commander/dark_carnival_legion_commander/dark_carnival_legion_commander_weapon.vmdl_c",
           "dst": "models/heroes/legion_commander/legion_commander_weapon.vmdl_c"
-        },
-        {
-          "src": "panorama/images/heroes/selection/npc_dota_hero_legion_commander_carnival_png.vtex_c",
-          "dst": "panorama/images/heroes/selection/npc_dota_hero_legion_commander_png.vtex_c"
         }
       ]
     },
