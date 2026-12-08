@@ -12,6 +12,10 @@ export interface ReconnectRule {
   hero: string
   /** Empty default wearable slot (e.g. `head`, `tail`). */
   slot: string
+  /** Optional item IDs this rule applies to (omit to match every item in the slot). */
+  itemIds?: string[]
+  /** Skip wearable model merging to preserve guest-only animations/cloth (item may disappear on reconnect). */
+  skipMerge?: boolean
   /**
    * Ordered host targets to try before automatic host discovery.
    * Use `'body'` for the hero's root body model, or another wearable slot name (e.g. `'belt'`).
@@ -23,8 +27,17 @@ export interface ReconnectRule {
   recommendedSlot?: string
 }
 
-/** Look up an optional reconnect override for a hero/slot pair. */
-export function findReconnectRule(rules: readonly ReconnectRule[], hero: string, slot: string): ReconnectRule | undefined {
+/** Look up an optional reconnect override for a hero/slot pair, preferring item-specific rules. */
+export function findReconnectRule(rules: readonly ReconnectRule[], hero: string, slot: string, itemId?: string): ReconnectRule | undefined {
   const canonical = getCanonicalHero(hero)
-  return rules.find((rule) => getCanonicalHero(rule.hero) === canonical && rule.slot === slot)
+  let slotRule: ReconnectRule | undefined
+  for (const rule of rules) {
+    if (getCanonicalHero(rule.hero) !== canonical || rule.slot !== slot) continue
+    if (rule.itemIds?.length) {
+      if (itemId && rule.itemIds.includes(itemId)) return rule
+    } else if (!slotRule) {
+      slotRule = rule
+    }
+  }
+  return slotRule
 }

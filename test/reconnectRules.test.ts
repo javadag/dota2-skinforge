@@ -119,3 +119,33 @@ test('retargetAttachedParticlesToParent rewrites matching self-attached entries 
   assert.match(result.text, /"236"\s*\{[^}]*"attach_entity"\s+"parent"/s)
   assert.match(result.text, /"661"\s*\{[^}]*"attach_entity"\s+"self"/s)
 })
+
+test('buildHostCandidates never selects persona default slots for non-persona empty slots (e.g. Morphling)', () => {
+  const vdf = [
+    '"items_game"',
+    '{',
+    '\t"items"',
+    '\t{',
+    '\t\t"573" { "name" "Morphling\'s Head" "prefab" "default_item" "item_slot" "head" "used_by_heroes" { "npc_dota_hero_morphling" "1" } }',
+    '\t\t"860" { "name" "Morphling\'s Persona" "prefab" "default_item" "item_slot" "persona_selector" "used_by_heroes" { "npc_dota_hero_morphling" "1" } }',
+    '\t\t"870" { "name" "Automaton Morphling\'s Neck" "prefab" "default_item" "item_slot" "neck_persona_1" "model_player" "models/items/morphling/morphling_automaton/morphling_automaton_back.vmdl" "used_by_heroes" { "npc_dota_hero_morphling" "1" } }',
+    '\t}',
+    '}'
+  ].join('\n')
+  const schema = buildSchema(vdf)
+
+  // Base hero empty slot must skip neck_persona_1 and fall back directly to hero body.
+  assert.deepEqual(buildHostCandidates('morphling', 'head', schema, []), [
+    { kind: 'body', hostModel: 'models/heroes/morphling/morphling.vmdl' }
+  ])
+})
+
+test('findReconnectRule prefers item-specific skipMerge rules over slot-wide rules', () => {
+  const rules: ReconnectRule[] = [
+    { hero: 'morphling', slot: 'head', preferredHosts: ['body'] },
+    { hero: 'morphling', slot: 'head', itemIds: ['33035'], skipMerge: true }
+  ]
+  assert.equal(findReconnectRule(rules, 'morphling', 'head', '33035')?.skipMerge, true)
+  assert.equal(findReconnectRule(rules, 'morphling', 'head', '19164')?.skipMerge, undefined)
+  assert.deepEqual(findReconnectRule(rules, 'morphling', 'head', '19164')?.preferredHosts, ['body'])
+})

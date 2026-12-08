@@ -95,7 +95,8 @@ export async function routeWearableModelMerges(options: MergeOptions): Promise<{
       (guestSkin !== undefined && guestSkin !== '0') ||
       [...guestSkins].some(({ value }) => isNode(value) && (getString(value, 'skin') ?? '0') !== '0')
 
-    const override = findReconnectRule(rules, pick.hero, pick.slot)
+    const override = findReconnectRule(rules, pick.hero, pick.slot, selected.id)
+    if (override?.skipMerge) continue
     const candidates = buildHostCandidates(pick.hero, pick.slot, schema, applied, override)
     if (!candidates.length) continue
 

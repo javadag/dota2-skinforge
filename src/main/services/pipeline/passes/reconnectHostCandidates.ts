@@ -2,7 +2,7 @@ import type { ReconnectRule } from '../../../../shared/armory/reconnectRules'
 import type { CosmeticAssetsManifest } from '../../assets/cosmeticAssets'
 import type { AppliedPatch } from '../../modifier/compile'
 import { baseModelForHero } from '../../modifier/heroBaseModels'
-import { defaultFor, defaultSlots, type SchemaIndex } from '../../modifier/schema'
+import { defaultFor, defaultSlots, isPersonaSlot, type SchemaIndex } from '../../modifier/schema'
 import type { readItemsSection } from '../../modifier/itemBlocks'
 import { getNode, getString, isNode, parseVdf } from '../../modifier/vdf'
 import { assetModifiers } from '../../modifier/visuals'
@@ -21,8 +21,12 @@ export function buildHostCandidates(
   const seen = new Set<string>()
   const heroBody = baseModelForHero(hero)
 
+  const guestIsPersona = isPersonaSlot(guestSlot)
   const addSlot = (slot: string) => {
     if (slot === guestSlot || seen.has(`slot:${slot}`)) return
+    // Persona default slots are not loaded on the base hero (and vice versa), so
+    // merging across that boundary makes the guest invisible in-game.
+    if (isPersonaSlot(slot) !== guestIsPersona) return
     const def = defaultFor(schema, hero, slot)
     if (!def?.model?.endsWith('.vmdl')) return
     seen.add(`slot:${slot}`)

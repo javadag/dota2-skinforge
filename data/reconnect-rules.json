@@ -5,6 +5,66 @@
       "slot": "head",
       "preferredHosts": ["belt", "body"],
       "preserveGuestVisuals": true
+    },
+    {
+      "hero": "morphling",
+      "slot": "head",
+      "itemIds": ["33035"],
+      "skipMerge": true
+    },
+    {
+      "hero": "pangolier",
+      "slot": "offhand_weapon",
+      "itemIds": ["9208"],
+      "skipMerge": true
+    },
+    {
+      "hero": "witch_doctor",
+      "slot": "back",
+      "itemIds": ["9679"],
+      "skipMerge": true
+    },
+    {
+      "hero": "enigma",
+      "slot": "armor",
+      "itemIds": ["14750"],
+      "skipMerge": true
+    },
+    {
+      "hero": "enigma",
+      "slot": "arms",
+      "itemIds": ["13363"],
+      "skipMerge": true
+    },
+    {
+      "hero": "ancient_apparition",
+      "slot": "arms",
+      "itemIds": ["12442", "14165"],
+      "skipMerge": true
+    },
+    {
+      "hero": "tidehunter",
+      "slot": "back",
+      "itemIds": ["14960", "19023"],
+      "skipMerge": true
+    },
+    {
+      "hero": "life_stealer",
+      "slot": "back",
+      "itemIds": ["9199", "9215"],
+      "skipMerge": true
+    },
+    {
+      "hero": "viper",
+      "slot": "tail",
+      "itemIds": ["9758"],
+      "skipMerge": true
+    },
+    {
+      "hero": "primal_beast",
+      "slot": "head",
+      "itemIds": ["33303"],
+      "skipMerge": true
     }
   ],
   "setExcludedItems": {
