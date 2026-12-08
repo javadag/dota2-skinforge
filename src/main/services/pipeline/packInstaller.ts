@@ -13,8 +13,7 @@ import * as signatures from '../dota/signatureService'
 import { isCancelledError, throwIfAborted } from './cancelError'
 import { installPackFiles } from './installPackFiles'
 import { getBackupDir, isDotaRunningAsync, MOD_FOLDER_NAME, type ProgressCallback } from './pipelineStatus'
-import { runPackBuilder } from './runPackBuilderWorker'
-import type { PackedVpkResult, SelectionPick, SelectionReport } from './selectionBuilder'
+import { buildSelectionPack, type PackedVpkResult, type SelectionPick, type SelectionReport } from './selectionBuilder'
 
 let pipelineBusy = false
 let activeInstallController: AbortController | null = null
@@ -92,7 +91,7 @@ export async function installMods(
     activeInstallController = controller
 
     try {
-      const pack = await runPackBuilder({ dotaGameDir, picks, abilityIcons: options.abilityIcons, signal: controller.signal }, (p) =>
+      const pack = await buildSelectionPack({ dotaGameDir, picks, abilityIcons: options.abilityIcons, signal: controller.signal }, (p) =>
         onProgress({ step: p.step, total: TOTAL_STEPS, message: p.message })
       )
       try {

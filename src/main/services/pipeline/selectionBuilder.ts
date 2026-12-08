@@ -12,11 +12,11 @@ import { ensurePackagesForGroups } from '../assets/assetDeliveryService'
 import * as cosmeticAssets from '../assets/cosmeticAssets'
 import { checkDrift, writeBaseline } from '../dota/itemsGameBaseline'
 import * as vpk from '../dota/vpkService'
-import { readEntry } from '../dota/vpkService'
 import * as modifier from '../modifier'
 import { readItemsSection } from '../modifier/itemBlocks'
 import { applySelectionSchemaPasses } from './applySelectionSchemaPasses'
 import { resolveSelectionPicks } from './resolveSelectionPicks'
+import { getOrParseItemsSchema } from './schemaCache'
 import { stageSelectionAssets } from './stageSelectionAssets'
 import { assertDirVpk, type ProgressCallback } from './pipelineStatus'
 import { throwIfAborted } from './cancelError'
@@ -34,7 +34,7 @@ export async function buildSelectionPack(
   options: BuildSelectionOptions,
   onProgress: ProgressCallback = () => {}
 ): Promise<BuildSelectionResult> {
-  const { dotaGameDir, picks, abilityIcons = {}, signal, ensurePackages } = options
+  const { dotaGameDir, picks, abilityIcons = {}, signal } = options
   throwIfAborted(signal)
   const hasAbilityIcons = countAbilityIconOverrides(abilityIcons) > 0
   if (!picks.length && !hasAbilityIcons) throw new Error('No cosmetics or ability icons selected.')
@@ -44,13 +44,9 @@ export async function buildSelectionPack(
 
   onProgress({ step: 1, total: 5, message: 'Extracting fresh items schema from Dota 2...' })
   const dotaVpkIndex = vpk.getOrLoadVpkIndex(dotaVpk)
-  const schemaBytes = readEntry(dotaVpkIndex, ITEMS_GAME_VPK_PATH)
-  if (!schemaBytes) throw new Error(`Failed to extract items_game.txt from ${dotaVpk}`)
 
   onProgress({ step: 2, total: 5, message: 'Resolving selections against the schema...' })
-  const baseText = schemaBytes.toString('utf-8')
-  const parsedDoc = modifier.parseVdf(baseText, { opaque: modifier.isOpaqueBlock })
-  const schema = modifier.buildSchema(baseText, { document: parsedDoc })
+  const { baseText, parsedDoc, schema } = getOrParseItemsSchema(dotaVpk, dotaVpkIndex)
   const manifest = cosmeticAssets.loadManifestFresh()
   const personaSlotsOnlyIds = new Set(manifest.personaSlotsOnlyIds ?? [])
   const drift = checkDrift(baseText)
@@ -86,8 +82,7 @@ export async function buildSelectionPack(
     })
   )
   if (overlayPicks.length || groups.size) {
-    const fetchGroups = ensurePackages ?? ((g, cb) => ensurePackagesForGroups(g, cb, undefined, signal))
-    await fetchGroups([...groups], (msg) => onProgress({ step: 4, total: 5, message: msg }))
+    await ensurePackagesForGroups(groups, (msg) => onProgress({ step: 4, total: 5, message: msg }), undefined, signal)
   }
   throwIfAborted(signal)
 

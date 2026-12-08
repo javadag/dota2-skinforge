@@ -79,7 +79,7 @@ const Topbar = () => {
               status?.dotaRunning ? '' : 'hidden'
             }`}
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981] animate-pulse" /> Dota 2 Running
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981] animate-pulse" /> Running
           </div>
 
           <Button

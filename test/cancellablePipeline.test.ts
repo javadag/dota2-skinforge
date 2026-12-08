@@ -3,7 +3,7 @@ import test from 'node:test'
 import { downloadAndInstallPackage } from '../src/main/services/assets/packages/downloadAndInstallPackage'
 import { CancelledError, isCancelledError } from '../src/main/services/pipeline/cancelError'
 import { cancelActiveInstall } from '../src/main/services/pipeline/packInstaller'
-import { runPackBuilder } from '../src/main/services/pipeline/runPackBuilderWorker'
+import { buildSelectionPack } from '../src/main/services/pipeline/selectionBuilder'
 
 test('downloadAndInstallPackage stops immediately when AbortSignal is aborted without retrying', async () => {
   const controller = new AbortController()
@@ -30,11 +30,11 @@ test('downloadAndInstallPackage stops immediately when AbortSignal is aborted wi
   assert.equal(attempts, 1)
 })
 
-test('runPackBuilder rejects immediately with CancelledError when signal is already aborted', async () => {
+test('buildSelectionPack rejects immediately with CancelledError when signal is already aborted', async () => {
   const controller = new AbortController()
   controller.abort()
   await assert.rejects(
-    () => runPackBuilder({ dotaGameDir: 'nonexistent', picks: [], signal: controller.signal }),
+    () => buildSelectionPack({ dotaGameDir: 'nonexistent', picks: [], signal: controller.signal }),
     (err) => isCancelledError(err)
   )
 })

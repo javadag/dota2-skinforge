@@ -15,7 +15,6 @@ export interface BuildSelectionOptions {
   abilityIcons?: HeroAbilityIconOverrides
   outDir?: string
   signal?: AbortSignal
-  ensurePackages?: (groups: string[], onProgress: (message: string) => void) => Promise<void>
 }
 
 export interface SelectionReport {
