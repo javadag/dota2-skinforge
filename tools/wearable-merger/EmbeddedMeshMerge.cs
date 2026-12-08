@@ -127,18 +127,17 @@ static class EmbeddedMeshMerge
         if (guestRoot.TryGetValue("m_AnimatedMaterialAttributes", out var guestAnimated) && guestAnimated.Values.Any())
             throw new Exception("Unexpected nonempty m_AnimatedMaterialAttributes");
 
-        if (hostRoot["m_refMeshes"].Values.Concat(guestRoot["m_refMeshes"].Values).Any(v => v.ValueType != KVValueType.Null && v.ToString().Length != 0))
+        var hostRefs = hostRoot["m_refMeshes"].Values.ToArray();
+        var guestRefs = guestRoot["m_refMeshes"].Values.ToArray();
+        if (hostRefs.Concat(guestRefs).Any(v => v.ValueType != KVValueType.Null && v.ToString().Length != 0))
             throw new Exception("Unexpected external mesh.");
-        IEnumerable<KVObject> MeshReferences(KVObject model, int slots)
-        {
-            var references = model["m_refMeshes"].Values.ToArray();
-            if (!checkedWearable) return references.Length == 0 ? references : references.Take(slots);
-            if (references.Length != 0 && references.Length < slots)
-                throw new Exception("Unexpected embedded mesh reference count.");
-            return Enumerable.Range(0, slots).Select(_ => new KVObject("") { Flag = KVFlag.Resource });
-        }
-        dataUpdates["m_refMeshes"] = KVObject.Array(MeshReferences(hostRoot, originalMeshes.Length)
-            .Concat(MeshReferences(guestRoot, selectedIndices.Length)));
+        // Keep m_refMeshes empty if neither model uses placeholders; otherwise emit one placeholder
+        // per embedded mesh so chained merges (e.g. modern MVTX + legacy MBUF) never drift out of sync.
+        var totalMeshes = originalMeshes.Length + selectedIndices.Length;
+        var mergedRefs = hostRefs.Length == 0 && guestRefs.Length == 0
+            ? Array.Empty<KVObject>()
+            : Enumerable.Range(0, totalMeshes).Select(_ => new KVObject("") { Flag = KVFlag.Resource }).ToArray();
+        dataUpdates["m_refMeshes"] = KVObject.Array(mergedRefs);
 
         return (appendedMeshes, dataUpdates);
     }
