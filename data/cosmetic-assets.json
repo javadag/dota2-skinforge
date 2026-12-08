@@ -7020,6 +7020,18 @@
         }
       ]
     },
+    "34398": {
+      "name": "Madame Scrio",
+      "hero": "wisp",
+      "group": "wisp",
+      "files": [],
+      "valveCopies": [
+        {
+          "src": "models/items/io/dark_carnival_io/dark_carnival_io.vmdl_c",
+          "dst": "models/heroes/wisp/wisp.vmdl_c"
+        }
+      ]
+    },
     "36191": {
       "name": "Legion Commander Automaton Persona",
       "hero": "legion_commander",
