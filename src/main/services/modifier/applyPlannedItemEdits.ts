@@ -15,6 +15,23 @@ function ensureSkipModelCombine(node: VdfNode): void {
   setEntry(vis, 'skip_model_combine', '1')
 }
 
+/**
+ * Strip `type: model` refit modifiers targeting a vanilla model path that was replaced by a
+ * `model-swap` on the same hero. Because `model-swap` keeps Valve's vanilla `model_player` path
+ * on the target default item, a sibling wearable's stock-model refit (e.g. Slardar's TI10 head
+ * refitting `slardar_back.vmdl`) would otherwise hijack the swapped cosmetic.
+ */
+function stripSwappedModelRefits(node: VdfNode, swappedModels: ReadonlySet<string> | undefined): void {
+  if (!swappedModels?.size) return
+  const vis = getNode(node, 'visuals')
+  if (!vis || vis.opaque) return
+  vis.entries = vis.entries.filter((entry) => {
+    if (!isNode(entry.value) || getString(entry.value, 'type') !== 'model') return true
+    const asset = getString(entry.value, 'asset')?.toLowerCase()
+    return !asset || !swappedModels.has(asset)
+  })
+}
+
 export function applyPlannedItemEdits({
   source,
   schema,
@@ -34,6 +51,32 @@ export function applyPlannedItemEdits({
   const splices = []
   const expectedModel = new Map<string, string | null>()
   const modelSwaps: ModelSwap[] = []
+
+  // Pre-collect every vanilla `model_player` path that will be delivered via `model-swap` per hero
+  // so sibling wearables' stock-model refits cannot override the swapped cosmetic.
+  const swappedModelsByHero = new Map<string, Set<string>>()
+  for (const [, patches] of byTarget) {
+    const targetNode = patches[0]?.defaultItem.entry.value
+    if (!targetNode || typeof targetNode === 'string') continue
+    const vanillaModel = getString(targetNode, 'model_player')
+    if (!vanillaModel) continue
+    for (const patch of patches) {
+      if (!patch.cosmetic || patch.defaultItem.id === patch.cosmetic.id || patch.reason !== 'requested') continue
+      const cosmeticNode = patch.cosmetic.entry.value
+      if (typeof cosmeticNode === 'string') continue
+      materializeDeep(source, cosmeticNode)
+      let cosmeticModel = modelForStyle(cosmeticNode, patch.style)
+      const remapped = cosmeticModel && heroModelRemaps.get(patch.hero)?.get(cosmeticModel.toLowerCase())
+      if (remapped) cosmeticModel = remapped
+      if (!cosmeticModel || vanillaModel.toLowerCase() === cosmeticModel.toLowerCase()) continue
+      let heroSwaps = swappedModelsByHero.get(patch.hero)
+      if (!heroSwaps) {
+        heroSwaps = new Set<string>()
+        swappedModelsByHero.set(patch.hero, heroSwaps)
+      }
+      heroSwaps.add(vanillaModel.toLowerCase())
+    }
+  }
 
   for (const [targetId, patches] of byTarget) {
     const target = patches[0]?.defaultItem ?? anchorModifiers.get(targetId)!.target
@@ -122,9 +165,11 @@ export function applyPlannedItemEdits({
             ensureSkipModelCombine(clone)
             touched = true
           }
+          stripSwappedModelRefits(clone, swappedModelsByHero.get(patch.hero))
           expectedModel.set(targetId, vanillaModel)
         } else {
           applyVisuals(schema, clone, cosmeticNode, patch.style)
+          stripSwappedModelRefits(clone, swappedModelsByHero.get(patch.hero))
           if (!vanillaModel) {
             // For slots with no vanilla model (e.g. Legion Commander's legs item 662), the server
             // never allocates a network entity. If the client reconnects, the custom leg entity is
