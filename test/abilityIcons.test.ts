@@ -4,6 +4,7 @@ import { getHeroAbilitySlots, readAbilityIconModifiers, resolveSchemaStyle } fro
 import { buildSchema, staticSocketModifiers } from '../src/main/services/modifier'
 import { getNode, isNode, materializeDeep, parseVdf } from '../src/main/services/modifier/vdf'
 import { applyAbilityIconOverrides } from '../src/main/services/pipeline/passes/applyUserAbilityIcons'
+import { mirrorEventAbilityIcons } from '../src/main/services/pipeline/passes/mirrorEventAbilityIcons'
 import type { VpkEntry, VpkIndex } from '../src/main/services/dota/vpkService'
 
 const ability = 'drow_ranger_wave_of_silence'
@@ -142,4 +143,46 @@ test('readAbilityIconModifiers includes ability_icon entries from static_attribu
     mods.map(({ ability: a, icon: i }) => ({ ability: a, icon: i })),
     [{ ability: 'gyrocopter_rocket_barrage', icon: 'gyrocopter/atomic_ray_thrusters/atomicraythrusters_rocket_barrage' }]
   )
+})
+
+test('mirrorEventAbilityIcons duplicates ability_icon modifiers onto renamed event abilities without touching other items', () => {
+  const customHeroes = `"DOTAHeroes" {
+    "npc_dota_hero_drow_ranger_dc" {
+      "override_hero" "npc_dota_hero_drow_ranger"
+      "Ability2" "${ability}_dc"
+      "Ability6" "drow_ranger_marksmanship"
+    }
+  }`
+  const content = `"items_game" { "items" {
+    "1" { "name" "Default Drow Head" "prefab" "default_item" "item_slot" "head"
+      "visuals" {
+        "asset_modifier" { "type" "ability_icon" "asset" "${ability}" "modifier" "custom_silence_icon" }
+        "asset_modifier" { "type" "ability_icon" "asset" "drow_ranger_marksmanship" "modifier" "custom_ult_icon" }
+      }
+    }
+    "2" { "name" "Unpatched Item" "prefab" "default_item" "item_slot" "weapon"
+      "visuals" {
+        "asset_modifier" { "type" "ability_icon" "asset" "${ability}" "modifier" "untouched_icon" }
+      }
+    }
+  } }`
+
+  const result = mirrorEventAbilityIcons(content, stock, new Set(['1']), [customHeroes])
+  assert.deepEqual(result.targets, ['1'])
+
+  const rebuilt = buildSchema(result.content)
+  const node1 = rebuilt.items.get('1')!.entry.value
+  assert(isNode(node1))
+  materializeDeep(result.content, node1)
+  const mods1 = readAbilityIconModifiers(getNode(node1, 'visuals')).map(({ ability: a, icon: i }) => ({ ability: a, icon: i }))
+  assert.deepEqual(mods1, [
+    { ability, icon: 'custom_silence_icon' },
+    { ability: 'drow_ranger_marksmanship', icon: 'custom_ult_icon' },
+    { ability: `${ability}_dc`, icon: 'custom_silence_icon' }
+  ])
+
+  const node2 = rebuilt.items.get('2')!.entry.value
+  assert(isNode(node2))
+  materializeDeep(result.content, node2)
+  assert.equal(readAbilityIconModifiers(getNode(node2, 'visuals')).length, 1)
 })

@@ -6,6 +6,7 @@ import { isPersonaSlot, type CompileResult, type SchemaIndex } from '../modifier
 import { applyOverlaySchemaPatches } from './applyOverlaySchemaPatches'
 import { applyAbilityIconOverrides } from './passes/applyUserAbilityIcons'
 import { routeWearableModelMerges } from './passes/mergeReconnectWearables'
+import { mirrorEventAbilityIcons } from './passes/mirrorEventAbilityIcons'
 import { neutralizePersonaAdultWearables } from './passes/neutralizePersonaAdultWearables'
 import { stripReplacedBodyWearableModel } from './passes/overlayCleanup'
 import { resolveOverlayAbilityIcons } from './passes/resolveOverlayAbilityIcons'
@@ -124,6 +125,10 @@ export async function applySelectionSchemaPasses({
   for (const id of iconEdits.targets) patchedTargetIds.add(id)
 
   for (const id of [...routed.targets, ...mergedWearables.targets]) patchedTargetIds.add(id)
+  const eventIconEdits = mirrorEventAbilityIcons(schemaContent, dotaVpkIndex, patchedTargetIds)
+  schemaContent = eventIconEdits.content
+  for (const id of eventIconEdits.targets) patchedTargetIds.add(id)
+
   stageHeroSelectionCards(schemaContent, patchedTargetIds, dotaVpkIndex, stageEntry)
   return {
     schemaContent,
