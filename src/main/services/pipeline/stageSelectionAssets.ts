@@ -83,7 +83,9 @@ export async function stageSelectionAssets({
     const src = override.overrideModel.replace(/\.vmdl$/i, '') + '.vmdl_c'
     const rel = override.baseModel.replace(/\.vmdl$/i, '') + '.vmdl_c'
     const bytes = readVpkEntry(dotaVpkIndex, src, { fallbackCompiled: true })
-    if (bytes) {
+    // Skip overwriting a base `.vmdl_c` when the override references it for animations (e.g. Tiny sets);
+    // overwriting creates a self-reference loop (static T-pose), while the anchored `entity_model` still works.
+    if (bytes && !bytes.toString('latin1').toLowerCase().includes(override.baseModel.toLowerCase())) {
       stageEntry(rel, bytes, true)
       modelOverrides++
     }

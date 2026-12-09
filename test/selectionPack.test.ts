@@ -8,7 +8,10 @@ import { readAbilityIconModifiers } from '../src/main/services/assets/abilityIco
 import { loadIndex, packVpk, readEntry } from '../src/main/services/dota/vpkService'
 import { getNode, getString, parseVdf } from '../src/main/services/modifier/vdf'
 import { readItemsSection } from '../src/main/services/modifier/itemBlocks'
+import { buildSchema } from '../src/main/services/modifier/schema'
+import { compileItemsGame } from '../src/main/services/modifier/compile'
 import { buildSelectionPack } from '../src/main/services/pipeline/selectionBuilder'
+import { stageSelectionAssets } from '../src/main/services/pipeline/stageSelectionAssets'
 
 const schemaPath = 'scripts/items/items_game.txt'
 const cape = 'models/stock_cape.vmdl_c'
@@ -151,4 +154,85 @@ test('packs persona overlay assets, neutralizes adult wearables, and applies the
   assert.deepEqual(result.report.validation, { ok: true, errors: [] })
   assert.equal(result.patchBlocks, 3)
   assert.equal(result.report.patchedCount, result.patchBlocks)
+})
+
+test('stageSelectionAssets skips base model overwrite when entity_model references base model animations', async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'skinforge-tiny-anim-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const dota = path.join(root, 'dota')
+  fs.mkdirSync(dota)
+  const vpkPath = path.join(dota, 'pak01_dir.vpk')
+
+  const tinySchema = `"items_game" { "items" {
+    "493" { "name" "Tiny's Head" "prefab" "default_item" "item_slot" "head"
+      "used_by_heroes" { "npc_dota_hero_tiny" "1" } "model_player" "models/heroes/tiny_01/tiny_01_head.vmdl" }
+    "498" { "name" "Tiny's Shoulder" "prefab" "default_item" "item_slot" "shoulder"
+      "used_by_heroes" { "npc_dota_hero_tiny" "1" } }
+    "499" { "name" "Tiny's Belt" "prefab" "default_item" "item_slot" "belt"
+      "used_by_heroes" { "npc_dota_hero_tiny" "1" } }
+    "13553" { "name" "Tiny Scarlet Quarry" "prefab" "wearable" "item_slot" "shoulder"
+      "used_by_heroes" { "npc_dota_hero_tiny" "1" }
+      "visuals" { "asset_modifier" {
+        "type" "entity_model" "asset" "npc_dota_hero_tiny_variant_0"
+        "modifier" "models/items/tiny/scarlet_quarry/scarlet_quarry01.vmdl"
+      } } }
+    "13564" { "name" "Majesty Cobble" "prefab" "wearable" "item_slot" "belt"
+      "used_by_heroes" { "npc_dota_hero_tiny" "1" }
+      "visuals" { "asset_modifier" {
+        "type" "entity_model" "asset" "npc_dota_hero_tiny_variant_1"
+        "modifier" "models/items/tiny/tiny_prestige/tiny_prestige_lvl_02.vmdl"
+      } } }
+  } }`
+
+  assert.equal(
+    packVpk(
+      [
+        { vpkPath: schemaPath, source: Buffer.from(tinySchema) },
+        {
+          vpkPath: 'models/items/tiny/scarlet_quarry/scarlet_quarry01.vmdl_c',
+          source: Buffer.from('VMDL\0models/heroes/tiny/tiny_01/tiny_01.vmdl\0')
+        },
+        {
+          vpkPath: 'models/items/tiny/tiny_prestige/tiny_prestige_lvl_02.vmdl_c',
+          source: Buffer.from('VMDL\0self-contained-animations\0')
+        }
+      ],
+      vpkPath
+    ).ok,
+    true
+  )
+
+  const vpkIndex = loadIndex(vpkPath)!
+  const schema = buildSchema(tinySchema)
+  const compiled = compileItemsGame(tinySchema, {
+    tiny: { shoulder: 'Tiny Scarlet Quarry', belt: 'Majesty Cobble' }
+  })
+  const warnings: string[] = []
+  const staged = await stageSelectionAssets({
+    dotaGameDir: root,
+    dotaVpk: vpkPath,
+    dotaVpkIndex: vpkIndex,
+    baseText: tinySchema,
+    schema,
+    manifest: { items: {} },
+    compiled,
+    selection: {
+      equipped: {},
+      customizations: {},
+      unresolved: [],
+      resolvedIds: new Set([13553, 13564]),
+      itemStylesMap: new Map(),
+      prismaticColorsMap: new Map(),
+      overlayPicks: [],
+      resolvedPickEntries: []
+    },
+    personaSlotsOnlyIds: new Set(),
+    warnings
+  })
+
+  // Self-referencing override must NOT overwrite `tiny_01.vmdl_c` (would break Tiny's animations).
+  assert.equal(staged.stagedEntries.has('models/heroes/tiny/tiny_01/tiny_01.vmdl_c'), false)
+  // Self-contained override (no base-model animation reference) IS staged normally.
+  assert.equal(staged.stagedEntries.has('models/heroes/tiny/tiny_02/tiny_02.vmdl_c'), true)
+  assert.equal(staged.modelOverrides, 1)
 })
