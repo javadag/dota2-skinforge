@@ -90,8 +90,9 @@ export function staticSocketModifiers(schema: SchemaIndex, cosmetic: VdfNode): {
   const modifiers: VdfNode[] = []
   let particleFolder: string | undefined
   for (const attr of staticAttrs.entries) {
-    if (!isNode(attr.value)) continue
-    const rawValue = getString(attr.value, 'value')
+    // Valve writes static sockets either as a `{ "value" "..." }` block or as a flat string
+    // (e.g. TI5 Immortals like Sufferwood Sapling and Jewel of Aeons).
+    const rawValue = typeof attr.value === 'string' ? attr.value : getString(attr.value, 'value')
     if (!rawValue) continue
     for (const match of rawValue.matchAll(/asset_modifier:\s*(\d+)/gi)) {
       const bundle = schema.assetModifierBundles.get(match[1])

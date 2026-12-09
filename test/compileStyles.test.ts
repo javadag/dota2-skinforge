@@ -181,3 +181,60 @@ test('static_attributes socket asset_modifiers are folded into compiled default 
   assert.match(necroText, /"modifier"\s+"necrolyte\/necronub\/necrolyte_sadist"/)
   assert.match(necroText, /necrolyte_base_attack_ka\.vpcf/)
 })
+
+test('flat string-valued static_attributes socket asset_modifiers are folded into compiled default item visuals', () => {
+  const source = `"items_game"
+{
+  "items"
+  {
+    "180"
+    {
+      "name" "Nature's Prophet's Staff"
+      "prefab" "default_item"
+      "model_player" "models/heroes/furion/furion_staff.vmdl"
+      "used_by_heroes" { "npc_dota_hero_furion" "1" }
+    }
+    "7278"
+    {
+      "name" "Sufferwood Sapling"
+      "prefab" "wearable"
+      "model_player" "models/items/furion/dark_staff/dark_staff.vmdl"
+      "used_by_heroes" { "npc_dota_hero_furion" "1" }
+      "static_attributes"
+      {
+        "international tag" "2015"
+        "static socket 1" "socket { required_hero: 'npc_dota_hero_furion' gem_def_index: 3005 } asset_modifier: 159"
+      }
+      "visuals"
+      {
+        "skip_model_combine" "1"
+      }
+    }
+  }
+  "asset_modifiers"
+  {
+    "159"
+    {
+      "name" "sufferwood_sapling"
+      "asset_modifier0"
+      {
+        "type" "ability_icon"
+        "asset" "furion_teleportation"
+        "modifier" "furion/sufferwood_sapling/furion_sufferwood_sapling_tp"
+        "apply_when_equipped_in_ability_effects_slot" "2"
+      }
+    }
+  }
+}`
+  const res = compileItemsGame(source, { furion: { weapon: 'Sufferwood Sapling' } })
+  assert.equal(res.report.validation.ok, true)
+
+  const rebuilt = buildSchema(res.content)
+  const furionDefault = rebuilt.items.get('180')!.entry.value
+  assert.ok(isNode(furionDefault))
+  const furionText = res.content.slice(furionDefault.start, furionDefault.end)
+  assert.match(furionText, /"type"\s+"ability_icon"/)
+  assert.match(furionText, /"asset"\s+"furion_teleportation"/)
+  assert.match(furionText, /"modifier"\s+"furion\/sufferwood_sapling\/furion_sufferwood_sapling_tp"/)
+  assert.doesNotMatch(furionText, /apply_when_equipped/)
+})

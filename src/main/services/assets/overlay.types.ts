@@ -44,8 +44,6 @@ export interface CosmeticAssetEntry {
   patch?: string
   /** Default item block IDs in `patch` that belong to the base Arcana/Persona/Set. */
   basePatchIds?: string[]
-  /** Ability names in the base patch whose icon can come from an explicitly selected wearable. */
-  preferWearableAbilityIcons?: string[]
   reason?: string
   files: string[]
   /** Extra destination paths populated by copying a file from `files`. */

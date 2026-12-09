@@ -121,8 +121,25 @@ test('readAbilityIconModifiers includes ability_icon entries from static_attribu
         }
         "visuals" { "skip_model_combine" "1" }
       }
+      "7278" {
+        "name" "Sufferwood Sapling"
+        "prefab" "wearable"
+        "static_attributes" {
+          "static socket 1" "socket { required_hero: 'npc_dota_hero_furion' gem_def_index: 3005 } asset_modifier: 159"
+        }
+        "visuals" { "skip_model_combine" "1" }
+      }
     }
     "asset_modifiers" {
+      "159" {
+        "name" "sufferwood_sapling"
+        "asset_modifier0" {
+          "type" "ability_icon"
+          "asset" "furion_teleportation"
+          "modifier" "furion/sufferwood_sapling/furion_sufferwood_sapling_tp"
+          "apply_when_equipped_in_ability_effects_slot" "2"
+        }
+      }
       "160" {
         "name" "atomic_ray_thrusters"
         "asset_modifier0" {
@@ -142,6 +159,15 @@ test('readAbilityIconModifiers includes ability_icon entries from static_attribu
   assert.deepEqual(
     mods.map(({ ability: a, icon: i }) => ({ ability: a, icon: i })),
     [{ ability: 'gyrocopter_rocket_barrage', icon: 'gyrocopter/atomic_ray_thrusters/atomicraythrusters_rocket_barrage' }]
+  )
+
+  const saplingNode = schema.items.get('7278')!.entry.value
+  assert(isNode(saplingNode))
+  materializeDeep(source, saplingNode)
+  const saplingMods = readAbilityIconModifiers(getNode(saplingNode, 'visuals'), staticSocketModifiers(schema, saplingNode).modifiers)
+  assert.deepEqual(
+    saplingMods.map(({ ability: a, icon: i }) => ({ ability: a, icon: i })),
+    [{ ability: 'furion_teleportation', icon: 'furion/sufferwood_sapling/furion_sufferwood_sapling_tp' }]
   )
 })
 

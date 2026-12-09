@@ -1,26 +1,31 @@
 /**
- * Resolves `ability_icon` conflicts between an active overlay (Arcana/Persona) and an
- * explicitly selected wearable. When the overlay declares `preferWearableAbilityIcons` for
- * an ability, the overlay's schema redirect is updated to match the user's chosen wearable.
+ * Resolves `ability_icon` conflicts between an active base overlay (Arcana/Persona) and an
+ * explicitly selected wearable. When a wearable supplies an `ability_icon` for an ability
+ * already redirected on a yielding overlay target, the overlay's redirect is updated to match.
  */
 
 import type { AppliedPatch } from '../../modifier/compile'
-import type { SchemaIndex } from '../../modifier/schema'
+import type { SchemaIndex, SchemaItem } from '../../modifier/schema'
 import { applySplices, escapeToken, find, getNode, getString, isNode, parseVdf, type Splice } from '../../modifier/vdf'
 import { assetModifiers } from '../../modifier/visuals'
 import { readItemsSection } from '../../modifier/itemBlocks'
+
+/** Arcanas and Personas are hero-wide base overlays whose ability icons yield to equipped wearables. */
+export function isBaseHeroOverlay(item: Pick<SchemaItem, 'rarity' | 'resolvedSlot'> | undefined): boolean {
+  if (!item) return false
+  return item.rarity.toLowerCase() === 'arcana' || item.resolvedSlot === 'persona_selector'
+}
 
 export function resolveOverlayAbilityIcons(
   content: string,
   schema: SchemaIndex,
   applied: AppliedPatch[],
-  overlayTargets: ReadonlySet<string>,
-  preferredIcons: ReadonlyMap<string, ReadonlySet<string>>
+  yieldingOverlayTargets: ReadonlySet<string>
 ): string {
-  if (!preferredIcons.size) return content
+  if (!yieldingOverlayTargets.size) return content
 
   const picks = applied.filter(
-    ({ reason, targetId }) => (reason === 'requested' || reason === 'model-swap') && !overlayTargets.has(targetId)
+    ({ reason, targetId }) => (reason === 'requested' || reason === 'model-swap') && !yieldingOverlayTargets.has(targetId)
   )
   if (!picks.length) return content
 
@@ -49,11 +54,10 @@ export function resolveOverlayAbilityIcons(
   }
 
   const splices: Splice[] = []
-  for (const [id, abilities] of preferredIcons) {
+  for (const id of yieldingOverlayTargets) {
     const heroes = schema.items.get(id)?.heroes
     if (heroes?.length !== 1) continue
     for (const { ability, icon, start, end } of redirects(id)) {
-      if (!abilities.has(ability)) continue
       const selected = icons.get(`${heroes[0]}/${ability}`)
       if (selected && selected !== icon) splices.push({ start, end, text: escapeToken(selected) })
     }

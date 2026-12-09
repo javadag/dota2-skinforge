@@ -9,7 +9,7 @@ import { routeWearableModelMerges } from './passes/mergeReconnectWearables'
 import { mirrorEventAbilityIcons } from './passes/mirrorEventAbilityIcons'
 import { neutralizePersonaAdultWearables } from './passes/neutralizePersonaAdultWearables'
 import { stripReplacedBodyWearableModel } from './passes/overlayCleanup'
-import { resolveOverlayAbilityIcons } from './passes/resolveOverlayAbilityIcons'
+import { isBaseHeroOverlay, resolveOverlayAbilityIcons } from './passes/resolveOverlayAbilityIcons'
 import { resolveOverlayParticleConflicts } from './passes/resolveOverlayParticles'
 import { routeEmptySlotWearables } from './passes/routeEmptySlotAttachments'
 import type { ResolvedPick } from './resolveSelectionPicks'
@@ -88,18 +88,23 @@ export async function applySelectionSchemaPasses({
     warnings
   )
 
-  const preferredIcons = new Map<string, Set<string>>()
+  const nonBaseOverlayTargets = new Set(
+    overlayPicks
+      .filter((pick) => !isBaseHeroOverlay(schema.items.get(String(pick.id))))
+      .flatMap((pick) => compiled.report.applied.filter((a) => a.hero === pick.hero && a.slot === pick.slot).map((a) => a.targetId))
+  )
+  const yieldingOverlayTargets = new Set<string>()
   for (const { id } of overlay.items) {
     const entry = manifest.items[id]
-    if (!entry?.preferWearableAbilityIcons?.length) continue
-    for (const targetId of entry.basePatchIds ?? []) {
-      if (!overlayTargetIds.has(targetId)) continue
-      const abilities = preferredIcons.get(targetId) ?? new Set<string>()
-      for (const ability of entry.preferWearableAbilityIcons) abilities.add(ability.toLowerCase())
-      preferredIcons.set(targetId, abilities)
-    }
+    if (!entry || !isBaseHeroOverlay(schema.items.get(id))) continue
+    const targetIds = entry.basePatchIds?.length
+      ? entry.basePatchIds.filter((targetId) => overlayTargetIds.has(targetId) && !nonBaseOverlayTargets.has(targetId))
+      : [...overlayTargetIds].filter(
+          (targetId) => !nonBaseOverlayTargets.has(targetId) && schema.items.get(targetId)?.heroes.includes(entry.hero)
+        )
+    for (const targetId of targetIds) yieldingOverlayTargets.add(targetId)
   }
-  schemaContent = resolveOverlayAbilityIcons(schemaContent, schema, compiled.report.applied, overlayTargetIds, preferredIcons)
+  schemaContent = resolveOverlayAbilityIcons(schemaContent, schema, compiled.report.applied, yieldingOverlayTargets)
 
   const activePersonaHeroes = new Set<string>(personaOverlayHeroes)
   for (const patch of compiled.report.applied) {

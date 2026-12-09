@@ -6,6 +6,7 @@ import { getOrLoadVpkIndex, readEntry, type VpkIndex } from '../dota/vpkService'
 import { buildPlan, buildSchema, ownerFor, personaItemFor, type SchemaIndex, type SchemaItem } from '../modifier'
 import { getNode, getString, isNode, materializeDeep, parseVdf, type VdfNode } from '../modifier/vdf'
 import { assetModifiers, staticSocketModifiers, styleOptions } from '../modifier/visuals'
+import { isBaseHeroOverlay } from '../pipeline/passes/resolveOverlayAbilityIcons'
 import { resolveModId } from './armoryService'
 import { loadManifest } from './cosmeticAssets'
 import { getAbilityIconManifest } from './iconPackService'
@@ -103,7 +104,6 @@ export function getHeroAbilityIcons(
   const picks: Record<string, string> = {}
   const customizations: Record<string, { style: number }> = {}
   const displayNames = new Map<string, string>()
-  const preferredWearables = new Set<string>()
   for (const [slot, name] of Object.entries(slots)) {
     const id = resolveModId(heroTag, slot, name)
     const item = id && schema.items.get(String(id))
@@ -111,9 +111,6 @@ export function getHeroAbilityIcons(
     picks[slot] = item.name
     displayNames.set(item.id, name)
     customizations[slot] = { style: resolveCosmeticStyle(name, styles[slot]?.style) }
-    for (const ability of manifest.items[item.id]?.preferWearableAbilityIcons ?? []) {
-      preferredWearables.add(ability.toLowerCase())
-    }
   }
 
   function modifiers(item: SchemaItem) {
@@ -145,7 +142,9 @@ export function getHeroAbilityIcons(
     const staticModifiers = staticSocketModifiers(schema, node).modifiers
     for (const change of readAbilityIconModifiers(visuals, staticModifiers).filter(({ icon }) => hasIcon.has(icon))) {
       if (change.style !== undefined && Number(change.style) !== schemaStyle) continue
-      const priority = preferredWearables.has(change.ability) && !manifest.items[cosmetic.id] ? Infinity : change.priority
+      // Match `resolveOverlayAbilityIcons`: explicitly equipped wearables (e.g. Immortals)
+      // outrank Arcana/Persona base overlays, while `minimum_priority "1"` stays lowest.
+      const priority = change.priority < 0 ? change.priority : isBaseHeroOverlay(cosmetic) ? 0 : 1
       const current = equipped.get(change.ability)
       if (!current || priority > current.priority) {
         equipped.set(change.ability, {

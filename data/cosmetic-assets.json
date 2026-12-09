@@ -610,9 +610,6 @@
       "basePatchIds": [
         "140"
       ],
-      "preferWearableAbilityIcons": [
-        "phantom_assassin_blur"
-      ],
       "files": [
         "models/heroes/phantom_assassin/phantom_assassin.vmdl_c",
         "models/heroes/phantom_assassin/phantom_assassin_weapon.vmdl_c",
