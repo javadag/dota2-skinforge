@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Button from '../../components/ui/Button'
 import { useAppStore } from '../../state/useAppStore'
 
+import ConfigBackupSettings from './ConfigBackupSettings'
 import GameSettingsFields from './GameSettingsFields'
 import UpdateSettings from './UpdateSettings'
 
@@ -93,6 +94,8 @@ const SettingsView = () => {
         </div>
 
         <GameSettingsFields />
+
+        <ConfigBackupSettings />
 
         {/* Assets & Cache */}
         <div className="p-5 rounded-xl bg-white/5 border border-white/10 flex flex-col gap-4">
