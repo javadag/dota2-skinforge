@@ -153,6 +153,24 @@ export function baseModelForHero(hero: string): string {
 }
 
 /**
+ * Alternate-form root hero body models keyed by `${hero}:${modelKey}` (e.g. Night Stalker's
+ * night body for `model_player1`, Tiny's Grow stages 2–4 for `model_player1`–`model_player3`).
+ */
+const HERO_ALT_FORM_BODY_MODELS: Record<string, string> = {
+  'night_stalker:model_player1': 'models/heroes/nightstalker/nightstalker_night.vmdl',
+  'tiny:model_player1': 'models/heroes/tiny/tiny_02/tiny_02.vmdl',
+  'tiny:model_player2': 'models/heroes/tiny/tiny_03/tiny_03.vmdl',
+  'tiny:model_player3': 'models/heroes/tiny/tiny_04/tiny_04.vmdl'
+}
+
+/**
+ * Resolve an alternate-form root hero body model for a numbered `model_playerN` key.
+ */
+export function baseVariantModelForHero(hero: string, modelKey: string): string | undefined {
+  return HERO_ALT_FORM_BODY_MODELS[`${hero}:${modelKey.toLowerCase()}`]
+}
+
+/**
  * Resolve an `entity_model` modifier's `asset` token to the stock hero (or variant) model path.
  */
 export function baseModelForEntityAsset(hero: string, asset: string): string | undefined {

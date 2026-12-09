@@ -1,7 +1,23 @@
 import type { AppliedPatch } from '../../modifier/compile'
 import { detectEol, getNode, getString, isNode, removeKey, serializeValue, setEntry, type VdfEntry, type VdfNode } from '../../modifier/vdf'
-import { mergeAssetModifiers } from '../../modifier/visuals'
+import { extraModelPlayers, mergeAssetModifiers } from '../../modifier/visuals'
 import type { BodyMergedParticle } from './retargetMergedParticles'
+
+export interface ApplyMergedWearableOptions {
+  content: string
+  pick: AppliedPatch
+  host?: VdfNode
+  hostId?: string
+  guest: VdfNode
+  guestVisuals?: VdfNode
+  guestModifiers: VdfEntry[]
+  guestAdditions: VdfEntry[]
+  stockModifiers: VdfEntry[]
+  guestSkins: Set<VdfEntry>
+  hasNonZeroSkin: boolean
+  preserveVisuals: boolean
+  bodyMergedParticles: BodyMergedParticle[]
+}
 
 export function applyMergedWearable({
   content,
@@ -17,21 +33,7 @@ export function applyMergedWearable({
   hasNonZeroSkin,
   preserveVisuals,
   bodyMergedParticles
-}: {
-  content: string
-  pick: AppliedPatch
-  host?: VdfNode
-  hostId?: string
-  guest: VdfNode
-  guestVisuals?: VdfNode
-  guestModifiers: VdfEntry[]
-  guestAdditions: VdfEntry[]
-  stockModifiers: VdfEntry[]
-  guestSkins: Set<VdfEntry>
-  hasNonZeroSkin: boolean
-  preserveVisuals: boolean
-  bodyMergedParticles: BodyMergedParticle[]
-}): Map<string, string> {
+}: ApplyMergedWearableOptions): Map<string, string> {
   const bodygroups = stockModifiers.filter((entry) => isNode(entry.value) && getString(entry.value, 'type') === 'bodygroup_visibility')
   const eol = detectEol(content)
   const changes = new Map<string, string>()
@@ -67,6 +69,9 @@ export function applyMergedWearable({
   }
 
   removeKey(guest, 'model_player')
+  for (const { key } of extraModelPlayers(guest)) {
+    removeKey(guest, key)
+  }
   if (guestVisuals) {
     if (!preserveVisuals) removeKey(guestVisuals, 'skip_model_combine')
     if (guestAdditions.length) {

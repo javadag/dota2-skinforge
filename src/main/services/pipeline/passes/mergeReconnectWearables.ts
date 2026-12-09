@@ -18,9 +18,9 @@ import { getNode, getString, isNode, parseVdf } from '../../modifier/vdf'
 import { assetModifiers, flattenVisuals } from '../../modifier/visuals'
 import { applyItemBlocks, readItemsSection } from '../../modifier/itemBlocks'
 import { applyMergedWearable } from './applyMergedWearable'
+import { loadBodyExtraMeshes, loadGuestVariants, mergeCandidateModels } from './mergeCandidateModels'
 import { buildHostCandidates, isHandledByEmptySlotRoute } from './reconnectHostCandidates'
 import { retargetMergedParticles, type BodyMergedParticle } from './retargetMergedParticles'
-import { mergeWithBindFallback } from './runWearableMerger'
 
 export { buildHostCandidates } from './reconnectHostCandidates'
 
@@ -75,6 +75,7 @@ export async function routeWearableModelMerges(options: MergeOptions): Promise<{
     const guestPath = `${guestModel.toLowerCase()}_c`
     const guestBytes = readModel(guestPath)
     if (!guestBytes) continue
+    const guestVariants = loadGuestVariants(guest, readModel)
 
     const guestVisuals = getNode(guest, 'visuals')
     const guestModifiers = assetModifiers(guestVisuals)
@@ -128,28 +129,28 @@ export async function routeWearableModelMerges(options: MergeOptions): Promise<{
       const hostBytes = readModel(hostPath)
       if (!hostBytes) continue
 
-      // Body merges must also fold any guest `additional_wearable` meshes into the body so they survive reconnect.
-      const isAdditional = (entry: (typeof guestModifiers)[number]) =>
-        isNode(entry.value) && getString(entry.value, 'type') === 'additional_wearable'
-      const guestAdditions = candidate.kind === 'body' ? guestModifiers.filter(isAdditional) : []
-      const extraMeshes: Buffer[] = []
-      let missingAdditional = false
-      for (const addition of guestAdditions) {
-        const asset = isNode(addition.value) ? getString(addition.value, 'asset') : undefined
-        const bytes = asset?.endsWith('.vmdl') ? readModel(`${asset.toLowerCase()}_c`) : undefined
-        if (!bytes) {
-          missingAdditional = true
-          break
-        }
-        extraMeshes.push(bytes)
-      }
-      if (missingAdditional) continue
+      const bodyExtras =
+        candidate.kind === 'body' ? loadBodyExtraMeshes(guestModifiers, readModel) : { guestAdditions: [], extraMeshes: [] }
+      if (!bodyExtras) continue
+      const { guestAdditions, extraMeshes } = bodyExtras
 
       const hostLabel = candidate.kind === 'slot' ? candidate.hostSlot : 'hero body'
-      const merged = await mergeWithBindFallback(tool, hostBytes, guestBytes, extraMeshes, arcanaMeshGroup, attemptCache)
-      if (!Buffer.isBuffer(merged)) {
-        lastFailure = { hostLabel, reason: merged.reason }
-        if (merged.stop) break
+      const result = await mergeCandidateModels({
+        tool,
+        hero: pick.hero,
+        candidateKind: candidate.kind,
+        host,
+        hostBytes,
+        guestBytes,
+        guestVariants,
+        extraMeshes,
+        arcanaMeshGroup,
+        attemptCache,
+        readModel
+      })
+      if (!result.ok) {
+        lastFailure = { hostLabel, reason: result.reason }
+        if (result.stop) break
         continue
       }
 
@@ -170,9 +171,12 @@ export async function routeWearableModelMerges(options: MergeOptions): Promise<{
       })
       content = applyItemBlocks(content, changes, { sanitize: false }).text
       spans = undefined
-      entries.set(hostPath, { vpkPath: hostPath, source: merged })
+      entries.set(hostPath, { vpkPath: hostPath, source: result.merged })
+      for (const variant of result.mergedVariants) {
+        entries.set(variant.hostPath, { vpkPath: variant.hostPath, source: variant.merged })
+      }
       targets.push(...changes.keys())
-      models++
+      models += 1 + result.mergedVariants.length
       mergedSuccess = true
       break
     }

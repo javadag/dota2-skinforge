@@ -66,3 +66,18 @@ export function modelForStyle(cosmetic: VdfNode, style: number): string | undefi
   const styles = getNode(getNode(cosmetic, 'visuals'), 'styles')
   return getString(getNode(styles, String(style)), 'model_player') || getString(cosmetic, 'model_player')
 }
+
+/**
+ * Numbered alternate-form model keys (`model_player1`, `model_player2`, ...) used by
+ * multi-form heroes like Night Stalker (night form) and Tiny (Grow stages 2–4).
+ */
+export function extraModelPlayers(node: VdfNode | undefined): Array<{ key: string; model: string }> {
+  if (!node || node.opaque) return []
+  const result: Array<{ key: string; model: string }> = []
+  for (const entry of node.entries) {
+    if (/^model_player\d+$/i.test(entry.key) && typeof entry.value === 'string' && entry.value) {
+      result.push({ key: entry.key.toLowerCase(), model: entry.value })
+    }
+  }
+  return result
+}

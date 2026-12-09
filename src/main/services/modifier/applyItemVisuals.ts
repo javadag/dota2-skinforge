@@ -1,6 +1,6 @@
 import { type SchemaIndex } from './schema'
 import { type VdfNode, setEntry, getString, getNode, isNode, cloneNode } from './vdf'
-import { modelForStyle } from './visualStyles'
+import { modelForStyle, extraModelPlayers } from './visualStyles'
 import { assetModifiers } from './assetModifiers'
 import { staticSocketModifiers, flattenVisuals } from './visualModifiers'
 
@@ -19,6 +19,9 @@ export function applyVisuals(schema: SchemaIndex, target: VdfNode, cosmetic: Vdf
 
   const model = modelForStyle(cosmetic, targetStyle)
   if (model !== undefined) setEntry(target, 'model_player', model)
+  for (const { key, model: extraModel } of extraModelPlayers(cosmetic)) {
+    setEntry(target, key, extraModel)
+  }
 
   const staticSocket = staticSocketModifiers(schema, cosmetic)
   const particles = getString(cosmetic, 'particle_folder') ?? staticSocket.particleFolder
@@ -58,9 +61,12 @@ function mergePortraits(target: VdfNode, incoming: VdfNode): void {
 
 export const NULL_MODEL = 'models/props_nature/prop_null.vmdl'
 
-/** Hide a slot by pointing its model at the null prop. */
+/** Hide a slot by pointing its model (and any alternate-form models) at the null prop. */
 export function applyHide(target: VdfNode): void {
   setEntry(target, 'model_player', NULL_MODEL)
+  for (const { key } of extraModelPlayers(target)) {
+    setEntry(target, key, NULL_MODEL)
+  }
 }
 
 /** Signature used to recognise an already-present modifier. */
