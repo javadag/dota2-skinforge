@@ -10825,6 +10825,12 @@
     ],
     "attribute": "uni"
   },
+  "bex & bogg": {
+    "variant_default": "hero",
+    "slots": [],
+    "sets": [],
+    "attribute": "int"
+  },
   "bloodseeker": {
     "variant_default": "hero",
     "slots": [
@@ -90488,6 +90494,12 @@
             "img": "econ/items/ringmaster/the_royal_jester_arms/the_royal_jester_arms"
           },
           {
+            "id": 37188,
+            "name": "The Cosmic King - Armor",
+            "rarity": "immortal",
+            "img": "econ/items/ringmaster/cogliacci/cursed_cogliacci_armor"
+          },
+          {
             "id": 37176,
             "name": "The Puppet King - Armor",
             "rarity": "rare",
@@ -90513,6 +90525,12 @@
             "img": "econ/items/ringmaster/the_royal_jester_belt/the_royal_jester_belt"
           },
           {
+            "id": 37189,
+            "name": "The Cosmic King - Belt",
+            "rarity": "immortal",
+            "img": "econ/items/ringmaster/cogliacci/cursed_cogliacci_belt"
+          },
+          {
             "id": 37177,
             "name": "The Puppet King - Belt",
             "rarity": "rare",
@@ -90536,6 +90554,12 @@
             "name": "King of Fools - Head",
             "rarity": "rare",
             "img": "econ/items/ringmaster/the_royal_jester_head/the_royal_jester_head"
+          },
+          {
+            "id": 37191,
+            "name": "The Cosmic King - Head",
+            "rarity": "immortal",
+            "img": "econ/items/ringmaster/cogliacci/cursed_cogliacci_head"
           },
           {
             "id": 37178,
@@ -90567,6 +90591,12 @@
             "name": "King of Fools - Weapon",
             "rarity": "rare",
             "img": "econ/items/ringmaster/the_royal_jester_weapon/the_royal_jester_weapon"
+          },
+          {
+            "id": 37192,
+            "name": "The Cosmic King - Weapon",
+            "rarity": "immortal",
+            "img": "econ/items/ringmaster/cogliacci/cursed_cogliacci_weapon"
           },
           {
             "id": 37179,
@@ -90624,6 +90654,30 @@
           {
             "slot": "head",
             "id": 33318
+          }
+        ]
+      },
+      {
+        "id": "ringmaster_the_cosmic_king",
+        "name": "The Cosmic King",
+        "rarity": "immortal",
+        "img": "econ/sets/DOTA_Item_The_Cosmic_King__Bundle",
+        "items": [
+          {
+            "id": 37188,
+            "slot": "armor"
+          },
+          {
+            "id": 37189,
+            "slot": "belt"
+          },
+          {
+            "id": 37191,
+            "slot": "head"
+          },
+          {
+            "id": 37192,
+            "slot": "weapon"
           }
         ]
       },

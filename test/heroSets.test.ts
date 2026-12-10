@@ -59,7 +59,7 @@ test('every hydrated piece resolves to an armory row of the same hero', () => {
 })
 
 test('heroes with no sets stay empty instead of disappearing from the API', () => {
-  for (const hero of ['io', 'kez', 'largo']) {
+  for (const hero of ['bex', 'bex & bogg', 'io', 'kez', 'largo']) {
     assert.deepEqual(getHeroSets(hero), [], `${hero} should have no sets`)
   }
 })

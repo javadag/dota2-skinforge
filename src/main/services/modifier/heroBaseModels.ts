@@ -131,7 +131,8 @@ export const HERO_BASE_MODELS: Record<string, string> = {
   muerta: 'models/heroes/muerta/muerta_base.vmdl',
   ringmaster: 'models/heroes/ringmaster/ringmaster_base.vmdl',
   kez: 'models/heroes/kez/kez_base.vmdl',
-  largo: 'models/heroes/bard/bard_frog_base.vmdl'
+  largo: 'models/heroes/bard/bard_frog_base.vmdl',
+  bex: 'models/heroes/bex/bex_base.vmdl'
 }
 
 /**
