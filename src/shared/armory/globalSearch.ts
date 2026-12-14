@@ -1,5 +1,6 @@
 import type { ArmorySlot, CatalogEntry } from './armory.types'
 import { formatCatalogName, resolveArmoryEntry } from './armoryCatalog'
+import { getHeroSearchAliases } from './heroSearchAliases'
 import { getHeroSets, getSetEffectiveRarity } from './heroSets'
 import { SPECIAL_SLOTS } from '../constants/dotaConstants'
 
@@ -14,16 +15,46 @@ export interface GlobalSearchResult {
   searchPrefill?: string
 }
 
-function matchScore(haystack: string, query: string): number {
-  const lower = haystack.toLowerCase()
-  if (lower === query) return 3
-  if (lower.startsWith(query)) return 2
-  if (lower.includes(query)) return 1
+/** Lowercases, strips periods, and collapses extra spaces so `P.A.` matches `pa`. */
+export function normalizeSearchText(value: string): string {
+  return value.toLowerCase().replace(/\./g, '').replace(/\s+/g, ' ').trim()
+}
+
+function compactSearchText(value: string): string {
+  return value.replace(/[\s'_-]+/g, '')
+}
+
+export function scoreSearchMatch(haystack: string, rawQuery: string): number {
+  const query = normalizeSearchText(rawQuery)
+  if (!query) return 0
+
+  const candidate = normalizeSearchText(haystack)
+  const queryCompact = compactSearchText(query)
+  const candidateCompact = compactSearchText(candidate)
+
+  if (candidate === query || (queryCompact.length > 0 && candidateCompact === queryCompact)) return 4
+  if (candidate.startsWith(query)) return 3
+  if (candidate.split(' ').some((word) => word.startsWith(query))) return 2
+  if (candidate.includes(query)) return 1
   return 0
 }
 
+export function scoreCatalogEntry(entry: CatalogEntry, rawQuery: string): number {
+  const query = normalizeSearchText(rawQuery)
+  if (!query) return 0
+
+  const entryName = entry.name ?? formatCatalogName(entry.tag)
+  const searchAliases = entry.group ? [] : getHeroSearchAliases(entry.tag)
+  return Math.max(
+    scoreSearchMatch(entryName, query),
+    scoreSearchMatch(entry.tag, query),
+    ...(entry.alias ?? []).map((alias) => scoreSearchMatch(alias, query)),
+    ...searchAliases.map((alias) => scoreSearchMatch(alias, query))
+  )
+}
+
 export function searchGlobalArmory(rawQuery: string, heroes: CatalogEntry[], categories: CatalogEntry[], limit = 40): GlobalSearchResult[] {
-  const query = rawQuery.trim().toLowerCase()
+  const query = normalizeSearchText(rawQuery)
   const allEntries = [...heroes, ...categories]
 
   if (!query) {
@@ -40,11 +71,7 @@ export function searchGlobalArmory(rawQuery: string, heroes: CatalogEntry[], cat
 
   for (const entry of allEntries) {
     const entryName = entry.name ?? formatCatalogName(entry.tag)
-    const entryScore = Math.max(
-      matchScore(entryName, query),
-      matchScore(entry.tag, query),
-      ...(entry.alias ?? []).map((a) => matchScore(a, query))
-    )
+    const entryScore = scoreCatalogEntry(entry, query)
     if (entryScore > 0) {
       scored.push({
         score: entryScore + 10,
@@ -62,7 +89,7 @@ export function searchGlobalArmory(rawQuery: string, heroes: CatalogEntry[], cat
 
     if (!entry.group) {
       for (const set of getHeroSets(entry.tag)) {
-        const s = matchScore(set.name, query)
+        const s = scoreSearchMatch(set.name, query)
         if (s > 0) {
           scored.push({
             score: s + 5,
@@ -85,7 +112,7 @@ export function searchGlobalArmory(rawQuery: string, heroes: CatalogEntry[], cat
     if (!armory) continue
     for (const slot of armory.slots) {
       for (const mod of slot.mods) {
-        const s = matchScore(mod.name, query)
+        const s = scoreSearchMatch(mod.name, query)
         if (s > 0) {
           scored.push({
             score: s,

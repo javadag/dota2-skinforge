@@ -1,7 +1,7 @@
 import { cn } from 'cn'
 import { Search, Sparkles, Star } from 'lucide-react'
-import { formatCatalogName } from '../../../shared/armory/armoryCatalog'
 import { getHeroAttribute } from '../../../shared/armory/attributes'
+import { normalizeSearchText, scoreCatalogEntry } from '../../../shared/armory/globalSearch'
 import { useAppStore, type AttributeFilter } from '../../state/useAppStore'
 import CatalogSidebarItem from './CatalogSidebarItem'
 
@@ -24,37 +24,37 @@ const CatalogSidebar = () => {
   const heroSlots = useAppStore((s) => s.heroSlots)
   const heroAbilityIcons = useAppStore((s) => s.heroAbilityIcons)
 
-  const query = searchQuery.toLowerCase().trim()
+  const query = normalizeSearchText(searchQuery)
   const favoriteSet = new Set(favoriteHeroes)
   const isHeroGroup = activeCategoryGroup === 'hero'
   const listToFilter = isHeroGroup ? heroes : categories.filter((c) => c.group === activeCategoryGroup)
 
   const filtered = listToFilter
-    .filter((h) => {
+    .flatMap((h) => {
       const isHero = !h.group
       if (isHero && isHeroGroup) {
         const heroAttr = h.attribute ?? getHeroAttribute(h.tag)
-        if (attrFilter !== 'all' && heroAttr !== attrFilter) return false
-        if (favoritesOnly && !favoriteSet.has(h.tag)) return false
+        if (attrFilter !== 'all' && heroAttr !== attrFilter) return []
+        if (favoritesOnly && !favoriteSet.has(h.tag)) return []
       }
       if (equippedOnly) {
         const hasSlots = Object.keys(heroSlots[h.tag] || {}).length > 0
         const hasIcons = Object.keys(heroAbilityIcons[h.tag] || {}).length > 0
-        if (!hasSlots && !hasIcons) return false
+        if (!hasSlots && !hasIcons) return []
       }
       if (query) {
-        const displayName = h.name ?? formatCatalogName(h.tag)
-        const matchName = h.tag.toLowerCase().includes(query) || displayName.toLowerCase().includes(query)
-        const matchAlias = h.alias && h.alias.some((a) => a.toLowerCase().includes(query))
-        if (!matchName && !matchAlias) return false
+        const score = scoreCatalogEntry(h, query)
+        if (score === 0) return []
+        return [{ entry: h, score }]
       }
-      return true
+      return [{ entry: h, score: 0 }]
     })
     .sort((a, b) => {
+      if (query && b.score !== a.score) return b.score - a.score
       if (!isHeroGroup) return 0
-      const favDiff = Number(favoriteSet.has(b.tag)) - Number(favoriteSet.has(a.tag))
-      return favDiff
+      return Number(favoriteSet.has(b.entry.tag)) - Number(favoriteSet.has(a.entry.tag))
     })
+    .map(({ entry }) => entry)
 
   return (
     <div className="w-72 h-full flex flex-col shrink-0 border-r border-white/5 bg-[#0e121d]/50">
