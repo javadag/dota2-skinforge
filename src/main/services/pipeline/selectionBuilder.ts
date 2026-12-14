@@ -15,6 +15,7 @@ import * as vpk from '../dota/vpkService'
 import * as modifier from '../modifier'
 import { readItemsSection } from '../modifier/itemBlocks'
 import { applySelectionSchemaPasses } from './applySelectionSchemaPasses'
+import { stageVacWarningLocalization } from './patchVacLocalization'
 import { resolveSelectionPicks } from './resolveSelectionPicks'
 import { getOrParseItemsSchema } from './schemaCache'
 import { stageSelectionAssets } from './stageSelectionAssets'
@@ -121,6 +122,7 @@ export async function buildSelectionPack(
   readItemsSection(schemaContent)
 
   stageEntry(ITEMS_GAME_VPK_PATH, Buffer.from(schemaContent, 'utf-8'), true)
+  stageVacWarningLocalization(dotaGameDir, dotaVpkIndex, stageEntry)
 
   const createdTemporaryOutputDirectory = !options.outDir
   let outDir: string
